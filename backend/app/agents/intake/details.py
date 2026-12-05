@@ -7,13 +7,13 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
-from app.schemas.preferences import TripPreferences
+from app.schemas.preferences import MAX_DAYS, CityDays, TripPreferences
 from app.services.catalog import Catalog
 from app.services.geo import haversine_km
 
-from .extractor import Text, find_city
+from .extractor import Text, find_city, normalise
 
-DETAIL_FIELDS = ("start", "home_city", "stay", "hotel_tier", "budget_scope", "travel_mode", "food_pref")
+DETAIL_FIELDS = ("multi_days", "start", "home_city", "stay", "hotel_tier", "budget_scope", "travel_mode", "food_pref")
 IN_CITY_KM = 40
 
 YES = re.compile(r"^(yes|yeah|yep|yup|ya|haan|han|ji|correct|right|sure|ok|okay)\b")
@@ -48,6 +48,54 @@ FOODS = [
     ("anything", re.compile(r"\b(anything|any|no preference|whatever|all|none|no|nothing|everything)\b")),
 ]
 Geocoder = Callable[[str], dict | None]
+WORD_NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
+
+
+def _number(t: str) -> int | None:
+    m = re.search(r"\b(\d+)\b", t)
+    if m:
+        return int(m.group(1))
+    return next((n for w, n in WORD_NUMBERS.items() if re.search(rf"\b{w}\b", t)), None)
+
+
+def find_cities(text: str, cat: Catalog) -> list[tuple[str, int | None]]:
+    """Every destination named in the message, in order, with its days when given:
+    "3 days in Lahore and 2 in Islamabad" -> [("lahore", 3), ("islamabad", 2)]."""
+    t = normalise(text)
+    hits: dict[str, tuple[int, int | None]] = {}
+    for cid, c in cat.cities.items():
+        for name in {c["name"].lower(), *(a.lower() for a in c["aliases"])}:
+            for m in re.finditer(rf"\b{re.escape(name)}\b", t):
+                if re.search(r"\bfrom\s*$", t[max(0, m.start() - 8) : m.start()]):
+                    continue  # the home city, not a destination
+                before = re.search(r"(\d+)\s*(?:days?|nights?)?\s*(?:in|at)\s*$", t[max(0, m.start() - 20) : m.start()])
+                after = re.match(r"\s*(?:for\s*)?(\d+)\s*(?:days?|nights?)", t[m.end() :])
+                days = int((before or after).group(1)) if (before or after) else None
+                if cid not in hits or m.start() < hits[cid][0]:
+                    hits[cid] = (m.start(), days)
+    return [(cid, d) for cid, (_, d) in sorted(hits.items(), key=lambda x: x[1][0])]
+
+
+def set_multi(prefs: TripPreferences, cities: list[tuple[str, int | None]]) -> None:
+    prefs.multi = [CityDays(city=c, days=d if d and 1 <= d <= MAX_DAYS else None) for c, d in cities]
+    prefs.city = prefs.multi[0].city
+    prefs.stay_answered = True  # hotels are suggested in each city
+    total_days(prefs)
+
+
+def total_days(prefs: TripPreferences) -> str:
+    """Sets prefs.days once every city has days. Returns a note when the trip is too long."""
+    if prefs.multi_missing():
+        prefs.days = None
+        return ""
+    total = sum(c.days for c in prefs.multi)
+    if total > MAX_DAYS:
+        for c in prefs.multi:
+            c.days = None
+        prefs.days = None
+        return f"The longest trip I can plan is {MAX_DAYS} days in total. "
+    prefs.days = total
+    return ""
 
 
 def needs_hotel(prefs: TripPreferences) -> bool:
@@ -103,6 +151,14 @@ def answer(field: str, text: str, prefs: TripPreferences, cat: Catalog, geocode:
     t = " ".join(text.lower().split())
     if not t:
         return False, "", ""
+
+    if field == "multi_days":
+        n = _number(t)
+        city = prefs.multi_missing()
+        if not n or not city or not 1 <= n <= MAX_DAYS:
+            return False, "", ""
+        next(c for c in prefs.multi if c.city == city).days = n
+        return True, total_days(prefs), ""
 
     if field in ("start", "home_city"):
         city = find_city(Text(t), cat)

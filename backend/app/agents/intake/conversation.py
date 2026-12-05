@@ -137,6 +137,8 @@ def merge(prefs: TripPreferences, found: dict) -> list[str]:
 
 def acknowledge(prefs: TripPreferences, changed: list[str], cat: Catalog) -> str:
     bits = []
+    if "multi" in changed:
+        bits.append(" and ".join(cat.cities[c.city]["name"] for c in prefs.multi))
     if "city" in changed and prefs.city in cat.cities:
         bits.append(cat.cities[prefs.city]["name"])
     if "days" in changed and prefs.days:
@@ -203,6 +205,12 @@ def handle_turn(
         found = extract(text, cat, today, llm, awaiting, prefs.city)
         if FEWER_DAYS.search(text.lower()):
             found["change"] = "days"
+        cities = details.find_cities(text, cat)
+        if len(cities) >= 2:  # a multi-city trip
+            found.pop("city", None)
+            found.pop("days", None)
+            details.set_multi(prefs, cities)
+            changed.append("multi")
         changed += merge(prefs, found)
 
     if found.get("budget_error"):

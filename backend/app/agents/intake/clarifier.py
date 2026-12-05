@@ -55,6 +55,9 @@ def ask(field_name: str, prefs: TripPreferences, cat: Catalog) -> Question:
     if field_name == "interests":
         labels = [i["label"] for i in cat.interests.values()]
         return Question("interests", "What would you like to see? Pick a few, or say anything.", labels + ["Anything"])
+    if field_name == "multi_days" and prefs.multi_missing():
+        name = cat.cities[prefs.multi_missing()]["name"]
+        return Question("multi_days", f"How many days in {name}?", ["1 day", "2 days", "3 days"])
     if field_name == "home_city":
         others = [c["name"] for cid, c in cat.cities.items() if cid != prefs.city][:4]
         return Question("home_city", "Which city are you starting from?", others)
@@ -107,6 +110,8 @@ def next_question(prefs: TripPreferences, cat: Catalog, today: dt.date) -> Quest
     conflict = check_conflicts(prefs, cat, today)
     if conflict:
         return conflict
+    if prefs.multi and prefs.multi_missing():
+        return ask("multi_days", prefs, cat)
     missing = prefs.missing()
     if missing:
         return ask(missing[0], prefs, cat)
@@ -118,6 +123,8 @@ def next_question(prefs: TripPreferences, cat: Catalog, today: dt.date) -> Quest
 
 def summary(prefs: TripPreferences, cat: Catalog) -> str:
     city = cat.cities[prefs.city]["name"]
+    if prefs.multi:
+        city = " then ".join(f"{cat.cities[c.city]['name']} ({c.days})" for c in prefs.multi)
     n = prefs.size()
     parts = [
         f"{city}, {prefs.days} {'day' if prefs.days == 1 else 'days'} from {prefs.start_date:%a %d %b}",
