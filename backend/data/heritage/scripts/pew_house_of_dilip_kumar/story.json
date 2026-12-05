@@ -1,0 +1,59 @@
+{
+  "place_id": "pew_house_of_dilip_kumar",
+  "chapter_id": "story",
+  "title": "House of Dilip Kumar",
+  "version": 1,
+  "source_hash": "83a7eb9e58963de2b6fb3b7efc8b01df09a400b1ad5749af80b304c76b3bca54",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The House of Dilip Kumar, in Peshawar, housed the Indian film actor Dilip Kumar.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Born as Mohammad Yusuf Khan in Peshawar, he was one of twelve siblings and moved to Bombay in the late 1930s with his family.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "He was born on 11 December 1922.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The building was named as a Pakistani national heritage monument on 13 July 2014 by Prime Minister Nawaz Sharif.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: House of Dilip Kumar",
+      "url": "https://en.wikipedia.org/wiki/House_of_Dilip_Kumar",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "c1dffe7eadbec062"
+}

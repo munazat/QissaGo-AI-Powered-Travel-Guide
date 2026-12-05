@@ -1,0 +1,47 @@
+{
+  "place_id": "pew_sunehri_mosque_peshawar",
+  "chapter_id": "story",
+  "title": "Sunehri Mosque, Peshawar",
+  "version": 1,
+  "source_hash": "76344b8dde4f79ba04f0ed83c176ea73b5bc53251b29a6eb6ab5e0cf9798cd09",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Sunehri Mosque is a mosque located in Peshawar, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is known for its considerable size and Mughal-style architecture.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Sunehri Mosque, Peshawar",
+      "url": "https://en.wikipedia.org/wiki/Sunehri_Mosque,_Peshawar",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "6389b7956647e417"
+}

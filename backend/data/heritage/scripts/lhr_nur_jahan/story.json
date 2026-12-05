@@ -1,0 +1,47 @@
+{
+  "place_id": "lhr_nur_jahan",
+  "chapter_id": "story",
+  "title": "Tomb of Nur Jahan",
+  "version": 1,
+  "source_hash": "ef4566088c7de765a264aaa759b66240febbe8e4736f62b65bdcc780c1fbcee5",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Tomb of Nur Jahan is a 17th-century mausoleum in Lahore, Pakistan, that was built for the Mughal empress Nur Jahan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The tomb's marble was plundered during the Sikh Empire era in the 18th century for use at the Golden Temple in Amritsar.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Tomb of Nur Jahan",
+      "url": "https://en.wikipedia.org/wiki/Tomb_of_Nur_Jahan",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "52a745f6ce2a2964"
+}

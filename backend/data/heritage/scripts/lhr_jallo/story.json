@@ -1,0 +1,65 @@
+{
+  "place_id": "lhr_jallo",
+  "chapter_id": "story",
+  "title": "Jallo Park",
+  "version": 1,
+  "source_hash": "3c219b57edc875313a34d22a60f76e55e5cafe7b248712aeb443dbccf422bde4",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Jallo Park is a public recreation and wildlife site located in Lahore District, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was established in 1978.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Spread over an area of 461 acres, it is one of the three main wildlife parks located in Lahore.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The other two are Changa Manga and Lahore Zoo Safari.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The park is 7 kilometres east of Lahore city.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Jallo Park",
+      "url": "https://en.wikipedia.org/wiki/Jallo_Park,_Lahore",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "0ba20ff7dbecfdd1"
+}

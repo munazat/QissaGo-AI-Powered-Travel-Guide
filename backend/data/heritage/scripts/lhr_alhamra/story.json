@@ -1,0 +1,53 @@
+{
+  "place_id": "lhr_alhamra",
+  "chapter_id": "story",
+  "title": "Alhamra Arts Council",
+  "version": 1,
+  "source_hash": "33a2bf233199de8e7f19d009e6bc2979bc85c709d697954e79ec7abe0e50bb5f",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Alhamra Arts Council.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Alhamra Arts Council is a cultural institution and event-staging venue in Lahore, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The venue was designed by Nayyar Ali Dada and completed in 1992.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The Alhamra Arts Council building is located on a colonial-era road that was formerly known as Mall Road and has been renamed as Shahrah Quaid-e-Azam.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Alhamra Arts Council",
+      "url": "https://en.wikipedia.org/wiki/Alhamra_Arts_Council",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "41beab6cfa000711"
+}

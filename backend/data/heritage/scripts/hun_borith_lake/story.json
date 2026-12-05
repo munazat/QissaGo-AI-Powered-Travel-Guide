@@ -1,0 +1,47 @@
+{
+  "place_id": "hun_borith_lake",
+  "chapter_id": "story",
+  "title": "Borith Lake",
+  "version": 1,
+  "source_hash": "62b14a66cd66dd893a1bdff378891f7202203cc022e24aeb8afaee899a872678",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Come closer. There is a story here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Borith Lake is a lake in Gojal, the Upper Hunza Valley in the Gilgit–Baltistan region of northern Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Borith lies about 2,600 metres above sea level.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "And so the story moves on.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Borith Lake",
+      "url": "https://en.wikipedia.org/wiki/Borith_Lake",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "0c4e420187545808"
+}

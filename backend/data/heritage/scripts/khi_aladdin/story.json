@@ -1,0 +1,41 @@
+{
+  "place_id": "khi_aladdin",
+  "chapter_id": "story",
+  "title": "Aladdin Park",
+  "version": 1,
+  "source_hash": "40fca66b5bbc73945f4182153718e93285845f9ff29b94a7796db13c61129d65",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Aladdin Park is an amusement park with rides, a water park and an arcade.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Aladdin Park",
+      "url": "",
+      "revision": null,
+      "licence": ""
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "a529706b7ab429d7"
+}

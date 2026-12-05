@@ -1,0 +1,47 @@
+{
+  "place_id": "isb_melody",
+  "chapter_id": "story",
+  "title": "Melody Food Park",
+  "version": 1,
+  "source_hash": "40e6eaa3a84c6bd5ecfbb7e237bd160f078ac8dfda991eab3b6ec464319a65da",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Open-air food park in G-6 offers traditional dishes and BBQ.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located in G-6.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Melody Food Park",
+      "url": "",
+      "revision": null,
+      "licence": ""
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "ba8182ba0e5b2096"
+}

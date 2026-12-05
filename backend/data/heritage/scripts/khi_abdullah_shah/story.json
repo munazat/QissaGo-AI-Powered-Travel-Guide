@@ -1,0 +1,41 @@
+{
+  "place_id": "khi_abdullah_shah",
+  "chapter_id": "story",
+  "title": "Abdullah Shah Ghazi Shrine",
+  "version": 1,
+  "source_hash": "7d99ccc6005c3132fb425e84c6fd4ef5d588446c692961a920556db8a36e31bc",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Abdullah Shah Ghazi Shrine.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Abdullah Shah Ghazi was a Muslim mystic and Sufi whose shrine is located in Clifton in Karachi, in the Sindh province of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Abdullah Shah Ghazi Shrine.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Abdullah Shah Ghazi Shrine",
+      "url": "https://en.wikipedia.org/wiki/Abdullah_Shah_Ghazi",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "b73d6c4bcf7aab11"
+}

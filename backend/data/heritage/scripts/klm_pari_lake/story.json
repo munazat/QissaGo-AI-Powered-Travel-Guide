@@ -1,0 +1,53 @@
+{
+  "place_id": "klm_pari_lake",
+  "chapter_id": "story",
+  "title": "Pari Lake",
+  "version": 1,
+  "source_hash": "16d95657a63f2fb4a0818f41d7667fc3d9bc37352be6259c9f29be2d4c1525ed",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Pari Lake.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Pari Lake is located approximately 14,442 feet above sea level, in the mountain ranges of Utror Valley, Kalam, Swat Valley, Khyber Pakhtunkhwa, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is comparatively greater in size and depth than the other lake in its vicinity and remains open from July till September.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The western face of the lake is open and its water flows down to the gigantic Kundol Lake, which is situated in the foothills.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Pari Lake",
+      "url": "https://en.wikipedia.org/wiki/Pari_Lake",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "74b71691f655e2ee"
+}

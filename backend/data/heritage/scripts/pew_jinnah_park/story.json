@@ -1,0 +1,62 @@
+{
+  "place_id": "pew_jinnah_park",
+  "chapter_id": "story",
+  "title": "Jinnah Park",
+  "version": 1,
+  "source_hash": "668d7c4bb5e5c1fff73c733a16843c0f3df680e795166a518ea65aa9940a408c",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Jinnah Park is a public park located in Peshawar city of Khyber Pakhtunkhwa province of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was formerly known as Cunningham Park.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Jinnah Park is located on the Grand Trunk Road opposite to Balahisar Fort in Peshawar.",
+      "origin": "source",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Jinnah Park",
+      "url": "https://en.wikipedia.org/wiki/Jinnah_Park,_Peshawar",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Jinnah Park is located on the Grand Trunk Road opposite to Balahisar Fort in Peshaw.",
+      "reason": "name not in source: Peshaw"
+    },
+    {
+      "sentence": "It is named after Quaid-e-Azam Muhammad Ali Jinnah.",
+      "reason": "name not in source: Quaid, Muhammad, Ali"
+    }
+  ],
+  "status": "draft",
+  "history": [],
+  "text_hash": "07f96b299053bfdd"
+}

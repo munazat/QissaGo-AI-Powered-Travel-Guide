@@ -1,0 +1,53 @@
+{
+  "place_id": "khi_empress",
+  "chapter_id": "story",
+  "title": "Empress Market",
+  "version": 1,
+  "source_hash": "b2ebb0906e0c55d359423df5ceb15e84c0b9664495b99f115d5e0b9f3c3bbf21",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Empress Market is a marketplace situated in the Saddar Town locality of Karachi, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The market traces its origins to the British Raj era, when it was first constructed.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Today, it is amongst the most popular and busy places for shopping in Karachi.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Empress Market",
+      "url": "https://en.wikipedia.org/wiki/Empress_Market",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "2ae5dd0ff456acb7"
+}

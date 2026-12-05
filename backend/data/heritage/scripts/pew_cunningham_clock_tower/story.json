@@ -1,0 +1,47 @@
+{
+  "place_id": "pew_cunningham_clock_tower",
+  "chapter_id": "story",
+  "title": "Cunningham Clock Tower",
+  "version": 1,
+  "source_hash": "dca03ac3e50191b2f0183566a13da15a4e74a8c824ce5fffe0e2c3eea3b0954d",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Cunningham Clock Tower.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Cunningham Clock Tower in Peshawar, Khyber-Pakhtunkhwa, Pakistan, was built in 1900, in commemoration of Her Majesty the Queen Empress Victoria.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The tower was named after the Commissioner of Peshawar, Sir Alexander Frederick Douglas Cunningham, not to be confused with Sir George Cunningham, former British governor and political agent in the province.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Cunningham Clock Tower.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Cunningham Clock Tower",
+      "url": "https://en.wikipedia.org/wiki/Cunningham_Clock_Tower",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "e7bb3f926b7b1d40"
+}

@@ -1,0 +1,47 @@
+{
+  "place_id": "khi_zoo",
+  "chapter_id": "story",
+  "title": "Karachi Zoo",
+  "version": 1,
+  "source_hash": "352ef724f3b4fc9bf29be651fe57f8762fa5238b300144a26e48eab8ef5833ff",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Karachi Zoo, also known as Karachi Zoological and Botanical Gardens, Gandhi Garden, is located in Garden East, Karachi, Sindh, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Established in 1899, it is the largest zoo of Pakistan and second oldest after Lahore Zoo.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Karachi Zoo",
+      "url": "https://en.wikipedia.org/wiki/Karachi_Zoo",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "a0983ae73b0a80be"
+}

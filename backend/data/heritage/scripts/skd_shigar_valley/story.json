@@ -1,0 +1,53 @@
+{
+  "place_id": "skd_shigar_valley",
+  "chapter_id": "story",
+  "title": "Shigar Valley",
+  "version": 1,
+  "source_hash": "bf25744813f055c0242e5ffc6fb2fb5c10b55eaad26aededda875e2450392b06",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Shigar Valley is a valley in Gilgit Baltistan in northern Pakistan, centred on the town of Shigar, and is watered by the Shigar River.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The valley stretches about 170 km from Skardu to Askole and is the gateway to the high mountains of the Karakoram.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The town of Shigar is the largest settlement in the valley.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Shigar Valley",
+      "url": "https://en.wikipedia.org/wiki/Shigar_Valley",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "b46f2abaab24c9f6"
+}

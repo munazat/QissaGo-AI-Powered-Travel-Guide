@@ -2,8 +2,8 @@
   "place_id": "walled_city",
   "chapter_id": "food_streets",
   "title": "The food streets",
-  "version": 3,
-  "source_hash": "2a70c773d58731226ee66b6af882381fc7644412a46d34dd24ae5749481481a1",
+  "version": 4,
+  "source_hash": "726d165813fac52b8fcaf041801dcf4d35b4abd37cf7a7befd5d189b0021f870",
   "written_on": "2026-12-05",
   "generated_by": "qwen2.5:3b",
   "sentences": [
@@ -23,6 +23,12 @@
       "text": "It is dedicated to culinary stalls and restaurants specialising in Lahori cuisine.",
       "origin": "model",
       "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Rooftop restaurants face the Badshahi Mosque and Lahore Fort.",
+      "origin": "model",
+      "role": "fact",
       "pause_ms": 800
     },
     {
@@ -38,25 +44,15 @@
       "url": "https://en.wikipedia.org/wiki/Walled_City_of_Lahore",
       "revision": 1386286347,
       "licence": "CC BY-SA 4.0"
-    }
-  ],
-  "dropped": [
-    {
-      "sentence": "...at The food streets, time seems to pause.",
-      "reason": "fragment or invented atmosphere",
-      "role": "hook"
     },
     {
-      "sentence": "The food streets whisper secrets.",
-      "reason": "fragment or invented atmosphere",
-      "role": "hook"
-    },
-    {
-      "sentence": "...Step into the whispers of The food streets...",
-      "reason": "fragment or invented atmosphere",
-      "role": "hook"
+      "title": "QissaGo places data: Fort Road Food Street",
+      "url": "",
+      "revision": null,
+      "licence": ""
     }
   ],
+  "dropped": [],
   "status": "draft",
   "history": [
     {
@@ -68,7 +64,12 @@
       "version": 2,
       "text_hash": "5df012ff49621e39",
       "written_on": "2026-12-05"
+    },
+    {
+      "version": 3,
+      "text_hash": "b9a09382f90a3172",
+      "written_on": "2026-12-05"
     }
   ],
-  "text_hash": "b9a09382f90a3172"
+  "text_hash": "9d08c13d4c607730"
 }

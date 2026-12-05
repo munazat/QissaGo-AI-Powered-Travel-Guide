@@ -1,0 +1,41 @@
+{
+  "place_id": "swt_fort_of_raja_gera",
+  "chapter_id": "story",
+  "title": "Fort of Raja-Gera",
+  "version": 1,
+  "source_hash": "1ff508c177617a384735beb0eab5d1d57bfc82c74f99ff4057e3ea1a970d386a",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Castle overlooks the village of Odigram in the Swat Valley, Khyber Pakhtunkhwa province of northern Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Fort of Raja-Gera",
+      "url": "",
+      "revision": null,
+      "licence": ""
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "df93d014e6cd8bfb"
+}

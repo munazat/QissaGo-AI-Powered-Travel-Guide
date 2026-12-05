@@ -1,0 +1,58 @@
+{
+  "place_id": "khi_hawkes_bay",
+  "chapter_id": "story",
+  "title": "Hawke's Bay Beach",
+  "version": 1,
+  "source_hash": "a0faf408a1a2ce79510f88b4e125a81a8f7e5b223b204e34e95ebc59041059b5",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Hawke's Bay or Hawkesbay is a beach in Karachi, Sindh, Pakistan, located 20 kilometres southwest of Karachi city.",
+      "origin": "source",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The beach is named after Bladen Wilmer Hawke, who owned a house on the beach during the 1930s.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The beach is very popular, with hundreds of people visiting daily for swimming, camel and horse riding, and vacations.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Hawke's Bay Beach",
+      "url": "https://en.wikipedia.org/wiki/Hawke%27s_Bay_Beach",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Hawke's Bay is a beach in Karachi, Sindh, Pakistan, located 20 kilometres southwest of Karachi city.",
+      "reason": "lost facts: Hawkesbay"
+    }
+  ],
+  "status": "draft",
+  "history": [],
+  "text_hash": "785a12b10197fe41"
+}

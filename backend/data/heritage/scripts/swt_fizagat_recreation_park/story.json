@@ -1,0 +1,59 @@
+{
+  "place_id": "swt_fizagat_recreation_park",
+  "chapter_id": "story",
+  "title": "Fizagat Recreation Park",
+  "version": 1,
+  "source_hash": "fa84c63727070bc2bebf51fb5602a82dfd672f5150124646d121b4619ace27a7",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Fizagat Recreation Park.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Fizagat Park is a recreational park in the vicinity of Mingora in Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is a popular destination for tourists visiting the valley of Swat, Khyber Pakhtunkhwa.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is situated on the bank of the Swat River at Fizagat.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Its main feature is the stream of freshwater from the river Swat flowing.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Fizagat Recreation Park",
+      "url": "https://en.wikipedia.org/wiki/Fizagat_Recreation_Park",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "a43c76c7cb48b764"
+}

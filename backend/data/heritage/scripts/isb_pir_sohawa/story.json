@@ -1,0 +1,47 @@
+{
+  "place_id": "isb_pir_sohawa",
+  "chapter_id": "story",
+  "title": "Pir Sohawa",
+  "version": 1,
+  "source_hash": "93cfaeba0a655dc0ffac322014a492d8874cefe60c058dfa42aaf28528b4521e",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Pir Sohawa is a rapidly developing tourist resort located 17 kilometers from Islamabad on top of Margalla Hills.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It has a 3000 plus ft elevation and is geographically part of Haripur District.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Pir Sohawa",
+      "url": "https://en.wikipedia.org/wiki/Pir_Sohawa",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "ac00f82fea06626c"
+}

@@ -1,0 +1,58 @@
+{
+  "place_id": "pew_dargah_pir_ratan_nath_jee",
+  "chapter_id": "story",
+  "title": "Dargah Pir Ratan Nath Jee",
+  "version": 1,
+  "source_hash": "4dbc810d296282849713a19dcd84d58180492ddad9f59b60c47b293a5c027ddf",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is Dargah Pir Ratan Nath Jee.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Dargah Pir Ratan Nath Jee is a Hindu temple located in Jhanda Bazar locality of Peshawar city, the capital of Khyber Pakhtunkhwa province of Pakistan.",
+      "origin": "source",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The temple is dedicated to Sri Ratan Nath, who is a saint belonging to the Nath Tradition of Shaivism.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Lord Shiva is worshipped here and Maha Shivratri is the main festival.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Dargah Pir Ratan Nath Jee",
+      "url": "https://en.wikipedia.org/wiki/Dargah_Pir_Ratan_Nath_Jee",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Dargah Pir Ratan Nath Jee is a Hindu temple located in Jhanda Bazar locality of Peshaw city, the capital of Khyber Pakhtunkhwa province of Pakistan.",
+      "reason": "name not in source: Peshaw"
+    }
+  ],
+  "status": "draft",
+  "history": [],
+  "text_hash": "908eccb2df28d2fb"
+}

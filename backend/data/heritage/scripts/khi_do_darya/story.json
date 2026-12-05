@@ -1,0 +1,41 @@
+{
+  "place_id": "khi_do_darya",
+  "chapter_id": "story",
+  "title": "Do Darya",
+  "version": 1,
+  "source_hash": "1c58e94512c893d4a390fa858045e43c689db3ff78c2dd78af7e818d8b99f999",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Seafront restaurants are located on the Arabian Sea in DHA Phase 8.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Do Darya",
+      "url": "",
+      "revision": null,
+      "licence": ""
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "8e2f534630718826"
+}

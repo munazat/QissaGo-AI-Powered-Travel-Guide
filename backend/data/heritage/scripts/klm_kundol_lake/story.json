@@ -1,0 +1,65 @@
+{
+  "place_id": "klm_kundol_lake",
+  "chapter_id": "story",
+  "title": "Kundol Lake",
+  "version": 1,
+  "source_hash": "6a431489bcc4bdd434ecaa684c8278f73d4c13f2f3e9f2f13351caff091584cc",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Kundol Lake is a lake in the Swat Valley of Khyber Pakhtunkhwa, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is also known as Kundol Dand and Kundal.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located in the north of the Utror Valley.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is 19 kilometres away from the Kalam Valley.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "A popular folktale surrounds the lake, claiming that every month, a golden bowl materializes at its center, shimmering like the moon.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Kundol Lake",
+      "url": "https://en.wikipedia.org/wiki/Kundol_Lake",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "780651ceed09f1eb"
+}

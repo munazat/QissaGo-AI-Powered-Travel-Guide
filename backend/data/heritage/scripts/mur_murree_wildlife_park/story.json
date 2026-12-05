@@ -1,0 +1,53 @@
+{
+  "place_id": "mur_murree_wildlife_park",
+  "chapter_id": "story",
+  "title": "Murree Wildlife Park",
+  "version": 1,
+  "source_hash": "8f618cc9b3544718040473a7c7724cef57d41ebfde918620fd9477364b18303e",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Murree Wildlife Park is a wildlife park located in Bansra Gali, in Murree, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "This Park was initially inaugurated under the National Development Scheme 'Development of Wildlife Park' in 1986.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The wildlife park provides canteens and cafeterias for the tourists and visitors.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Murree Wildlife Park",
+      "url": "https://en.wikipedia.org/wiki/Murree_Wildlife_Park",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "1d826d48de4f4b65"
+}

@@ -1,0 +1,41 @@
+{
+  "place_id": "lhr_data_darbar",
+  "chapter_id": "story",
+  "title": "Data Darbar",
+  "version": 1,
+  "source_hash": "6426d4adb963704f07f5a101fcc7882dac1227653495eafcc7d6a7b61442fbe7",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Data Darbar is an Islamic shrine located in Lahore, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Data Darbar",
+      "url": "https://en.wikipedia.org/wiki/Data_Darbar",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "27640536a2468095"
+}

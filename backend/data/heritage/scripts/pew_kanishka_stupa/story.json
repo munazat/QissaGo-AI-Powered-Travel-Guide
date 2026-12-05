@@ -1,0 +1,41 @@
+{
+  "place_id": "pew_kanishka_stupa",
+  "chapter_id": "story",
+  "title": "Kanishka stupa",
+  "version": 1,
+  "source_hash": "694d43d6fb788756e335977805442f87fe8749738d2e820b518a4e900fb815cd",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Kanishka Stupa was a monumental stupa established by King Kanishka of Kushan during the 2nd century CE in today's Shaji-ki-Dheri on the outskirts of Peshawar, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Kanishka stupa",
+      "url": "https://en.wikipedia.org/wiki/Kanishka_Stupa",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "c7c10422f46c1fe1"
+}

@@ -1,0 +1,41 @@
+{
+  "place_id": "pew_qasim_ali_khan_mosque",
+  "chapter_id": "story",
+  "title": "Qasim Ali Khan Mosque",
+  "version": 1,
+  "source_hash": "48f0b5e63ab26b96a06ffde8ba4f87495f7654ff8a5e917a7d187aacbf049358",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Qasim Ali Khan Mosque.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Qasim Ali Khan Mosque is a historic mosque located in the Qissa Khwani Bazaar in Peshawar, Khyber Pakhtunkhwa, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Qasim Ali Khan Mosque",
+      "url": "https://en.wikipedia.org/wiki/Qasim_Ali_Khan_Mosque",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "945898e9d2cd2eba"
+}

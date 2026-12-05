@@ -1,0 +1,53 @@
+{
+  "place_id": "lhr_hammam",
+  "chapter_id": "story",
+  "title": "Shahi Hammam",
+  "version": 1,
+  "source_hash": "2aeadb04a090d1a8a359d0adb5c98f37f909d7ae003268f2b45af70a883f9658",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Shahi Hammam.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Shahi Hammam, also known as the Wazir Khan Hammam, is a hammam built in Lahore, Punjab, Pakistan, in 1635 C.E.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "During the reign of Emperor Shah Jahan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was built by chief physician to the Mughal Court, Ilam-ud-din Ansari, who was widely known as Wazir Khan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Shahi Hammam",
+      "url": "https://en.wikipedia.org/wiki/Shahi_Hammam",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "79441cc577c2521d"
+}

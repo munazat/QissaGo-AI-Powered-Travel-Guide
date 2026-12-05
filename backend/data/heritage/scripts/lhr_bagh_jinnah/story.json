@@ -1,0 +1,53 @@
+{
+  "place_id": "lhr_bagh_jinnah",
+  "chapter_id": "story",
+  "title": "Bagh-e-Jinnah",
+  "version": 1,
+  "source_hash": "82d0eab1bab9fa55d5e44419d5c634ac19f4492222c828bee2ea0fd1b76672d0",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Bagh-e-Jinnah.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Bagh-e-Jinnah, formerly known as Lawrence Gardens, is a historical park in the city of Lahore, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The large green space contains a botanical garden, Masjid Dar-ul-Islam, and Quaid-e-Azam Library.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "There are also entertainment and sports facilities within the park: an open-air theater, a restaurant, tennis courts, and the Gymkhana Cricket Ground.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Bagh-e-Jinnah.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Bagh-e-Jinnah",
+      "url": "https://en.wikipedia.org/wiki/Bagh-e-Jinnah,_Lahore",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "67b57ac904e48aec"
+}

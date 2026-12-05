@@ -1,0 +1,41 @@
+{
+  "place_id": "mur_ayubia_chairlift",
+  "chapter_id": "story",
+  "title": "Ayubia chairlift",
+  "version": 1,
+  "source_hash": "9811da652a476d43ab4dd780d46d09aed3fad3e8dcf51dff230dfd76618f4fe6",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is Ayubia chairlift.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Ayubia chairlift is located in Ayubia National Park, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Ayubia chairlift",
+      "url": "",
+      "revision": null,
+      "licence": ""
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "0a0a0aa03e383f74"
+}

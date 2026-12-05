@@ -1,0 +1,41 @@
+{
+  "place_id": "skd_shangrila_resort_skardu",
+  "chapter_id": "story",
+  "title": "Shangrila Resort Skardu",
+  "version": 1,
+  "source_hash": "f5d94cf82b9ff30ce0c7e0d8f96c1fd6fec926d733744bcb0c462d6fe686ee1d",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Shangrila Resort is located in Skardu District, Gilgit-Baltistan, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Shangrila Resort Skardu",
+      "url": "",
+      "revision": null,
+      "licence": ""
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "0c21097737352678"
+}

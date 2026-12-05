@@ -1,0 +1,53 @@
+{
+  "place_id": "mur_ayubia_national_park",
+  "chapter_id": "story",
+  "title": "Ayubia National Park",
+  "version": 1,
+  "source_hash": "2f422077b214497d06abee16a283a31b142bbe708b36123cd7c07d116d7cde37",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Ayubia National Park.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Ayubia National Park, also known as Ayubia, is a protected area of 3,312 hectares located in Abbottabad District, Khyber Pakhtunkhwa province, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was declared a national park in 1984.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Ayubia was named after Muhammad Ayub Khan, second President of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Ayubia National Park",
+      "url": "https://en.wikipedia.org/wiki/Ayubia_National_Park",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "6de7ca0b24b70989"
+}

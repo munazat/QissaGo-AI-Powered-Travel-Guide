@@ -1,0 +1,59 @@
+{
+  "place_id": "pew_gorakhnath_temple",
+  "chapter_id": "story",
+  "title": "Gorakhnath Temple",
+  "version": 1,
+  "source_hash": "34aa954a3856447b65b7089469c6ecfeaee9ca0c740ba3bd709387bb4d84937e",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Gorakhnath Temple.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Gorakhnath Temple is a Hindu temple located in the Gorkhatri area of Peshawar in Khyber Pakhtunkhwa, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The temple is dedicated to Gorakhnath.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The temple was built in 1851.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The temple has been declared as a heritage site.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Gorakhnath Temple.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Gorakhnath Temple",
+      "url": "https://en.wikipedia.org/wiki/Goraknath_Temple",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "4a4233012038e392"
+}

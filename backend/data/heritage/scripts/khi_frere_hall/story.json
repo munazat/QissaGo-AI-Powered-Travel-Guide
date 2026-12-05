@@ -1,0 +1,53 @@
+{
+  "place_id": "khi_frere_hall",
+  "chapter_id": "story",
+  "title": "Frere Hall",
+  "version": 1,
+  "source_hash": "29921695b321a1a7d65682c65388bd9b547c7bec9dc9429f642c24f5a5e77176",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Frere Hall.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Frere Hall is a building in Karachi, Pakistan that dates from the early British colonial era in Sindh.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Frere Hall was originally intended to serve as Karachi's town hall, and now serves as an exhibition space and library.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was completed in 1865.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Frere Hall.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Frere Hall",
+      "url": "https://en.wikipedia.org/wiki/Frere_Hall",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "03799ff3c889d3c8"
+}

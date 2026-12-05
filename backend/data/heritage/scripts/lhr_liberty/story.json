@@ -1,0 +1,41 @@
+{
+  "place_id": "lhr_liberty",
+  "chapter_id": "story",
+  "title": "Liberty Market",
+  "version": 1,
+  "source_hash": "4899414a65cddf3c244045fb44c9c6eca81a4e31f27642d40a64fff35bea684a",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Busy Gulberg market sells clothes, shoes, and quick bites.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Liberty Market",
+      "url": "",
+      "revision": null,
+      "licence": ""
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "880799ed025cdedf"
+}

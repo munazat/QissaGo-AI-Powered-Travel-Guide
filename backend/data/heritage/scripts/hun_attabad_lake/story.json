@@ -1,0 +1,53 @@
+{
+  "place_id": "hun_attabad_lake",
+  "chapter_id": "story",
+  "title": "Attabad Lake",
+  "version": 1,
+  "source_hash": "66183aaafeede84936ba6285f66c048c28b5a12617429fb7513913e01dbb98c3",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is Attabad Lake.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Attabad Lake, also known as Hunza Lake, is a lake located in the Gojal region of the Pakistani-administered Gilgit-Baltistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was formed in January 2010 when a significant landslide impounded the water in the Hunza River in Attabad village.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The lake offers a diverse range of activities, from boating, jet-skiing, and fishing to various winter sports, attracting attention year-round.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Attabad Lake",
+      "url": "https://en.wikipedia.org/wiki/Attabad_Lake",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "ab0a285657b330e6"
+}

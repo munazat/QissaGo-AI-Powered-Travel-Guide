@@ -1,0 +1,47 @@
+{
+  "place_id": "isb_trail_3",
+  "chapter_id": "story",
+  "title": "Margalla Trail 3",
+  "version": 1,
+  "source_hash": "0fcb5487d2b31606034638f193fab9ccd0f98e021f831f316b342297d0efc155",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Margalla Hills National Park is a national park in Pakistan, located near its northern boundary with Haripur District, Khyber Pakhtunkhwa, in Islamabad Capital Territory.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The park includes the Margalla Hills, which form the foothills of the Himalayas, along with Shakarparian Park and Rawal Lake.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Margalla Trail 3",
+      "url": "https://en.wikipedia.org/wiki/Margalla_Hills_National_Park",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "93c1a89d22dc9bda"
+}

@@ -1,0 +1,46 @@
+{
+  "place_id": "mux_ali_muhammad_khan_mosque",
+  "chapter_id": "story",
+  "title": "Ali Muhammad Khan Mosque",
+  "version": 1,
+  "source_hash": "fb80c4df06650cbf0a4bc39ce08ac1ea20a3a5293181f05cda34e9d94383dba7",
+  "written_on": "2026-12-06",
+  "generated_by": "source-text",
+  "sentences": [
+    {
+      "text": "Come closer. There is a story here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Ali Muhammad Khan Mosque, also referred to as Wali Muhammad Mosque, or Masjid Wali Muhammad, is a historic mosque in Multan, Punjab, Pakistan, that is currently under administration of the Auqaf Department.",
+      "origin": "source",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "And so the story moves on.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Ali Muhammad Khan Mosque",
+      "url": "https://en.wikipedia.org/wiki/Ali_Muhammad_Khan_Mosque",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Ali Muhammad Khan Mosque is a historic mosque in Multan, Punjab, Pakistan, that is currently under administration of the Auqaf Department.",
+      "reason": "lost facts: Wali, Masjid, Wali"
+    }
+  ],
+  "status": "draft",
+  "history": [],
+  "text_hash": "e644dbdd19e03b92"
+}

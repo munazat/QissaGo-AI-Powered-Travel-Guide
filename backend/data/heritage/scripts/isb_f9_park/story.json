@@ -1,0 +1,58 @@
+{
+  "place_id": "isb_f9_park",
+  "chapter_id": "story",
+  "title": "Fatima Jinnah Park",
+  "version": 1,
+  "source_hash": "26fdd9aebcab056f710a7c9bc1be4403b57a580449ca22bdb1a517958f430268",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Fatima Jinnah Park, also known as Capital Park or F-9 Park, is a public recreational park that spans the whole of Sector F-9 of Islamabad, Pakistan.",
+      "origin": "source",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is named after Mādar-e Millat Fatima Jinnah, the younger sister of the founder of Pakistan, Muhammad Ali Jinnah.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The park is administered by the Environment Wing of Capital Development Authority.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Fatima Jinnah Park",
+      "url": "https://en.wikipedia.org/wiki/Fatima_Jinnah_Park",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Fatima Jinnah Park is a public recreational park that spans the whole of Sector F-9 of Islamabad, Pakistan.",
+      "reason": "lost facts: Capital"
+    }
+  ],
+  "status": "draft",
+  "history": [],
+  "text_hash": "52c4715b39072158"
+}

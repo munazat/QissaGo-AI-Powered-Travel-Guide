@@ -1,0 +1,47 @@
+{
+  "place_id": "swt_malam_jabba",
+  "chapter_id": "story",
+  "title": "Malam Jabba",
+  "version": 1,
+  "source_hash": "486b7307db978f3dfc116842a77ab0c6f67464509feeb092bcd166b53ad9bd82",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Come closer. There is a story here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Malam Jabba is a hill station and ski resort in Pakistan found in the Hindu Kush mountain range.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located nearly 40 km from Saidu Sharif in the Swat Valley of the Khyber Pakhtunkhwa, and 314 km from Islamabad.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "And so the story moves on.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Malam Jabba",
+      "url": "https://en.wikipedia.org/wiki/Malam_Jabba",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "a48208bd152a894b"
+}

@@ -1,0 +1,41 @@
+{
+  "place_id": "mux_tomb_of_shah_ali_akbar",
+  "chapter_id": "story",
+  "title": "tomb of Shah Ali Akbar",
+  "version": 1,
+  "source_hash": "2b24f1fab10cb17188d4d51a965170db6e68ba505e67a4492fd593b3f1c40c9a",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is tomb of Shah Ali Akbar.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Tomb of Shah Ali Akbar is a tomb in Suraj Miani, Multan, in Punjab province, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: tomb of Shah Ali Akbar",
+      "url": "https://en.wikipedia.org/wiki/Tomb_of_Shah_Ali_Akbar",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "c0614e36b117ddaf"
+}

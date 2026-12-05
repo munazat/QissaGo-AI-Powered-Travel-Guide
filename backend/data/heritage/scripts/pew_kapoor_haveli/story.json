@@ -1,0 +1,47 @@
+{
+  "place_id": "pew_kapoor_haveli",
+  "chapter_id": "story",
+  "title": "Kapoor Haveli",
+  "version": 1,
+  "source_hash": "585f448d5a239df67a4cd15482c49d846c8e5a39ba1bd690286943a587229c26",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Kapoor Haveli.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Kapoor Haveli is a residential building in the city of Peshawar, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is notable for being the former home of one generation of the Kapoor family, a prominent show business family of India.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Kapoor Haveli",
+      "url": "https://en.wikipedia.org/wiki/Kapoor_Haveli",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "e5a19910b0dff30d"
+}

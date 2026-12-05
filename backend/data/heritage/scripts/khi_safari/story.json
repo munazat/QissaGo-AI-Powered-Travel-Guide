@@ -1,0 +1,53 @@
+{
+  "place_id": "khi_safari",
+  "chapter_id": "story",
+  "title": "Safari Park Karachi",
+  "version": 1,
+  "source_hash": "1cd2613faa45db09767c633f7347457ad5ebd5845090718634dcb70d2b768ec3",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is Safari Park Karachi.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Karachi Safari Park is a public-funded, 'family-only' safari park covering an area of 148 acres.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was opened in 1970, located in Gulshan-e-Iqbal, Karachi, Sindh, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It has a zoo with viewing facilities like a chairlift and safari tracks, as well as two natural lakes.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Safari Park Karachi",
+      "url": "https://en.wikipedia.org/wiki/Karachi_Safari_Park",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "2df9abfa7fedc4e7"
+}

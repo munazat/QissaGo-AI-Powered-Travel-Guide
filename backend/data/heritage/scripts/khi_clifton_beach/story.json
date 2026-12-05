@@ -1,0 +1,41 @@
+{
+  "place_id": "khi_clifton_beach",
+  "chapter_id": "story",
+  "title": "Clifton Beach",
+  "version": 1,
+  "source_hash": "90b82fd8ebdf8e3d73f278fb487427a197e2dded314175bd29d0f33d98e853ca",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is Clifton Beach.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Clifton is a neighborhood in Cape Town, South Africa.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Clifton Beach",
+      "url": "https://en.wikipedia.org/wiki/Clifton_Beach",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "497e16eb323fc122"
+}

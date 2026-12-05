@@ -1,0 +1,47 @@
+{
+  "place_id": "skd_lower_kachura_lake",
+  "chapter_id": "story",
+  "title": "Lower Kachura Lake",
+  "version": 1,
+  "source_hash": "b1c01126764293a0dd41b72466c74b637d52cfabced493f8b3657093442e4e23",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is Lower Kachura Lake.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Lower Kachura Lake, also known as Shangrila Lake, is a lake located near the city of Skardu in Gilgit-Baltistan, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Situated at the height of 2,500 metres, it has had an operational resort for tourists on its bank since 1983.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Lower Kachura Lake",
+      "url": "https://en.wikipedia.org/wiki/Lower_Kachura_Lake",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "87ee6f7c2f123585"
+}

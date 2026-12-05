@@ -1,0 +1,59 @@
+{
+  "place_id": "mux_tomb_of_shah_rukn_e_alam",
+  "chapter_id": "story",
+  "title": "Tomb of Shah Rukn-e-Alam",
+  "version": 1,
+  "source_hash": "ad4f1846c090b65aef717e6f12fe5af81db76887eb1e7ad166b668d8fbc325dd",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Tomb of Shah Rukn-e-Alam.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The tomb of Shah Rukn-e-Alam is the mausoleum of the 14th century Sufi saint Shah Rukn-e-Alam.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located in Multan, Punjab, Pakistan, at the northwestern edge of the Multan Fort.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The shrine is considered to be the earliest example of Tughluq architecture, and is one of the most impressive shrines in the Indian subcontinent.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The shrine attracts over 100,000 pilgrims to the annual urs festival that commemorates his death.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Tomb of Shah Rukn-e-Alam",
+      "url": "https://en.wikipedia.org/wiki/Tomb_of_Shah_Rukn-e-Alam",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "6fbe71910d48a7a7"
+}

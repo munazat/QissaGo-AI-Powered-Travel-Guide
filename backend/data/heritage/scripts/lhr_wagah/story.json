@@ -1,0 +1,53 @@
+{
+  "place_id": "lhr_wagah",
+  "chapter_id": "story",
+  "title": "Wagah Border Ceremony",
+  "version": 1,
+  "source_hash": "8abe7294bc7031d49a34e0ebaacf4907d5d9e64b4d208ff09f3df5a14ac07593",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Wagah Border Ceremony.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The ceremony at the Attari–Wagah border is a daily ceremony that the security forces of India and Pakistan have jointly followed since 1959.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The drill is characterized by elaborate and rapid dance-like manoeuvres and raising legs as high as possible.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is symbolic of the brotherhood as well as the rivalry that these two nations share.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Wagah Border Ceremony",
+      "url": "https://en.wikipedia.org/wiki/Attari%E2%80%93Wagah_border_ceremony",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "5911c9b65fe6822a"
+}

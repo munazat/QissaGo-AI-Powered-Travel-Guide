@@ -1,0 +1,59 @@
+{
+  "place_id": "skd_upper_kachura_lake",
+  "chapter_id": "story",
+  "title": "Upper Kachura Lake",
+  "version": 1,
+  "source_hash": "f6c93e045b475635d7e3c056a50424b8950e02cb068087f04856e0844c8cc5a6",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Upper Kachura Lake.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Kachora Tso Lakes are three lakes in the Skardu District of Gilgit-Baltistan, northern Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The lakes are at 2,500 metres in elevation.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "They are Foroq Tso and Lower Kachura Lake.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The latter is also known as Shangrila Lake and is within a tourist resort named Shangrila Resort outside the town of Skardu.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Upper Kachura Lake.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Upper Kachura Lake",
+      "url": "https://en.wikipedia.org/wiki/Kachura_Lake",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "fc0a450da1a36b9b"
+}

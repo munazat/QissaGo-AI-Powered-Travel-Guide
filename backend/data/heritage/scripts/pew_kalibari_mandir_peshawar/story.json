@@ -1,0 +1,65 @@
+{
+  "place_id": "pew_kalibari_mandir_peshawar",
+  "chapter_id": "story",
+  "title": "Kalibari Mandir, Peshawar",
+  "version": 1,
+  "source_hash": "2b430c6a98d4f3e0876a43490c6bda9683aec64e2dd9c1371694113f6d54cdae",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Kalibari Mandir, Peshawar.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Kalibari Mandir is a Hindu temple in Peshawar Cantt in the Peshawar city.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located in the Khyber Pakhtunkhwa province of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "This temple is dedicated to the Hindu goddess Kali.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Durga Puja is its main festival.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Its a major temple with pilgrims coming from all parts of Khyber Pakhtunkhwa.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Kalibari Mandir, Peshawar.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Kalibari Mandir, Peshawar",
+      "url": "https://en.wikipedia.org/wiki/Kalibari_Mandir,_Peshawar",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "ff86be4760d0e026"
+}

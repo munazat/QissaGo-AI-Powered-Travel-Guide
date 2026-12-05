@@ -1,0 +1,59 @@
+{
+  "place_id": "isb_faisal",
+  "chapter_id": "story",
+  "title": "Faisal Mosque",
+  "version": 1,
+  "source_hash": "a831d0cc8028c5d48335430d5147b676e6aee56f82fe99f4e8389f17085aeb4b",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Faisal Mosque is the national mosque of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located in Islamabad, the capital of the country.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is the sixth-largest mosque in the world and located on the foothills of Margalla Hills.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is named after the late King Faisal of Saudi Arabia.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Faisal Mosque",
+      "url": "https://en.wikipedia.org/wiki/Faisal_Mosque",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "fd9ceab267898bfe"
+}

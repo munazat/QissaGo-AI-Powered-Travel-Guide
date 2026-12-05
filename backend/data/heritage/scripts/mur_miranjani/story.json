@@ -1,0 +1,59 @@
+{
+  "place_id": "mur_miranjani",
+  "chapter_id": "story",
+  "title": "Miranjani",
+  "version": 1,
+  "source_hash": "95a7250a352e32db0cd12481bbe42ba1169a3f2c2f419b405f1ae13d5c312359",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Miranjani is the highest peak in the Galyat Region.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located in the Abbottabad District of Khyber Pakhtunkhwa province of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located at an elevation of 2,992 metres.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It lies within the Namli Mera Union Council, in Ayubia National Park, 80 kilometres north of Islamabad in the western Himalayan range.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Miranjani",
+      "url": "https://en.wikipedia.org/wiki/Miranjani",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "f5c4d02167439989"
+}

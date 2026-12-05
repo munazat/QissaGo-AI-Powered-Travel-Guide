@@ -1,0 +1,41 @@
+{
+  "place_id": "khi_national_museum",
+  "chapter_id": "story",
+  "title": "National Museum of Pakistan",
+  "version": 1,
+  "source_hash": "0a8955695b24331c2fe4cf395aa596de0d261cb13c852f089c3771cf199d9a97",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is National Museum of Pakistan.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The National Museum of Pakistan is a public museum located in Karachi, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of National Museum of Pakistan.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: National Museum of Pakistan",
+      "url": "https://en.wikipedia.org/wiki/National_Museum_of_Pakistan",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "247e42b849c585a0"
+}

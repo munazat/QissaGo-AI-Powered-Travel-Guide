@@ -1,0 +1,47 @@
+{
+  "place_id": "khi_mohatta",
+  "chapter_id": "story",
+  "title": "Mohatta Palace",
+  "version": 1,
+  "source_hash": "1fed6c0a10113ab462cdacf9f0707e18d9cbca42aaee246d6e8fb110dbfd282e",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Qasr-e-Fatima, also known as the Mohatta Palace, is a museum.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Designed by Ahmed Hussain Agha, the palace was built in 1927 in the affluent seaside suburb of Clifton as the summer home of Shivratan Mohatta, a Hindu Marwari businessman from what is now the modern-day Indian state of Rajasthan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Mohatta Palace",
+      "url": "https://en.wikipedia.org/wiki/Qasr-e-Fatima",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "dfdf82c34f7c1a3d"
+}

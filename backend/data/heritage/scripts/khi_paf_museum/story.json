@@ -1,0 +1,41 @@
+{
+  "place_id": "khi_paf_museum",
+  "chapter_id": "story",
+  "title": "PAF Museum",
+  "version": 1,
+  "source_hash": "6507535842048a506c6b91c356a88642d487873b56d66064d255eda26e4840ff",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is PAF Museum.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Aircraft and aviation history are displayed in a large open park.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of PAF Museum.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: PAF Museum",
+      "url": "",
+      "revision": null,
+      "licence": ""
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "5387644abbeec3b2"
+}

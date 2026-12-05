@@ -1,0 +1,47 @@
+{
+  "place_id": "lhr_jahangir",
+  "chapter_id": "story",
+  "title": "Tomb of Jahangir",
+  "version": 1,
+  "source_hash": "7f3fcb62bfc88e658355647561a88c285e7fc7b5ffa3ce546b9623a15ccb6f7d",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is Tomb of Jahangir.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Mughal emperor Jahangir is buried in a mausoleum dating from 1637 in Shahdara Bagh, along the western bank of the Ravi River, in Lahore, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The site is famous for its interiors that are extensively embellished with frescoes and marble, and its exterior that is richly decorated with pietra dura.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Tomb of Jahangir",
+      "url": "https://en.wikipedia.org/wiki/Tomb_of_Jahangir",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "96bd20e88030c69d"
+}

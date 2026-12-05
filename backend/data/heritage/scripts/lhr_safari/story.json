@@ -1,0 +1,41 @@
+{
+  "place_id": "lhr_safari",
+  "chapter_id": "story",
+  "title": "Lahore Safari Zoo",
+  "version": 1,
+  "source_hash": "36889a0d2c68ba0dbea9e810b4feb6a5c3038aeeacbc94b11fa0705414ab97ee",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is Lahore Safari Zoo.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Lahore Zoo Safari Park is a zoo in Lahore, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Lahore Safari Zoo",
+      "url": "https://en.wikipedia.org/wiki/Lahore_Zoo_Safari",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "43aee49d4e794bd2"
+}

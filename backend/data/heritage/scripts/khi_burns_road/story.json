@@ -1,0 +1,53 @@
+{
+  "place_id": "khi_burns_road",
+  "chapter_id": "story",
+  "title": "Burns Road Food Street",
+  "version": 1,
+  "source_hash": "e1f1ef46136a20d5b0dcbdc75141b238fb568b6d97d150ddfbe63f8895fe8ec7",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is Burns Road Food Street.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Burnes Road, erroneously spelled as Burns Road, is a food street located in Karachi, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is officially known as Muhammad Bin Qasim Road.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is well known in the city for its many restaurants and street food vendors.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Burns Road Food Street",
+      "url": "https://en.wikipedia.org/wiki/Burnes_Road",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "f63f4ee1e383cd4d"
+}
