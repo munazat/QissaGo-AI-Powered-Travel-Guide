@@ -451,7 +451,7 @@ def test_replanning_is_owner_scoped(client, auth):
     itinerary = _generated_itinerary(client, auth)
     other = client.post(
         "/api/v1/auth/register",
-        json={"name": "Other User", "email": "replan-other@example.com", "password": "secret123"},
+        json={"name": "Other User", "email": "replan-other@example.com", "password": "Secret@123"},
     )
     assert other.status_code == 201
     other_auth = {"Authorization": f"Bearer {other.json()['token']}"}

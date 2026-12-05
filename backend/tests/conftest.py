@@ -68,7 +68,7 @@ def auth(client) -> dict:
     _counter["n"] += 1
     r = client.post(
         "/api/v1/auth/register",
-        json={"name": "Test User", "email": f"user{_counter['n']}@example.com", "password": "secret123"},
+        json={"name": "Test User", "email": f"user{_counter['n']}@example.com", "password": "Secret@123"},
     )
     assert r.status_code == 201, r.text
     return {"Authorization": f"Bearer {r.json()['token']}"}

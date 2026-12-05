@@ -24,7 +24,7 @@ def sent(monkeypatch):
 @pytest.fixture
 def user(client, request):
     email = f"reset.{abs(hash(request.node.name))}@example.com"
-    client.post(f"{API}/register", json={"name": "Reset Me", "email": email, "password": "oldpass1"})
+    client.post(f"{API}/register", json={"name": "Reset Me", "email": email, "password": "OldPass@1"})
     return email
 
 
@@ -32,7 +32,7 @@ def forgot(client, email):
     return client.post(f"{API}/forgot-password", json={"email": email})
 
 
-def reset(client, email, code, pw="newpass123"):
+def reset(client, email, code, pw="NewPass@123"):
     return client.post(f"{API}/reset-password", json={"email": email, "code": code, "new_password": pw})
 
 
@@ -47,8 +47,8 @@ def test_full_reset_flow(client, sent, user):
     code = sent[user]
     assert len(code) == 6 and code.isdigit()
     assert reset(client, user, code).status_code == 200
-    assert client.post(f"{API}/login", json={"email": user, "password": "oldpass1"}).status_code == 401
-    assert client.post(f"{API}/login", json={"email": user, "password": "newpass123"}).status_code == 200
+    assert client.post(f"{API}/login", json={"email": user, "password": "OldPass@1"}).status_code == 401
+    assert client.post(f"{API}/login", json={"email": user, "password": "NewPass@123"}).status_code == 200
 
 
 def test_code_is_stored_hashed(client, sent, user):
@@ -70,7 +70,7 @@ def test_code_cannot_be_reused(client, sent, user):
     forgot(client, user)
     code = sent[user]
     assert reset(client, user, code).status_code == 200
-    assert reset(client, user, code, "another123").status_code == 400
+    assert reset(client, user, code, "Another@123").status_code == 400
 
 
 def test_expired_code(client, sent, user):
@@ -115,7 +115,7 @@ def test_unknown_email_reset_fails(client, sent):
     assert reset(client, "ghost@example.com", "123456").status_code == 400
 
 
-@pytest.mark.parametrize("pw", ["short1", "lettersonly", "12345678"])
+@pytest.mark.parametrize("pw", ["Sh@rt1", "lowercase@123", "UPPERCASE@123", "NoNumber@abc", "NoSpecial123"])
 def test_weak_password_rejected(client, sent, user, pw):
     forgot(client, user)
     assert reset(client, user, sent[user], pw).status_code == 422
@@ -144,3 +144,20 @@ def test_rate_limit_per_ip(client, sent):
     for i in range(password_reset.LIMITS["ip"]):
         assert forgot(client, f"x{i}@example.com").status_code == 202
     assert forgot(client, "one.more@example.com").status_code == 429
+
+
+@pytest.mark.parametrize(
+    "pw,ok",
+    [
+        ("Strong@123", True),
+        ("Short@1", False),
+        ("nouppercase@1", False),
+        ("NOLOWERCASE@1", False),
+        ("NoNumber@abc", False),
+        ("NoSpecial123", False),
+    ],
+)
+def test_signup_password_rules(client, pw, ok, request):
+    email = f"signup.{abs(hash(request.node.name))}@example.com"
+    r = client.post(f"{API}/register", json={"name": "New User", "email": email, "password": pw})
+    assert r.status_code == (201 if ok else 422)
