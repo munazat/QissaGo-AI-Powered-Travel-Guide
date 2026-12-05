@@ -85,6 +85,9 @@ class IntakeAgent(Agent):
             "stay": stay_point(prefs, cat),
             "start_point": start_point(prefs, cat),
         }
+        home = state["prefs"]["home_city"]
+        if home:
+            state["prefs"]["home_coords"] = (cat.cities[home]["lat"], cat.cities[home]["lon"])
         p = state["prefs"]
         return (
             f"{p['city']['name']}, {p['days']} days, {p['size']} travellers, Rs {p['budget']:,}, "

@@ -12,6 +12,7 @@ os.environ["DATABASE_URL"] = os.environ.get(
 )
 os.environ["LLM_PROVIDER"] = "none"
 os.environ["LIVE_WEATHER"] = "false"
+os.environ["LIVE_OSM"] = "false"  # tests never call OpenStreetMap
 
 import datetime as dt  # noqa: E402
 
@@ -26,6 +27,13 @@ from app.services.llm import NoLLM  # noqa: E402
 from scripts.seed_db import seed  # noqa: E402
 
 pytest_plugins = ["tests.results_csv"]
+
+import tempfile  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from app.services import osm  # noqa: E402
+
+osm.CACHE_DIR = Path(tempfile.mkdtemp()) / "osm"  # never read the developer's cache
 
 
 @pytest.fixture(scope="session", autouse=True)

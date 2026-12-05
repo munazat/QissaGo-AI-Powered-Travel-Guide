@@ -14,6 +14,7 @@ from app.db.session import get_db
 from app.schemas.api import GenerateIn, GenerateOut, ItineraryOut, ItinerarySummary
 from app.schemas.preferences import TripPreferences
 from app.services.catalog import Catalog
+from app.services.plan_extras import add_extras
 
 from .deps import catalog, current_user
 
@@ -78,6 +79,7 @@ def generate(
         result = Orchestrator().run(prefs, cat)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
+    add_extras(result["plans"], result["prefs"])
 
     batch_id = uuid.uuid4().hex
     city_name = cat.cities[prefs.city]["name"]
