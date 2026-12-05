@@ -9,7 +9,7 @@ from app.agents.scheduling import DAY_LIMIT, layout_day, order_day
 from app.services.catalog import Catalog
 from app.services.geo import directions_link, google_maps_link, osm_link
 
-from .contracts import ChangeKind, ChangeRequest, ReplanDiff
+from .contracts import ChangeKind, ChangeRequest, ReplanChoice, ReplanClarification, ReplanDiff
 
 
 def apply_change(
@@ -56,7 +56,7 @@ def apply_change(
         _shift_day(days[day_index], change.minutes, completed)
         affected.add(change.day or 1)
     elif change.kind == ChangeKind.MARK_VISITED:
-        source_index, item = _find_stop(days, change.place_id or "", change.day)
+        source_index, item = _find_stop(days, change)
         if item is None:
             raise ValueError(f"Stop '{change.place_id}' was not found in this itinerary.")
         completed_ids = set(execution.get("completed_stop_ids", []))
@@ -64,8 +64,17 @@ def apply_change(
         execution["completed_stop_ids"] = sorted(completed_ids)
         affected.add(source_index + 1)
         visited.append(item["name"])
+    elif change.kind == ChangeKind.CLEAR_STOPS:
+        day_index = _index(change.day or 1, days)
+        day = days[day_index]
+        upcoming = [item for item in day["items"] if item.get("kind") == "stop" and item["id"] not in completed]
+        if not upcoming:
+            raise ValueError(f"Day {day['day']} has no upcoming stops to clear.")
+        removed.extend(item["name"] for item in upcoming)
+        day["items"] = [item for item in day["items"] if item not in upcoming]
+        affected.add(day_index + 1)
     elif change.kind in (ChangeKind.REMOVE, ChangeKind.MOVE, ChangeKind.CHANGE_DAY):
-        source_index, item = _find_stop(days, change.place_id or "", change.day)
+        source_index, item = _find_stop(days, change, completed)
         if item is None:
             raise ValueError(f"Stop '{change.place_id}' was not found in this itinerary.")
         if item.get("id") in completed:
@@ -106,6 +115,7 @@ def apply_change(
 
     diff = ReplanDiff(
         affected_days=sorted(affected),
+        cleared_days=sorted(affected) if change.kind == ChangeKind.CLEAR_STOPS else [],
         added=added,
         removed=removed,
         visited=visited,
@@ -127,9 +137,17 @@ def apply_changes(
     combined = ReplanDiff(
         affected_days=[], added=[], removed=[], visited=[], moved=[], budget_amount=None, context={}, reason="multiple"
     )
-    for change in changes:
-        current, diff = apply_change(current, prefs, change, catalog, current.get("execution", execution))
+    for index, change in enumerate(changes):
+        try:
+            current, diff = apply_change(current, prefs, change, catalog, current.get("execution", execution))
+        except ReplanClarification as exc:
+            choices = [
+                ReplanChoice(label=choice.label, changes=[*changes[:index], *choice.changes, *changes[index + 1 :]])
+                for choice in exc.choices
+            ]
+            raise ReplanClarification(str(exc), choices) from exc
         combined.affected_days = sorted(set(combined.affected_days) | set(diff.affected_days))
+        combined.cleared_days = sorted(set(combined.cleared_days) | set(diff.cleared_days))
         combined.added.extend(diff.added)
         combined.removed.extend(diff.removed)
         combined.visited.extend(diff.visited)
@@ -157,9 +175,9 @@ def city_for_day(prefs: dict, day: int) -> str:
     return prefs.get("city_id") or prefs["city"]
 
 
-def _find_stop(days: list[dict], place_id: str, requested_day: int | None) -> tuple[int, dict | None]:
-    indexes = range(len(days)) if requested_day is None else [_index(requested_day, days)]
-    query = _clean_place(place_id)
+def _find_stop(days: list[dict], change: ChangeRequest, locked: set[str] | None = None) -> tuple[int, dict | None]:
+    indexes = range(len(days)) if change.day is None else [_index(change.day, days)]
+    query = _clean_place(change.place_id or "")
     ordinal = {"first": 0, "second": 1, "third": 2}.get(query)
     candidates: list[tuple[int, dict]] = []
     for index in indexes:
@@ -167,25 +185,51 @@ def _find_stop(days: list[dict], place_id: str, requested_day: int | None) -> tu
             if item.get("kind") != "stop":
                 continue
             candidates.append((index, item))
-            name = _clean_place(item.get("name", ""))
-            if item.get("id") == place_id or name == query or query in name or name in query:
-                return index, item
-    if ordinal is not None and ordinal < len(candidates):
-        return candidates[ordinal]
-    return -1, None
+    if ordinal is not None:
+        return candidates[ordinal] if ordinal < len(candidates) else (-1, None)
+    locked = locked or set()
+    if not query:
+        matches = [(index, item) for index, item in candidates if item["id"] not in locked]
+        if not matches:
+            raise ValueError(f"Day {change.day} has no upcoming stops to remove.")
+        question = f"Which stop on Day {change.day} should I remove?"
+    else:
+        matches = _match_places(candidates, change.place_id or "")
+        question = f"Which stop did you mean by '{change.place_id}'?"
+    if len(matches) > 1:
+        choices = [
+            ReplanChoice(
+                label=f"{item['name']} (Day {days[index]['day']})",
+                changes=[change.model_copy(update={"place_id": item["id"], "day": days[index]["day"]})],
+            )
+            for index, item in matches
+            if item["id"] not in locked
+        ]
+        if not choices:
+            raise ValueError("Those stops are already completed or skipped and cannot be changed.")
+        raise ReplanClarification(question, choices)
+    return matches[0] if matches else (-1, None)
 
 
 def _clean_place(value: str) -> str:
-    return " ".join(value.lower().replace("-", " ").split()).removeprefix("the ")
+    return " ".join(value.lower().replace("-", " ").replace("’", "'").split()).removeprefix("the ").strip(".")
+
+
+def _match_places(candidates: list[tuple[int, dict]], place_id: str) -> list[tuple[int, dict]]:
+    query = _clean_place(place_id)
+    if not query:
+        return []
+    if exact_id := [entry for entry in candidates if entry[1].get("id") == place_id]:
+        return exact_id
+    named = [(entry, _clean_place(entry[1]["name"])) for entry in candidates]
+    return [entry for entry, name in named if name == query] or [
+        entry for entry, name in named if f" {query} " in f" {name} "
+    ]
 
 
 def _find_poi(pois: list[dict], query: str, days: list[dict]) -> dict | None:
     cleaned = _clean_place(query)
     existing = {item.get("id") for day in days for item in day.get("items", []) if item.get("kind") == "stop"}
-    for poi in pois:
-        name = _clean_place(poi.get("name", ""))
-        if poi.get("id") == query or name == cleaned or cleaned in name or name in cleaned:
-            return poi
     topics = {
         "cultural": {"history", "art", "spiritual"},
         "culture": {"history", "art", "spiritual"},
@@ -200,10 +244,19 @@ def _find_poi(pois: list[dict], query: str, days: list[dict]) -> dict | None:
     wanted = topics.get(cleaned, set())
     if wanted:
         return next(
-            (poi for poi in pois if poi.get("id") not in existing and wanted.intersection(poi.get("tags", []))),
+            (
+                poi
+                for poi in pois
+                if poi.get("id") not in existing
+                and (not poi.get("outdoor") if cleaned == "indoor" else wanted.intersection(poi.get("tags", [])))
+            ),
             None,
         )
-    return None
+    matches = _match_places(list(enumerate(pois)), query)
+    if len(matches) > 1:
+        names = ", ".join(poi["name"] for _, poi in matches)
+        raise ValueError(f"Which place did you mean by '{query}'? {names}.")
+    return matches[0][1] if matches else None
 
 
 def _shift_day(day: dict, minutes: int, completed: set[str]) -> None:

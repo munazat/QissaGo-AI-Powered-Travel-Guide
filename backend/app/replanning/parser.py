@@ -4,8 +4,13 @@ import re
 
 from .contracts import ChangeKind, ChangeRequest
 
+
+class UnsupportedReplanWording(ValueError):
+    """The request cannot be interpreted by the deterministic parser."""
+
+
 _NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "first": 1, "second": 2, "third": 3}
-_ACTION_WORDS = r"add|include|visit|find|recommend|remove|delete|skip|visited|move|shift|relocate|start"
+_ACTION_WORDS = r"add|include|visit|find|recommend|remove|delete|skip|clear|visited|move|shift|relocate|start|delay"
 
 
 def parse_change(text: str) -> ChangeRequest:
@@ -23,8 +28,12 @@ def parse_changes(text: str) -> list[ChangeRequest]:
     changes: list[ChangeRequest] = []
     for part in parts:
         changes.extend(_parse_part(part))
+    if len(changes) > 10:
+        raise ValueError("Send up to 10 changes at a time.")
     if not changes:
-        raise ValueError("I could not identify a change. Try saying what to add, remove, move, or when to start.")
+        raise UnsupportedReplanWording(
+            "I could not identify a change. Try saying what to add, remove, move, or when to start."
+        )
     return changes
 
 
@@ -33,14 +42,19 @@ def _parse_part(value: str) -> list[ChangeRequest]:
     target = _day(value, r"\b(?:to|into|for)\s*day\s*(-?\d+)\b")
     context = _context(value)
     has_action = re.search(
-        r"\b(?:add|include|visit|find|recommend|replace|remove|delete|skip|move|shift|relocate|start|visited)\b",
+        r"\b(?:add|include|visit|find|recommend|replace|remove|delete|skip|move|shift|relocate|start|visited)\b"
+        r"|\bclear\s+(?:(?:all|the|remaining|upcoming)\s+)*(?:day|stops|places)\b",
         value,
     )
     if context and not has_action:
         return [ChangeRequest(kind=ChangeKind.UPDATE_CONTEXT, day=day, context=context)]
-    chunks = [chunk.strip() for chunk in re.split(r"\s*,\s*(?=[a-z])|\s+\band\b\s+", value) if chunk.strip()]
+    chunks = [
+        chunk.strip() for chunk in re.split(rf"\s*(?:,|\band\b)\s*(?=(?:{_ACTION_WORDS})\b)", value) if chunk.strip()
+    ]
     if len(chunks) > 1:
         return [change for chunk in chunks for change in _parse_part(chunk)]
+    if re.search(r"\b(?:do not|don'?t|never|rather not)\s+(?:remove|delete|skip|clear|add|move)\b", value):
+        raise ValueError("I’ll keep those stops as scheduled. Tell me which change you do want to make.")
     if re.search(r"\b(?:budget|money|funds|cash|left)\b", value) and re.search(
         r"\b(?:have|remaining|reduce|lower|increase|raise|set)\b", value
     ):
@@ -63,17 +77,26 @@ def _parse_part(value: str) -> list[ChangeRequest]:
         if not place:
             raise ValueError("Which stop should I mark as visited?")
         return [ChangeRequest(kind=ChangeKind.MARK_VISITED, place_id=place, day=day)]
+    if match := re.search(r"\b(?:remove|delete|skip|clear)\s+(?:the\s+)?day\s+-?\d+\s*[.!]?$", value):
+        if match.group().startswith("clear"):
+            return [ChangeRequest(kind=ChangeKind.CLEAR_STOPS, day=day)]
+        raise ValueError(
+            f"Do you want to clear the upcoming stops on Day {day}? "
+            f"Say 'clear stops on day {day}' to keep the trip dates. Shortening the trip is unavailable here."
+        )
+    if re.search(r"\b(?:remove|delete|skip|clear)\s+(?:(?:all|the|remaining|upcoming)\s+)*(?:places|stops)\b", value):
+        return [ChangeRequest(kind=ChangeKind.CLEAR_STOPS, day=day)]
     if re.search(r"\b(?:remove|delete|skip)\b", value):
         place = _place(value)
-        if not place:
-            raise ValueError("Which stop should I remove?")
         return [ChangeRequest(kind=ChangeKind.REMOVE, place_id=place, day=day)]
     if re.search(r"\b(?:add|include|visit|find|recommend|replace)\b", value):
         place = _topic(value) or _place(value)
         if not place:
             raise ValueError("What place or type of place should I add?")
         return [ChangeRequest(kind=ChangeKind.ADD, place_id=place, day=day or 1, context=context)]
-    raise ValueError("I could not identify a change. Try saying what to add, remove, move, or when to start.")
+    raise UnsupportedReplanWording(
+        "I could not identify a change. Try saying what to add, remove, move, or when to start."
+    )
 
 
 def _context(text: str) -> dict[str, str | int | float | bool]:
@@ -146,21 +169,45 @@ def _ordinals(text: str) -> list[str]:
 
 def _place(text: str) -> str | None:
     match = re.search(
-        r"\b(?:add|include|visit|visited|find|recommend|replace|remove|delete|skip|move|shift|relocate)\b\s+"
-        r"(?:(?:the|a|an)\s+)?(?:(?:place|stop)\s+)?([a-z0-9_-]+)",
+        r"\b(?:add|include|visit|visited|find|recommend|replace|remove|delete|skip|move|shift|relocate)\b\s+(.+)",
         text,
     )
-    return match.group(1) if match else None
+    if not match:
+        return None
+    value = re.split(
+        r"(?:^|\s+)(?:(?:on|to|into|for|in|from)\s+)?(?:the\s+)?day\s+-?\d+\b",
+        match.group(1),
+        maxsplit=1,
+    )[0]
+    value = re.sub(r"^(?:the|a|an)\s+", "", value)
+    value = re.sub(r"^(?:place|stop)\s+", "", value).strip(" ,.!?")
+    return value if value and value not in {"place", "stop", "it", "this", "this place", "this stop"} else None
 
 
 def _topic(text: str) -> str | None:
+    if place := _place(text):
+        if not re.fullmatch(
+            r"(?:(?:nearby|cultural|culture|historical|history|museum|indoor|nature|food|shopping)\s+)*"
+            r"(?:place|places|stop|stops|cultural|culture|historical|history|museum|indoor|nature|food|shopping)",
+            place,
+        ):
+            return None
     for topic in ("cultural", "culture", "historical", "history", "museum", "indoor", "nature", "food", "shopping"):
-        if topic in text:
+        if re.search(rf"\b{topic}\b", text):
             return topic
     return None
 
 
 def _normalise(text: str) -> str:
     value = re.sub(r"[^\w\s,;:.'-]", " ", text.lower().replace("’", "'"))
+    value = re.sub(
+        r"\b(?:rather not|don'?t want to|do not want to|don'?t|do not)\s+(?:visit|include)\b", "remove", value
+    )
+    value = re.sub(r"\b(?:drop|cut|leave out|get rid of)\b", "remove", value)
+    value = re.sub(r"\btake (.+?) (?:off|out of)\b", r"remove \1 from", value)
+    value = re.sub(r"\b(?:push back|postpone)\s+(?:the\s+)?(?:start|morning)\b", "start later", value)
+    words = "|".join(_NUMBER_WORDS)
+    value = re.sub(rf"\bday\s+({words})\b", lambda m: f"day {_NUMBER_WORDS[m[1]]}", value)
+    value = re.sub(r"\b(first|second|third)\s+day\b", lambda m: f"day {_NUMBER_WORDS[m[1]]}", value)
     value = re.sub(r"\s+", " ", value).strip()
     return value

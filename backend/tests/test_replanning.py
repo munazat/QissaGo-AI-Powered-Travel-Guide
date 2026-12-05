@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import copy
+import json
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -7,13 +9,16 @@ import pytest
 from sqlalchemy import text
 
 from app.api import replanning
+from app.api.deps import llm
 from app.db.models import Itinerary
 from app.db.session import SessionLocal, engine
-from app.replanning.contracts import ChangeKind, ChangeRequest
+from app.main import app
+from app.replanning.contracts import ChangeKind, ChangeRequest, ReplanClarification
 from app.replanning.parser import parse_change, parse_changes
 from app.replanning.service import _reschedule, apply_change, apply_changes
 from app.schemas.replanning import ReplanBody
 from app.services.catalog import Catalog, load_catalog
+from app.services.llm import FakeLLM
 
 
 def _generated_itinerary(client, auth) -> dict:
@@ -200,6 +205,7 @@ def test_invalid_day_does_not_change_itinerary(client, auth, day):
     [
         ("POST", "replan", {"request_text": "start later by 30 minutes"}),
         ("POST", "replan/preview", {"request_text": "start later by 30 minutes"}),
+        ("POST", "replan/chat", {"request_text": "start later by 30 minutes"}),
         ("GET", "replan/history", None),
         ("GET", "progress", None),
         ("PUT", "progress", {"day": 1}),
@@ -506,6 +512,148 @@ def test_parser_rejects_unsupported_request():
         parse_change("make the trip more relaxing")
 
 
+@pytest.mark.parametrize(
+    "wording",
+    [
+        "Remove the Lahore Fort on day 2",
+        "Could you drop Lahore Fort from day 2?",
+        "Please take Lahore Fort off day 2",
+        "Can we leave out Lahore Fort on the second day?",
+        "I'd rather not visit Lahore Fort on day 2",
+        "We don't want to visit Lahore Fort on day 2",
+    ],
+)
+def test_remove_paraphrases_keep_the_entire_stop_name(wording):
+    change = parse_change(wording)
+    assert (change.kind, change.place_id, change.day) == (ChangeKind.REMOVE, "lahore fort", 2)
+
+
+def test_remove_day_requests_clarify_the_effect():
+    with pytest.raises(ValueError, match="clear stops on day 2"):
+        parse_change("remove day 2")
+
+
+def test_negated_removal_does_not_remove_a_stop():
+    with pytest.raises(ValueError, match="keep those stops"):
+        parse_change("Please don't remove Lahore Fort on day 2")
+
+
+def test_remove_the_place_resolves_only_one_upcoming_stop():
+    plan = _plan()
+    prefs = {"city": "lahore", "city_id": "lahore"}
+    request = parse_change("remove the place on day 2")
+
+    result, diff = apply_change(plan, prefs, request, _catalog())
+    assert diff.removed == ["Bazaar"]
+    assert result["days"][1]["items"] == []
+
+    plan["days"][1]["items"].append(_stop("lhr_fort_2", "Lahore Fort"))
+    with pytest.raises(ReplanClarification, match="Which stop on Day 2") as clarification:
+        apply_change(plan, prefs, request, _catalog())
+    assert [choice.label for choice in clarification.value.choices] == ["Bazaar (Day 2)", "Lahore Fort (Day 2)"]
+
+
+def test_ambiguous_name_offers_only_editable_matches(client, auth):
+    itinerary = _generated_itinerary(client, auth)
+    url = f"/api/v1/itineraries/{itinerary['id']}"
+    with SessionLocal.begin() as db:
+        row = db.get(Itinerary, itinerary["id"])
+        plan = row.plan.copy()
+        day = plan["days"][1]
+        stops = [item for item in day["items"] if item["kind"] == "stop"]
+        assert len(stops) >= 2
+        stops[0]["name"], stops[1]["name"] = "Old Gate", "New Gate"
+        plan["execution"] = {"completed_stop_ids": [stops[0]["id"]]}
+        row.plan = plan
+
+    preview = client.post(f"{url}/replan/preview", headers=auth, json={"request_text": "remove Gate on day 2"})
+
+    assert preview.status_code == 400
+    choices = preview.json()["detail"]["choices"]
+    assert [choice["label"] for choice in choices] == ["New Gate (Day 2)"]
+    assert choices[0]["changes"][0]["place_id"] == stops[1]["id"]
+
+
+def test_selecting_clarification_keeps_other_edits_and_requires_confirmation(client, auth):
+    itinerary = _generated_itinerary(client, auth)
+    url = f"/api/v1/itineraries/{itinerary['id']}"
+    before = itinerary["plan"]
+    stops = [item for item in before["days"][1]["items"] if item["kind"] == "stop"]
+    assert len(stops) > 1
+    request = {"request_text": "I have Rs 250,000 left; then remove the place on day 2"}
+
+    clarification = client.post(f"{url}/replan/preview", headers=auth, json=request)
+
+    assert clarification.status_code == 400
+    detail = clarification.json()["detail"]
+    assert detail["message"] == "Which stop on Day 2 should I remove?"
+    assert [choice["label"] for choice in detail["choices"]] == [f"{stop['name']} (Day 2)" for stop in stops]
+    changes = detail["choices"][0]["changes"]
+    assert [change["kind"] for change in changes] == ["update_budget", "remove"]
+    assert changes[1]["place_id"] == stops[0]["id"]
+    assert client.get(url, headers=auth).json()["plan"] == before
+
+    preview_request = {**request, "changes": changes}
+    preview = client.post(f"{url}/replan/preview", headers=auth, json=preview_request)
+    assert preview.status_code == 200, preview.text
+    assert preview.json()["diff"]["removed"] == [stops[0]["name"]]
+    assert preview.json()["diff"]["budget_amount"] == 250000
+    assert client.get(url, headers=auth).json()["plan"] == before
+
+    applied = client.post(f"{url}/replan", headers=auth, json=preview_request)
+    assert applied.status_code == 200, applied.text
+    assert applied.json()["plan"] == preview.json()["plan"]
+
+
+def test_clear_stops_keeps_trip_days_and_completed_stops():
+    plan = _plan()
+    completed = {**_stop("visited", "Visited stop"), "start": "09:00", "end": "10:00"}
+    plan["days"][1]["items"].append(completed)
+    plan["execution"] = {"completed_stop_ids": ["visited"]}
+    prefs = {"city": "lahore", "city_id": "lahore"}
+
+    result, diff = apply_change(plan, prefs, parse_change("clear stops on day 2"), _catalog())
+
+    assert diff.removed == ["Bazaar"]
+    assert diff.cleared_days == [2]
+    assert result["days"][0] == plan["days"][0]
+    assert [stop["id"] for stop in result["days"][1]["items"]] == ["visited"]
+
+
+def test_exact_stop_name_beats_a_partial_match():
+    plan = _plan()
+    plan["days"][0]["items"] = [_stop("lhr_lahore", "Lahore Fort"), _stop("lhr_regional", "Fort")]
+    prefs = {"city": "lahore", "city_id": "lahore", "size": 1}
+    result, diff = apply_change(plan, prefs, parse_change("remove Fort on day 1"), _catalog())
+    assert diff.removed == ["Fort"]
+    assert [stop["id"] for stop in result["days"][0]["items"]] == ["lhr_lahore"]
+
+
+@pytest.mark.parametrize("valid_place", [True, False])
+def test_semantic_preview_resolves_catalog_ids_and_applies_the_confirmed_change(client, auth, valid_place):
+    itinerary = _generated_itinerary(client, auth)
+    stop = _first_stop(itinerary["plan"])
+    change = {"kind": "remove", "place_id": stop["id"] if valid_place else "invented_id", "day": 1}
+    model = FakeLLM(text=json.dumps({"changes": [change]}))
+    app.dependency_overrides[llm] = lambda: model
+    endpoint = f"/api/v1/itineraries/{itinerary['id']}/replan"
+    body = {"request_text": f"Can we do without {stop['name']}?"}
+
+    preview = client.post(f"{endpoint}/preview", headers=auth, json=body)
+
+    assert len(model.calls) == 1
+    assert client.get(f"{endpoint}/history", headers=auth).json() == []
+    if not valid_place:
+        assert preview.status_code == 400
+        return
+    assert preview.status_code == 200, preview.text
+    assert preview.json()["diff"]["removed"] == [stop["name"]]
+    applied = client.post(endpoint, headers=auth, json={**body, "changes": preview.json()["resolved_changes"]})
+    assert applied.status_code == 200, applied.text
+    assert applied.json()["plan"] == preview.json()["plan"]
+    assert len(model.calls) == 1
+
+
 def test_parser_accepts_natural_aliases_and_multiple_changes():
     changes = parse_changes("remove the fort on day 1 and start later by 30 mins on day 1")
 
@@ -756,3 +904,88 @@ def test_replanning_is_owner_scoped(client, auth):
         json={"request_text": "start later by 30 minutes on day 1"},
     )
     assert response.status_code == 404
+
+
+def test_lighter_day_chat_uses_typed_follow_ups_without_writing_until_apply(client, auth, monkeypatch):
+    itinerary = _generated_itinerary(client, auth)
+    itinerary_id = itinerary["id"]
+    url = f"/api/v1/itineraries/{itinerary_id}/replan"
+    stops = [
+        {"id": "locked_gate", "name": "Old Gate"},
+        {"id": "museum", "name": "Lahore Museum"},
+        {"id": "fort", "name": "Lahore Fort"},
+    ]
+    monkeypatch.setitem(app.dependency_overrides, llm, lambda: FakeLLM())
+    with SessionLocal() as db:
+        row = db.get(Itinerary, itinerary_id)
+        plan = copy.deepcopy(row.plan)
+        scheduled = [item for item in plan["days"][1]["items"] if item["kind"] == "stop"]
+        assert len(scheduled) >= len(stops)
+        plan["days"][1]["items"] = [{**item, **stop} for item, stop in zip(scheduled[: len(stops)], stops, strict=True)]
+        plan["execution"] = {"completed_stop_ids": ["locked_gate"]}
+        row.plan = {**plan}
+        db.commit()
+
+    first = client.post(f"{url}/chat", headers=auth, json={"request_text": "I'd rather do fewer stops tomorrow"})
+    assert first.status_code == 200, first.text
+    assert first.json()["lighter_day"] == {"day": None}
+    assert first.json()["preview"] is None
+
+    second = client.post(
+        f"{url}/chat", headers=auth, json={"request_text": "The second day", "lighter_day": first.json()["lighter_day"]}
+    )
+    assert second.status_code == 200, second.text
+    payload = second.json()
+    assert payload["lighter_day"] == {"day": 2}
+    assert [choice["label"] for choice in payload["choices"]] == ["Lahore Museum", "Lahore Fort"]
+
+    third = client.post(
+        f"{url}/chat", headers=auth, json={"request_text": "Keep the museum", "lighter_day": payload["lighter_day"]}
+    )
+    assert third.status_code == 200, third.text
+    preview = third.json()["preview"]
+    assert preview["diff"]["removed"] == ["Lahore Fort"]
+    revised = client.post(
+        f"{url}/chat",
+        headers=auth,
+        json={"request_text": "Actually, keep the fort", "lighter_day": third.json()["lighter_day"]},
+    )
+    assert revised.status_code == 200, revised.text
+    assert revised.json()["preview"]["diff"]["removed"] == ["Lahore Museum"]
+    assert client.get(f"{url}/history", headers=auth).json() == []
+    updated = client.post(
+        url, headers=auth, json={"request_text": "Keep the museum", "changes": preview["resolved_changes"]}
+    )
+    assert updated.status_code == 200, updated.text
+    items = updated.json()["plan"]["days"][1]["items"]
+    assert {item["id"] for item in items if item["kind"] == "stop"} == {"locked_gate", "museum"}
+
+
+@pytest.mark.parametrize("valid_place", [True, False])
+def test_replan_chat_grounds_model_follow_ups(client, auth, monkeypatch, valid_place):
+    itinerary = _generated_itinerary(client, auth)
+    stop = _first_stop(itinerary["plan"])
+    model = FakeLLM(
+        text=json.dumps(
+            {"changes": [{"kind": "remove", "day": 1, "place_id": stop["id"] if valid_place else "invented"}]}
+        )
+    )
+    monkeypatch.setitem(app.dependency_overrides, llm, lambda: model)
+    url = f"/api/v1/itineraries/{itinerary['id']}/replan"
+    response = client.post(
+        f"{url}/chat",
+        headers=auth,
+        json={
+            "request_text": "Yes, the second option",
+            "messages": [{"role": "assistant", "text": "Would you prefer to move the stop or take it off the plan?"}],
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert "second option" in model.calls[0]
+    assert "Would you prefer" in model.calls[0]
+    if valid_place:
+        assert response.json()["preview"]["diff"]["removed"] == [stop["name"]]
+    else:
+        assert response.json()["preview"] is None
+        assert response.json()["message"]
+    assert client.get(f"{url}/history", headers=auth).json() == []

@@ -9,19 +9,25 @@ from app.agents.budget import jeep_days, per_day, trip_totals
 from app.agents.multi_city import SUM_KEYS
 from app.db.models import Itinerary, ItineraryVersion, ReplanRequest, User
 from app.db.session import get_db
-from app.replanning.parser import parse_changes
+from app.replanning.contracts import ReplanClarification
+from app.replanning.conversation import follow_up, lighten_day
+from app.replanning.interpretation import interpret_changes
+from app.replanning.parser import UnsupportedReplanWording, parse_changes
 from app.replanning.service import apply_changes, city_for_day
 from app.schemas.replanning import (
     ProgressBody,
     ReplanBody,
+    ReplanChatBody,
+    ReplanChatResponse,
     ReplanResponse,
     RestoreBody,
     VersionResponse,
     WeatherSuggestionResponse,
 )
 from app.services.catalog import Catalog
+from app.services.llm import LLM
 
-from .deps import catalog, current_user
+from .deps import catalog, current_user, llm
 
 router = APIRouter(prefix="/itineraries", tags=["replanning"])
 
@@ -48,6 +54,15 @@ def _prefs(itinerary: Itinerary) -> dict:
 
 def _execution(itinerary: Itinerary) -> dict:
     return copy.deepcopy(itinerary.plan.get("execution", {}))
+
+
+def _invalid_replan(exc: ValueError) -> HTTPException:
+    if isinstance(exc, ReplanClarification):
+        return HTTPException(
+            400,
+            {"message": str(exc), "choices": [choice.model_dump(mode="json") for choice in exc.choices]},
+        )
+    return HTTPException(400, str(exc))
 
 
 def _multi_city_totals(plan: dict, prefs: dict, cat: Catalog, affected_days: list[int]) -> dict:
@@ -86,8 +101,17 @@ def _multi_city_totals(plan: dict, prefs: dict, cat: Catalog, affected_days: lis
     }
 
 
-def _preview(itinerary: Itinerary, body: ReplanBody, cat: Catalog) -> tuple[dict, object, object]:
-    changes = [body.change] if body.change else parse_changes(body.request_text)
+def _preview(
+    itinerary: Itinerary, body: ReplanBody, cat: Catalog, model: LLM | None = None
+) -> tuple[dict, object, object]:
+    if body.changes:
+        changes = body.changes
+    elif body.change:
+        changes = [body.change]
+    elif model is not None:
+        changes = interpret_changes(body.request_text, itinerary.plan, _prefs(itinerary), cat, model)
+    else:
+        changes = parse_changes(body.request_text)
     next_plan, diff = apply_changes(itinerary.plan, _prefs(itinerary), changes, cat, _execution(itinerary))
     p = _prefs(itinerary)
     p["city"] = cat.cities[itinerary.city_id]
@@ -127,7 +151,7 @@ def replan(
     try:
         next_plan, diff, changes = _preview(itinerary, body, cat)
     except ValueError as exc:
-        raise HTTPException(400, str(exc)) from exc
+        raise _invalid_replan(exc) from exc
 
     latest = (
         db.query(ItineraryVersion)
@@ -171,18 +195,58 @@ def replan_preview(
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
     cat: Catalog = Depends(catalog),
+    model: LLM = Depends(llm),
 ) -> ReplanResponse:
     itinerary = _owned(db, itinerary_id, user)
     try:
-        next_plan, diff, _ = _preview(itinerary, body, cat)
+        next_plan, diff, changes = _preview(itinerary, body, cat, model)
     except ValueError as exc:
-        raise HTTPException(400, str(exc)) from exc
+        raise _invalid_replan(exc) from exc
     return ReplanResponse(
         itinerary_id=itinerary.id,
         version=0,
         plan=next_plan,
         diff=diff,
+        resolved_changes=changes,
         trace=[{"agent": "Replanning Agent", "message": "Preview only; no changes were saved."}],
+    )
+
+
+@router.post("/{itinerary_id}/replan/chat", response_model=ReplanChatResponse)
+def replan_chat(
+    itinerary_id: str,
+    body: ReplanChatBody,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+    cat: Catalog = Depends(catalog),
+    model: LLM = Depends(llm),
+) -> ReplanChatResponse:
+    itinerary = _owned(db, itinerary_id, user)
+    try:
+        guided_proposal = lighten_day(body, itinerary.plan)
+        proposal = guided_proposal
+        if proposal is None:
+            try:
+                proposal = parse_changes(body.request_text)
+            except UnsupportedReplanWording:
+                proposal = follow_up(body, itinerary.plan, _prefs(itinerary), cat, model)
+        if isinstance(proposal, ReplanChatResponse):
+            return proposal
+        next_plan, diff, changes = _preview(
+            itinerary, ReplanBody(request_text=body.request_text, changes=proposal), cat
+        )
+    except ValueError as exc:
+        raise _invalid_replan(exc) from exc
+    return ReplanChatResponse(
+        lighter_day=body.lighter_day if guided_proposal is not None else None,
+        preview=ReplanResponse(
+            itinerary_id=itinerary.id,
+            version=0,
+            plan=next_plan,
+            diff=diff,
+            resolved_changes=changes,
+            trace=[],
+        ),
     )
 
 

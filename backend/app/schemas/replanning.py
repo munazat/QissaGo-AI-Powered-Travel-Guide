@@ -1,15 +1,17 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.replanning.contracts import ChangeRequest, ReplanDiff
+from app.replanning.contracts import ChangeRequest, ReplanChoice, ReplanDiff
 
 
 class ReplanBody(BaseModel):
     request_text: str = Field(min_length=1, max_length=1000)
     change: ChangeRequest | None = None
+    changes: list[ChangeRequest] | None = Field(default=None, min_length=1, max_length=10)
     preview: bool = False
 
 
@@ -28,6 +30,30 @@ class ReplanResponse(BaseModel):
     plan: dict
     diff: ReplanDiff
     trace: list[dict]
+    resolved_changes: list[ChangeRequest] = Field(default_factory=list)
+
+
+class ReplanChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(min_length=1, max_length=1000)
+
+
+class LighterDay(BaseModel):
+    day: int | None = Field(default=None, ge=1, le=31)
+
+
+class ReplanChatBody(BaseModel):
+    request_text: str = Field(min_length=1, max_length=1000)
+    messages: list[ReplanChatMessage] = Field(default_factory=list, max_length=6)
+    lighter_day: LighterDay | None = None
+    draft: list[ChangeRequest] = Field(default_factory=list, max_length=10)
+
+
+class ReplanChatResponse(BaseModel):
+    message: str | None = None
+    choices: list[ReplanChoice] = Field(default_factory=list)
+    lighter_day: LighterDay | None = None
+    preview: ReplanResponse | None = None
 
 
 class VersionResponse(BaseModel):

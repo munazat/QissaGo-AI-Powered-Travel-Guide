@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field, model_validator
 class ChangeKind(StrEnum):
     ADD = "add"
     REMOVE = "remove"
+    CLEAR_STOPS = "clear_stops"
     MARK_VISITED = "mark_visited"
     UPDATE_BUDGET = "update_budget"
     UPDATE_CONTEXT = "update_context"
@@ -31,7 +32,6 @@ class ChangeRequest(BaseModel):
             self.kind
             in (
                 ChangeKind.ADD,
-                ChangeKind.REMOVE,
                 ChangeKind.MARK_VISITED,
                 ChangeKind.MOVE,
                 ChangeKind.CHANGE_DAY,
@@ -39,6 +39,10 @@ class ChangeRequest(BaseModel):
             and not self.place_id
         ):
             raise ValueError("place_id is required for this change")
+        if self.kind == ChangeKind.REMOVE and not (self.place_id or self.day):
+            raise ValueError("Which stop or day are you referring to?")
+        if self.kind == ChangeKind.CLEAR_STOPS and self.day is None:
+            raise ValueError("Which day should I clear?")
         if self.kind in (ChangeKind.ADD, ChangeKind.CHANGE_DAY) and not self.day:
             raise ValueError("day is required for this change")
         if self.kind in (ChangeKind.MOVE, ChangeKind.CHANGE_DAY) and not self.target_day:
@@ -54,6 +58,16 @@ class ChangeSet(BaseModel):
     changes: list[ChangeRequest] = Field(min_length=1, max_length=10)
 
 
+class ReplanChoice(ChangeSet):
+    label: str
+
+
+class ReplanClarification(ValueError):
+    def __init__(self, message: str, choices: list[ReplanChoice]):
+        super().__init__(message)
+        self.choices = choices
+
+
 class ReplanIn(BaseModel):
     request_text: str = Field(min_length=1, max_length=1000)
     change: ChangeRequest | None = None
@@ -61,6 +75,7 @@ class ReplanIn(BaseModel):
 
 class ReplanDiff(BaseModel):
     affected_days: list[int]
+    cleared_days: list[int] = Field(default_factory=list)
     added: list[str] = Field(default_factory=list)
     removed: list[str] = Field(default_factory=list)
     visited: list[str] = Field(default_factory=list)
