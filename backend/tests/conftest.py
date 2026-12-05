@@ -25,6 +25,8 @@ from app.services.catalog import load_catalog  # noqa: E402
 from app.services.llm import NoLLM  # noqa: E402
 from scripts.seed_db import seed  # noqa: E402
 
+pytest_plugins = ["tests.results_csv"]
+
 
 @pytest.fixture(scope="session", autouse=True)
 def database():

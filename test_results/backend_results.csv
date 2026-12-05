@@ -1,0 +1,2 @@
+test,module,status,duration_s
+test_password_reset_table_exists,test_password_reset,passed,0.008
