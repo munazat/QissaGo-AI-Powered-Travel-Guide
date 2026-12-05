@@ -11,9 +11,11 @@ import re
 from dataclasses import dataclass, field
 
 from app.schemas.preferences import MAX_DAYS, TripPreferences
+from app.services import osm
 from app.services.catalog import Catalog
 from app.services.llm import LLM
 
+from . import details
 from .clarifier import ask, money, next_question, summary
 from .extractor import extract
 
@@ -50,15 +52,27 @@ def apply_patch(prefs: TripPreferences, patch: dict) -> list[str]:
         if key == "group_type" and value in ("solo", "couple"):
             prefs.group_size = 1 if value == "solo" else 2
         if key == "city":
-            prefs.excluded_places = []
+            reset_place(prefs)
+        if key == "home_city":
+            prefs.start_answered = True
+        if key == "travel_mode":
+            prefs.travel_mode_answered = True
     return changed
+
+
+def reset_place(prefs: TripPreferences) -> None:
+    """A new destination: places, hotel and start answers belonged to the old one."""
+    prefs.excluded_places = []
+    prefs.stay_name = prefs.stay_lat = prefs.stay_lon = None
+    prefs.stay_answered = prefs.start_answered = False
 
 
 def merge(prefs: TripPreferences, found: dict) -> list[str]:
     """Apply what the extractor found. Returns the names of fields that changed."""
     changed = []
     if "city" in found and found["city"] != prefs.city:
-        prefs.city, prefs.excluded_places = found["city"], []
+        prefs.city = found["city"]
+        reset_place(prefs)
         changed.append("city")
     if "start_date" in found:
         prefs.start_date = found["start_date"]
@@ -114,6 +128,10 @@ def merge(prefs: TripPreferences, found: dict) -> list[str]:
         if key in found and getattr(prefs, key) != found[key]:
             setattr(prefs, key, found[key])
             changed.append(key)
+    if "home_city" in found:
+        prefs.start_answered = True
+    if "travel_mode" in found:
+        prefs.travel_mode_answered = True
     return changed
 
 
@@ -160,14 +178,27 @@ def handle_turn(
     llm: LLM,
     text: str | None = None,
     patch: dict | None = None,
+    geocode: details.Geocoder | None = None,
 ) -> Turn:
     prefs = prefs.model_copy(deep=True)
     was_ready = awaiting == "confirm"
     changed: list[str] = []
     found: dict = {}
+    note = ""
 
     if patch:
         changed += apply_patch(prefs, patch)
+    if text and text.strip() and awaiting in details.DETAIL_FIELDS and prefs.city in cat.cities:
+        ok, note, again = details.answer(awaiting, text, prefs, cat, geocode or osm.geocode)
+        if ok:
+            if again:
+                q = ask(again, prefs, cat)
+                return Turn(prefs, note + q.text, q.suggestions, q.field)
+            q = next_question(prefs, cat, today)
+            if q:
+                return Turn(prefs, note + q.text, q.suggestions, q.field)
+            reply = note + "Here is your trip: " + summary(prefs, cat) + " Shall I create your plans?"
+            return Turn(prefs, reply, ["Create plans", "Change budget", "Change dates"], "confirm", True)
     if text and text.strip():
         found = extract(text, cat, today, llm, awaiting, prefs.city)
         if FEWER_DAYS.search(text.lower()):
