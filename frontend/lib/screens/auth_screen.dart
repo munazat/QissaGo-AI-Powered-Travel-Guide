@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_state.dart';
+import '../core/validators.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/media.dart';
+import 'forgot_password_screen.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -49,6 +51,85 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return AuthFrame(
+      child: Form(
+        key: _form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(_register ? 'Create account' : 'Welcome back', style: display(28)),
+            const SizedBox(height: 20),
+            if (_register) ...[
+              TextFormField(
+                controller: _name,
+                textCapitalization: TextCapitalization.words,
+                decoration: fieldStyle('Name', icon: Icons.person_outline),
+                validator: (v) => (v ?? '').trim().length < 2 ? 'Enter your name' : null,
+              ),
+              const SizedBox(height: 12),
+            ],
+            TextFormField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              decoration: fieldStyle('Email', icon: Icons.mail_outline),
+              validator: (v) => (v ?? '').contains('@') ? null : 'Enter a valid email',
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _password,
+              obscureText: _hide,
+              decoration: fieldStyle('Password', icon: Icons.lock_outline).copyWith(
+                suffixIcon: IconButton(
+                  icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                  onPressed: () => setState(() => _hide = !_hide),
+                ),
+              ),
+              validator: (v) => _register ? passwordProblem(v) : ((v ?? '').isEmpty ? 'Enter your password' : null),
+              onFieldSubmitted: (_) => _submit(),
+            ),
+            if (!_register)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _busy
+                      ? null
+                      : () =>
+                          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ForgotPasswordScreen())),
+                  child: const Text('Forgot password?'),
+                ),
+              ),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: _busy ? null : _submit,
+              child: _busy
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2.4, color: Palette.onPrimary),
+                    )
+                  : Text(_register ? 'Sign up' : 'Log in'),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: _busy ? null : () => setState(() => _register = !_register),
+              child: Text(_register ? 'I already have an account' : 'Create an account'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Login background: looping video, title and a card. Shared by the auth screens.
+class AuthFrame extends StatelessWidget {
+  const AuthFrame({super.key, required this.child, this.leading});
+
+  final Widget child;
+  final Widget? leading;
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Palette.slate,
       body: Stack(
@@ -78,60 +159,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             borderRadius: BorderRadius.circular(28),
                             boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 30)],
                           ),
-                          child: Form(
-                            key: _form,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text(_register ? 'Create account' : 'Welcome back', style: display(28)),
-                                const SizedBox(height: 20),
-                                if (_register) ...[
-                                  TextFormField(
-                                    controller: _name,
-                                    textCapitalization: TextCapitalization.words,
-                                    decoration: fieldStyle('Name', icon: Icons.person_outline),
-                                    validator: (v) => (v ?? '').trim().length < 2 ? 'Enter your name' : null,
-                                  ),
-                                  const SizedBox(height: 12),
-                                ],
-                                TextFormField(
-                                  controller: _email,
-                                  keyboardType: TextInputType.emailAddress,
-                                  decoration: fieldStyle('Email', icon: Icons.mail_outline),
-                                  validator: (v) => (v ?? '').contains('@') ? null : 'Enter a valid email',
-                                ),
-                                const SizedBox(height: 12),
-                                TextFormField(
-                                  controller: _password,
-                                  obscureText: _hide,
-                                  decoration: fieldStyle('Password', icon: Icons.lock_outline).copyWith(
-                                    suffixIcon: IconButton(
-                                      icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                                      onPressed: () => setState(() => _hide = !_hide),
-                                    ),
-                                  ),
-                                  validator: (v) => (v ?? '').length < 6 ? 'At least 6 characters' : null,
-                                  onFieldSubmitted: (_) => _submit(),
-                                ),
-                                const SizedBox(height: 20),
-                                FilledButton(
-                                  onPressed: _busy ? null : _submit,
-                                  child: _busy
-                                      ? const SizedBox(
-                                          width: 22,
-                                          height: 22,
-                                          child: CircularProgressIndicator(strokeWidth: 2.4, color: Palette.onPrimary),
-                                        )
-                                      : Text(_register ? 'Sign up' : 'Log in'),
-                                ),
-                                const SizedBox(height: 8),
-                                TextButton(
-                                  onPressed: _busy ? null : () => setState(() => _register = !_register),
-                                  child: Text(_register ? 'I already have an account' : 'Create an account'),
-                                ),
-                              ],
-                            ),
-                          ),
+                          child: child,
                         ),
                       ),
                     ],
@@ -140,6 +168,7 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
             ),
           ),
+          if (leading != null) SafeArea(child: Align(alignment: Alignment.topLeft, child: leading)),
         ],
       ),
     );

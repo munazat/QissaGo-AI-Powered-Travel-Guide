@@ -72,6 +72,11 @@ class ApiClient {
     return (j['token'] as String, AppUser.fromJson(j['user']));
   }
 
+  Future<void> forgotPassword(String email) => post('/auth/forgot-password', {'email': email});
+
+  Future<void> resetPassword(String email, String code, String newPassword) =>
+      post('/auth/reset-password', {'email': email, 'code': code, 'new_password': newPassword});
+
   Future<AppUser> me() async => AppUser.fromJson(await get('/auth/me'));
 
   // ---------------------------------------------------------------- data

@@ -37,6 +37,12 @@ http.Client fakeBackend({
     Object? body;
     if (path == '/auth/login') {
       body = {'token': 't1', 'user': testUser};
+    } else if (path == '/auth/forgot-password') {
+      body = {'detail': 'sent'};
+    } else if (path == '/auth/reset-password') {
+      final code = (jsonDecode(req.body) as Map)['code'];
+      if (code != '123456') return http.Response(jsonEncode({'detail': 'Invalid code'}), 400);
+      body = {'detail': 'Password updated'};
     } else if (path == '/auth/me') {
       body = testUser;
     } else if (path == '/meta') {
