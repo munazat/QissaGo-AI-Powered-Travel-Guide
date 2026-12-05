@@ -5,12 +5,40 @@ from __future__ import annotations
 
 from app.agents.base import Agent
 from app.schemas.preferences import TripPreferences
+from app.services.geo import haversine_km
+
+IN_CITY_KM = 40  # same as services/location.py
 
 PACE = {
     "relaxed": {"stops": 3, "start": "10:00"},
     "balanced": {"stops": 4, "start": "09:00"},
     "packed": {"stops": 5, "start": "08:30"},
 }
+
+
+def _near_city(cat, city_id: str, lat: float, lon: float) -> bool:
+    c = cat.cities[city_id]
+    return haversine_km(lat, lon, c["lat"], c["lon"]) <= IN_CITY_KM
+
+
+def stay_point(prefs: TripPreferences, cat) -> dict | None:
+    """Where the travellers sleep, if known and inside the trip city."""
+    if (
+        prefs.stay_lat is None
+        or prefs.stay_lon is None
+        or not _near_city(cat, prefs.city, prefs.stay_lat, prefs.stay_lon)
+    ):
+        return None
+    return {"name": prefs.stay_name or "Hotel", "lat": prefs.stay_lat, "lon": prefs.stay_lon}
+
+
+def start_point(prefs: TripPreferences, cat) -> dict | None:
+    """The user's current location, when they are already in the trip city."""
+    if prefs.current_lat is None or prefs.current_lon is None:
+        return None
+    if not _near_city(cat, prefs.city, prefs.current_lat, prefs.current_lon):
+        return None
+    return {"name": "Your location", "lat": prefs.current_lat, "lon": prefs.current_lon}
 
 
 class IntakeAgent(Agent):
@@ -51,6 +79,11 @@ class IntakeAgent(Agent):
             "traveller_type": prefs.traveller_type,
             "home_city": prefs.home_city if prefs.home_city in cat.cities and prefs.home_city != prefs.city else None,
             "travel_mode": prefs.travel_mode,
+            "budget_scope": prefs.budget_scope or "all",
+            "hotel_tier": prefs.hotel_tier,
+            "food_pref": prefs.food_pref,
+            "stay": stay_point(prefs, cat),
+            "start_point": start_point(prefs, cat),
         }
         p = state["prefs"]
         return (
