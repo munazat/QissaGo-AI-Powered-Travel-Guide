@@ -220,8 +220,8 @@ Trail -> Place (main chapter) -> Sub-chapter -> versioned script -> audio per vo
 | Wikipedia text snapshots (with revision ids) | `backend/data/heritage/sources/` | yes |
 | Narration scripts (versioned, with references) | `backend/data/heritage/scripts/` | yes |
 | Narrator voices and pronunciation fixes | `backend/data/narration/` | yes |
-| Generated audio (MP3) | `backend/static/audio/` | no - rebuild it |
-| Audio records (status, voice, script version, duration) | `audio_assets` table | - |
+| Generated audio (MP3) | `backend/static/audio/` | yes |
+| List of recordings (voice, script version, duration, sentence timings) | `backend/data/narration/audio_manifest.json` | yes |
 
 Every QissaGo place with a stored description is also narrated as a one-chapter story. Scripts are
 written by the local Ollama model and every sentence is checked against the sources; anything the
@@ -241,7 +241,8 @@ py -3.12 -m venv .venv-tts
 .venv-tts\Scripts\python -m scripts.generate_audio --pending                  # recordings users asked for
 ```
 
-A voice is offered in the app only once its preview exists. If a listener picks a voice whose audio
+Committed recordings play after a `git pull` without installing Kokoro: the API registers every
+recording in `audio_manifest.json` whose file is present. A voice is offered in the app only once its preview exists. If a listener picks a voice whose audio
 for a chapter has not been generated, the app says so and can request it (`--pending` makes it).
 
 ---

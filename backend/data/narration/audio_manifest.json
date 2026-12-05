@@ -1,0 +1,1900 @@
+{
+ "audio": [
+  {
+   "target": "badshahi_mosque/builder",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "d6f20edc6ad883e3",
+   "path": "/static/audio/narration/badshahi_mosque/builder/v3-heart.mp3",
+   "duration_ms": 57225,
+   "size_bytes": 395280,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3075
+    },
+    {
+     "start_ms": 3975,
+     "end_ms": 9775
+    },
+    {
+     "start_ms": 10225,
+     "end_ms": 12600
+    },
+    {
+     "start_ms": 13050,
+     "end_ms": 25325
+    },
+    {
+     "start_ms": 25775,
+     "end_ms": 30250
+    },
+    {
+     "start_ms": 30700,
+     "end_ms": 39700
+    },
+    {
+     "start_ms": 40150,
+     "end_ms": 49325
+    },
+    {
+     "start_ms": 49775,
+     "end_ms": 53525
+    },
+    {
+     "start_ms": 54325,
+     "end_ms": 56525
+    }
+   ]
+  },
+  {
+   "target": "badshahi_mosque/builder",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "d6f20edc6ad883e3",
+   "path": "/static/audio/narration/badshahi_mosque/builder/v3-michael.mp3",
+   "duration_ms": 64925,
+   "size_bytes": 435552,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3550
+    },
+    {
+     "start_ms": 4450,
+     "end_ms": 11075
+    },
+    {
+     "start_ms": 11525,
+     "end_ms": 14225
+    },
+    {
+     "start_ms": 14675,
+     "end_ms": 28875
+    },
+    {
+     "start_ms": 29325,
+     "end_ms": 34650
+    },
+    {
+     "start_ms": 35100,
+     "end_ms": 44975
+    },
+    {
+     "start_ms": 45425,
+     "end_ms": 55925
+    },
+    {
+     "start_ms": 56375,
+     "end_ms": 60725
+    },
+    {
+     "start_ms": 61525,
+     "end_ms": 64225
+    }
+   ]
+  },
+  {
+   "target": "badshahi_mosque/courtyard",
+   "script_version": 2,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "cd8286f21af27e13",
+   "path": "/static/audio/narration/badshahi_mosque/courtyard/v2-heart.mp3",
+   "duration_ms": 70100,
+   "size_bytes": 513360,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 2700
+    },
+    {
+     "start_ms": 3600,
+     "end_ms": 18250
+    },
+    {
+     "start_ms": 18700,
+     "end_ms": 22275
+    },
+    {
+     "start_ms": 22725,
+     "end_ms": 36025
+    },
+    {
+     "start_ms": 36475,
+     "end_ms": 50275
+    },
+    {
+     "start_ms": 50725,
+     "end_ms": 66125
+    },
+    {
+     "start_ms": 66925,
+     "end_ms": 69400
+    }
+   ]
+  },
+  {
+   "target": "badshahi_mosque/courtyard",
+   "script_version": 2,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "cd8286f21af27e13",
+   "path": "/static/audio/narration/badshahi_mosque/courtyard/v2-michael.mp3",
+   "duration_ms": 79025,
+   "size_bytes": 568272,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3200
+    },
+    {
+     "start_ms": 4100,
+     "end_ms": 20175
+    },
+    {
+     "start_ms": 20625,
+     "end_ms": 24750
+    },
+    {
+     "start_ms": 25200,
+     "end_ms": 40350
+    },
+    {
+     "start_ms": 40800,
+     "end_ms": 56450
+    },
+    {
+     "start_ms": 56900,
+     "end_ms": 74675
+    },
+    {
+     "start_ms": 75475,
+     "end_ms": 78325
+    }
+   ]
+  },
+  {
+   "target": "badshahi_mosque/hazuri_bagh",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "06be61c8b5abb88b",
+   "path": "/static/audio/narration/badshahi_mosque/hazuri_bagh/v3-heart.mp3",
+   "duration_ms": 70550,
+   "size_bytes": 499056,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 2875
+    },
+    {
+     "start_ms": 3775,
+     "end_ms": 17075
+    },
+    {
+     "start_ms": 17525,
+     "end_ms": 22925
+    },
+    {
+     "start_ms": 23375,
+     "end_ms": 27700
+    },
+    {
+     "start_ms": 28150,
+     "end_ms": 37575
+    },
+    {
+     "start_ms": 38025,
+     "end_ms": 44225
+    },
+    {
+     "start_ms": 44675,
+     "end_ms": 52950
+    },
+    {
+     "start_ms": 53400,
+     "end_ms": 66875
+    },
+    {
+     "start_ms": 67675,
+     "end_ms": 69850
+    }
+   ]
+  },
+  {
+   "target": "badshahi_mosque/hazuri_bagh",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "06be61c8b5abb88b",
+   "path": "/static/audio/narration/badshahi_mosque/hazuri_bagh/v3-michael.mp3",
+   "duration_ms": 80950,
+   "size_bytes": 557664,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3275
+    },
+    {
+     "start_ms": 4175,
+     "end_ms": 19800
+    },
+    {
+     "start_ms": 20250,
+     "end_ms": 26725
+    },
+    {
+     "start_ms": 27175,
+     "end_ms": 32200
+    },
+    {
+     "start_ms": 32650,
+     "end_ms": 43425
+    },
+    {
+     "start_ms": 43875,
+     "end_ms": 51075
+    },
+    {
+     "start_ms": 51525,
+     "end_ms": 61025
+    },
+    {
+     "start_ms": 61475,
+     "end_ms": 76825
+    },
+    {
+     "start_ms": 77625,
+     "end_ms": 80250
+    }
+   ]
+  },
+  {
+   "target": "badshahi_mosque/minarets",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "67f7dcc5a6908027",
+   "path": "/static/audio/narration/badshahi_mosque/minarets/v3-heart.mp3",
+   "duration_ms": 35200,
+   "size_bytes": 241800,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 2650
+    },
+    {
+     "start_ms": 3550,
+     "end_ms": 10475
+    },
+    {
+     "start_ms": 10925,
+     "end_ms": 19475
+    },
+    {
+     "start_ms": 19925,
+     "end_ms": 23125
+    },
+    {
+     "start_ms": 23575,
+     "end_ms": 30500
+    },
+    {
+     "start_ms": 31300,
+     "end_ms": 34500
+    }
+   ]
+  },
+  {
+   "target": "badshahi_mosque/minarets",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "67f7dcc5a6908027",
+   "path": "/static/audio/narration/badshahi_mosque/minarets/v3-michael.mp3",
+   "duration_ms": 40075,
+   "size_bytes": 269472,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 2975
+    },
+    {
+     "start_ms": 3875,
+     "end_ms": 12075
+    },
+    {
+     "start_ms": 12525,
+     "end_ms": 22500
+    },
+    {
+     "start_ms": 22950,
+     "end_ms": 26800
+    },
+    {
+     "start_ms": 27250,
+     "end_ms": 34950
+    },
+    {
+     "start_ms": 35750,
+     "end_ms": 39375
+    }
+   ]
+  },
+  {
+   "target": "badshahi_mosque/prayer_hall",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "6a15fe68d9094d36",
+   "path": "/static/audio/narration/badshahi_mosque/prayer_hall/v3-heart.mp3",
+   "duration_ms": 57850,
+   "size_bytes": 413856,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3225
+    },
+    {
+     "start_ms": 4125,
+     "end_ms": 11375
+    },
+    {
+     "start_ms": 11825,
+     "end_ms": 19900
+    },
+    {
+     "start_ms": 20350,
+     "end_ms": 28450
+    },
+    {
+     "start_ms": 28900,
+     "end_ms": 38225
+    },
+    {
+     "start_ms": 38675,
+     "end_ms": 46350
+    },
+    {
+     "start_ms": 46800,
+     "end_ms": 53500
+    },
+    {
+     "start_ms": 54300,
+     "end_ms": 57150
+    }
+   ]
+  },
+  {
+   "target": "badshahi_mosque/prayer_hall",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "6a15fe68d9094d36",
+   "path": "/static/audio/narration/badshahi_mosque/prayer_hall/v3-michael.mp3",
+   "duration_ms": 65400,
+   "size_bytes": 452400,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3775
+    },
+    {
+     "start_ms": 4675,
+     "end_ms": 13000
+    },
+    {
+     "start_ms": 13450,
+     "end_ms": 22800
+    },
+    {
+     "start_ms": 23250,
+     "end_ms": 32600
+    },
+    {
+     "start_ms": 33050,
+     "end_ms": 43525
+    },
+    {
+     "start_ms": 43975,
+     "end_ms": 52700
+    },
+    {
+     "start_ms": 53150,
+     "end_ms": 60450
+    },
+    {
+     "start_ms": 61250,
+     "end_ms": 64700
+    }
+   ]
+  },
+  {
+   "target": "lahore_fort/alamgiri_gate",
+   "script_version": 2,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "11b365f2909dc3f3",
+   "path": "/static/audio/narration/lahore_fort/alamgiri_gate/v2-heart.mp3",
+   "duration_ms": 50900,
+   "size_bytes": 340896,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 2650
+    },
+    {
+     "start_ms": 3550,
+     "end_ms": 7750
+    },
+    {
+     "start_ms": 8200,
+     "end_ms": 11275
+    },
+    {
+     "start_ms": 11725,
+     "end_ms": 19175
+    },
+    {
+     "start_ms": 19625,
+     "end_ms": 26050
+    },
+    {
+     "start_ms": 26500,
+     "end_ms": 33025
+    },
+    {
+     "start_ms": 33475,
+     "end_ms": 37100
+    },
+    {
+     "start_ms": 37550,
+     "end_ms": 47175
+    },
+    {
+     "start_ms": 47975,
+     "end_ms": 50200
+    }
+   ]
+  },
+  {
+   "target": "lahore_fort/alamgiri_gate",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "21f034906ce87673",
+   "path": "/static/audio/narration/lahore_fort/alamgiri_gate/v3-heart.mp3",
+   "duration_ms": 51125,
+   "size_bytes": 346152,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 2875
+    },
+    {
+     "start_ms": 3775,
+     "end_ms": 7975
+    },
+    {
+     "start_ms": 8425,
+     "end_ms": 11500
+    },
+    {
+     "start_ms": 11950,
+     "end_ms": 19400
+    },
+    {
+     "start_ms": 19850,
+     "end_ms": 26275
+    },
+    {
+     "start_ms": 26725,
+     "end_ms": 33250
+    },
+    {
+     "start_ms": 33700,
+     "end_ms": 37325
+    },
+    {
+     "start_ms": 37775,
+     "end_ms": 47400
+    },
+    {
+     "start_ms": 48200,
+     "end_ms": 50425
+    }
+   ]
+  },
+  {
+   "target": "lahore_fort/alamgiri_gate",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "21f034906ce87673",
+   "path": "/static/audio/narration/lahore_fort/alamgiri_gate/v3-michael.mp3",
+   "duration_ms": 59375,
+   "size_bytes": 388824,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3275
+    },
+    {
+     "start_ms": 4175,
+     "end_ms": 9200
+    },
+    {
+     "start_ms": 9650,
+     "end_ms": 13225
+    },
+    {
+     "start_ms": 13675,
+     "end_ms": 22450
+    },
+    {
+     "start_ms": 22900,
+     "end_ms": 30375
+    },
+    {
+     "start_ms": 30825,
+     "end_ms": 38500
+    },
+    {
+     "start_ms": 38950,
+     "end_ms": 43225
+    },
+    {
+     "start_ms": 43675,
+     "end_ms": 55100
+    },
+    {
+     "start_ms": 55900,
+     "end_ms": 58675
+    }
+   ]
+  },
+  {
+   "target": "lahore_fort/diwan_e_aam",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "50b0b69b3254d5f7",
+   "path": "/static/audio/narration/lahore_fort/diwan_e_aam/v3-heart.mp3",
+   "duration_ms": 69000,
+   "size_bytes": 495288,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3075
+    },
+    {
+     "start_ms": 3975,
+     "end_ms": 13725
+    },
+    {
+     "start_ms": 14175,
+     "end_ms": 24225
+    },
+    {
+     "start_ms": 24675,
+     "end_ms": 36850
+    },
+    {
+     "start_ms": 37300,
+     "end_ms": 47700
+    },
+    {
+     "start_ms": 48150,
+     "end_ms": 55925
+    },
+    {
+     "start_ms": 56375,
+     "end_ms": 65300
+    },
+    {
+     "start_ms": 66100,
+     "end_ms": 68300
+    }
+   ]
+  },
+  {
+   "target": "lahore_fort/diwan_e_aam",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "50b0b69b3254d5f7",
+   "path": "/static/audio/narration/lahore_fort/diwan_e_aam/v3-michael.mp3",
+   "duration_ms": 78475,
+   "size_bytes": 540336,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3550
+    },
+    {
+     "start_ms": 4450,
+     "end_ms": 15250
+    },
+    {
+     "start_ms": 15700,
+     "end_ms": 27300
+    },
+    {
+     "start_ms": 27750,
+     "end_ms": 42050
+    },
+    {
+     "start_ms": 42500,
+     "end_ms": 54225
+    },
+    {
+     "start_ms": 54675,
+     "end_ms": 63525
+    },
+    {
+     "start_ms": 63975,
+     "end_ms": 74275
+    },
+    {
+     "start_ms": 75075,
+     "end_ms": 77775
+    }
+   ]
+  },
+  {
+   "target": "lahore_fort/naulakha_pavilion",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "7865998640f02b53",
+   "path": "/static/audio/narration/lahore_fort/naulakha_pavilion/v3-heart.mp3",
+   "duration_ms": 75200,
+   "size_bytes": 542976,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3625
+    },
+    {
+     "start_ms": 4525,
+     "end_ms": 10300
+    },
+    {
+     "start_ms": 10750,
+     "end_ms": 18350
+    },
+    {
+     "start_ms": 18800,
+     "end_ms": 29525
+    },
+    {
+     "start_ms": 29975,
+     "end_ms": 36850
+    },
+    {
+     "start_ms": 37300,
+     "end_ms": 44875
+    },
+    {
+     "start_ms": 45325,
+     "end_ms": 57800
+    },
+    {
+     "start_ms": 58250,
+     "end_ms": 70850
+    },
+    {
+     "start_ms": 71650,
+     "end_ms": 74500
+    }
+   ]
+  },
+  {
+   "target": "lahore_fort/naulakha_pavilion",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "7865998640f02b53",
+   "path": "/static/audio/narration/lahore_fort/naulakha_pavilion/v3-michael.mp3",
+   "duration_ms": 84275,
+   "size_bytes": 583776,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 4150
+    },
+    {
+     "start_ms": 5050,
+     "end_ms": 11625
+    },
+    {
+     "start_ms": 12075,
+     "end_ms": 20775
+    },
+    {
+     "start_ms": 21225,
+     "end_ms": 33025
+    },
+    {
+     "start_ms": 33475,
+     "end_ms": 41125
+    },
+    {
+     "start_ms": 41575,
+     "end_ms": 50475
+    },
+    {
+     "start_ms": 50925,
+     "end_ms": 64725
+    },
+    {
+     "start_ms": 65175,
+     "end_ms": 79325
+    },
+    {
+     "start_ms": 80125,
+     "end_ms": 83575
+    }
+   ]
+  },
+  {
+   "target": "lahore_fort/picture_wall",
+   "script_version": 6,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "7dba09c37661c7a2",
+   "path": "/static/audio/narration/lahore_fort/picture_wall/v6-heart.mp3",
+   "duration_ms": 67625,
+   "size_bytes": 493608,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 2650
+    },
+    {
+     "start_ms": 3550,
+     "end_ms": 15900
+    },
+    {
+     "start_ms": 16350,
+     "end_ms": 24650
+    },
+    {
+     "start_ms": 25100,
+     "end_ms": 31350
+    },
+    {
+     "start_ms": 31800,
+     "end_ms": 41275
+    },
+    {
+     "start_ms": 41725,
+     "end_ms": 52925
+    },
+    {
+     "start_ms": 53375,
+     "end_ms": 62925
+    },
+    {
+     "start_ms": 63725,
+     "end_ms": 66925
+    }
+   ]
+  },
+  {
+   "target": "lahore_fort/picture_wall",
+   "script_version": 6,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "7dba09c37661c7a2",
+   "path": "/static/audio/narration/lahore_fort/picture_wall/v6-michael.mp3",
+   "duration_ms": 76800,
+   "size_bytes": 543408,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 2975
+    },
+    {
+     "start_ms": 3875,
+     "end_ms": 17825
+    },
+    {
+     "start_ms": 18275,
+     "end_ms": 28050
+    },
+    {
+     "start_ms": 28500,
+     "end_ms": 35700
+    },
+    {
+     "start_ms": 36150,
+     "end_ms": 46875
+    },
+    {
+     "start_ms": 47325,
+     "end_ms": 59900
+    },
+    {
+     "start_ms": 60350,
+     "end_ms": 71675
+    },
+    {
+     "start_ms": 72475,
+     "end_ms": 76100
+    }
+   ]
+  },
+  {
+   "target": "lahore_fort/sheesh_mahal",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "6b6e1dd9659e2f58",
+   "path": "/static/audio/narration/lahore_fort/sheesh_mahal/v3-heart.mp3",
+   "duration_ms": 67125,
+   "size_bytes": 477504,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 4100
+    },
+    {
+     "start_ms": 5000,
+     "end_ms": 13700
+    },
+    {
+     "start_ms": 14150,
+     "end_ms": 25700
+    },
+    {
+     "start_ms": 26150,
+     "end_ms": 33625
+    },
+    {
+     "start_ms": 34075,
+     "end_ms": 39700
+    },
+    {
+     "start_ms": 40150,
+     "end_ms": 49425
+    },
+    {
+     "start_ms": 49875,
+     "end_ms": 58150
+    },
+    {
+     "start_ms": 58600,
+     "end_ms": 63150
+    },
+    {
+     "start_ms": 63950,
+     "end_ms": 66425
+    }
+   ]
+  },
+  {
+   "target": "lahore_fort/sheesh_mahal",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "6b6e1dd9659e2f58",
+   "path": "/static/audio/narration/lahore_fort/sheesh_mahal/v3-michael.mp3",
+   "duration_ms": 76400,
+   "size_bytes": 532704,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 4875
+    },
+    {
+     "start_ms": 5775,
+     "end_ms": 15700
+    },
+    {
+     "start_ms": 16150,
+     "end_ms": 29175
+    },
+    {
+     "start_ms": 29625,
+     "end_ms": 38375
+    },
+    {
+     "start_ms": 38825,
+     "end_ms": 45325
+    },
+    {
+     "start_ms": 45775,
+     "end_ms": 56200
+    },
+    {
+     "start_ms": 56650,
+     "end_ms": 66175
+    },
+    {
+     "start_ms": 66625,
+     "end_ms": 72050
+    },
+    {
+     "start_ms": 72850,
+     "end_ms": 75700
+    }
+   ]
+  },
+  {
+   "target": "preview",
+   "script_version": 1,
+   "voice_id": "bella",
+   "provider": "kokoro",
+   "text_hash": "741b8bb2c27df64c",
+   "path": "/static/audio/previews/bella.mp3",
+   "duration_ms": 12725,
+   "size_bytes": 90312,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 12025
+    }
+   ]
+  },
+  {
+   "target": "preview",
+   "script_version": 1,
+   "voice_id": "emma",
+   "provider": "kokoro",
+   "text_hash": "741b8bb2c27df64c",
+   "path": "/static/audio/previews/emma.mp3",
+   "duration_ms": 11450,
+   "size_bytes": 76320,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 10750
+    }
+   ]
+  },
+  {
+   "target": "preview",
+   "script_version": 1,
+   "voice_id": "fable",
+   "provider": "kokoro",
+   "text_hash": "741b8bb2c27df64c",
+   "path": "/static/audio/previews/fable.mp3",
+   "duration_ms": 10900,
+   "size_bytes": 74256,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 10200
+    }
+   ]
+  },
+  {
+   "target": "preview",
+   "script_version": 1,
+   "voice_id": "fenrir",
+   "provider": "kokoro",
+   "text_hash": "741b8bb2c27df64c",
+   "path": "/static/audio/previews/fenrir.mp3",
+   "duration_ms": 12325,
+   "size_bytes": 89376,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 11625
+    }
+   ]
+  },
+  {
+   "target": "preview",
+   "script_version": 1,
+   "voice_id": "george",
+   "provider": "kokoro",
+   "text_hash": "741b8bb2c27df64c",
+   "path": "/static/audio/previews/george.mp3",
+   "duration_ms": 12950,
+   "size_bytes": 79968,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 12250
+    }
+   ]
+  },
+  {
+   "target": "preview",
+   "script_version": 1,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "741b8bb2c27df64c",
+   "path": "/static/audio/previews/heart.mp3",
+   "duration_ms": 11950,
+   "size_bytes": 86328,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 11250
+    }
+   ]
+  },
+  {
+   "target": "preview",
+   "script_version": 1,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "741b8bb2c27df64c",
+   "path": "/static/audio/previews/michael.mp3",
+   "duration_ms": 13300,
+   "size_bytes": 89904,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 12600
+    }
+   ]
+  },
+  {
+   "target": "preview",
+   "script_version": 1,
+   "voice_id": "nicole",
+   "provider": "kokoro",
+   "text_hash": "741b8bb2c27df64c",
+   "path": "/static/audio/previews/nicole.mp3",
+   "duration_ms": 17425,
+   "size_bytes": 113112,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 16725
+    }
+   ]
+  },
+  {
+   "target": "preview",
+   "script_version": 1,
+   "voice_id": "puck",
+   "provider": "kokoro",
+   "text_hash": "741b8bb2c27df64c",
+   "path": "/static/audio/previews/puck.mp3",
+   "duration_ms": 11675,
+   "size_bytes": 90048,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 10975
+    }
+   ]
+  },
+  {
+   "target": "shalimar_gardens/fountains",
+   "script_version": 5,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "618454ec254c92cb",
+   "path": "/static/audio/narration/shalimar_gardens/fountains/v5-heart.mp3",
+   "duration_ms": 47425,
+   "size_bytes": 325440,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 2700
+    },
+    {
+     "start_ms": 3600,
+     "end_ms": 8250
+    },
+    {
+     "start_ms": 8700,
+     "end_ms": 15875
+    },
+    {
+     "start_ms": 16325,
+     "end_ms": 30450
+    },
+    {
+     "start_ms": 30900,
+     "end_ms": 34600
+    },
+    {
+     "start_ms": 35050,
+     "end_ms": 38975
+    },
+    {
+     "start_ms": 39425,
+     "end_ms": 43450
+    },
+    {
+     "start_ms": 44250,
+     "end_ms": 46725
+    }
+   ]
+  },
+  {
+   "target": "shalimar_gardens/fountains",
+   "script_version": 5,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "618454ec254c92cb",
+   "path": "/static/audio/narration/shalimar_gardens/fountains/v5-michael.mp3",
+   "duration_ms": 54700,
+   "size_bytes": 362520,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3175
+    },
+    {
+     "start_ms": 4075,
+     "end_ms": 9525
+    },
+    {
+     "start_ms": 9975,
+     "end_ms": 18300
+    },
+    {
+     "start_ms": 18750,
+     "end_ms": 34725
+    },
+    {
+     "start_ms": 35175,
+     "end_ms": 39775
+    },
+    {
+     "start_ms": 40225,
+     "end_ms": 45000
+    },
+    {
+     "start_ms": 45450,
+     "end_ms": 50350
+    },
+    {
+     "start_ms": 51150,
+     "end_ms": 54000
+    }
+   ]
+  },
+  {
+   "target": "shalimar_gardens/marble_pavilion",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "1850fa2f429d06ee",
+   "path": "/static/audio/narration/shalimar_gardens/marble_pavilion/v3-heart.mp3",
+   "duration_ms": 53325,
+   "size_bytes": 374520,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3675
+    },
+    {
+     "start_ms": 4575,
+     "end_ms": 19875
+    },
+    {
+     "start_ms": 20325,
+     "end_ms": 27725
+    },
+    {
+     "start_ms": 28175,
+     "end_ms": 34400
+    },
+    {
+     "start_ms": 34850,
+     "end_ms": 42025
+    },
+    {
+     "start_ms": 42475,
+     "end_ms": 48975
+    },
+    {
+     "start_ms": 49775,
+     "end_ms": 52625
+    }
+   ]
+  },
+  {
+   "target": "shalimar_gardens/terraces",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "6ee72a481370ce08",
+   "path": "/static/audio/narration/shalimar_gardens/terraces/v3-heart.mp3",
+   "duration_ms": 59500,
+   "size_bytes": 417456,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3075
+    },
+    {
+     "start_ms": 3975,
+     "end_ms": 12375
+    },
+    {
+     "start_ms": 12825,
+     "end_ms": 22325
+    },
+    {
+     "start_ms": 22775,
+     "end_ms": 36550
+    },
+    {
+     "start_ms": 37000,
+     "end_ms": 41725
+    },
+    {
+     "start_ms": 42175,
+     "end_ms": 48850
+    },
+    {
+     "start_ms": 49300,
+     "end_ms": 55800
+    },
+    {
+     "start_ms": 56600,
+     "end_ms": 58800
+    }
+   ]
+  },
+  {
+   "target": "shalimar_gardens/terraces",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "6ee72a481370ce08",
+   "path": "/static/audio/narration/shalimar_gardens/terraces/v3-michael.mp3",
+   "duration_ms": 67500,
+   "size_bytes": 464760,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3550
+    },
+    {
+     "start_ms": 4450,
+     "end_ms": 13950
+    },
+    {
+     "start_ms": 14400,
+     "end_ms": 25050
+    },
+    {
+     "start_ms": 25500,
+     "end_ms": 40975
+    },
+    {
+     "start_ms": 41425,
+     "end_ms": 46925
+    },
+    {
+     "start_ms": 47375,
+     "end_ms": 55200
+    },
+    {
+     "start_ms": 55650,
+     "end_ms": 63300
+    },
+    {
+     "start_ms": 64100,
+     "end_ms": 66800
+    }
+   ]
+  },
+  {
+   "target": "walled_city/food_streets",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "b9a09382f90a3172",
+   "path": "/static/audio/narration/walled_city/food_streets/v3-heart.mp3",
+   "duration_ms": 21425,
+   "size_bytes": 137784,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3275
+    },
+    {
+     "start_ms": 4175,
+     "end_ms": 10875
+    },
+    {
+     "start_ms": 11325,
+     "end_ms": 17075
+    },
+    {
+     "start_ms": 17875,
+     "end_ms": 20725
+    }
+   ]
+  },
+  {
+   "target": "walled_city/food_streets",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "b9a09382f90a3172",
+   "path": "/static/audio/narration/walled_city/food_streets/v3-michael.mp3",
+   "duration_ms": 24550,
+   "size_bytes": 153648,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3750
+    },
+    {
+     "start_ms": 4650,
+     "end_ms": 12575
+    },
+    {
+     "start_ms": 13025,
+     "end_ms": 19600
+    },
+    {
+     "start_ms": 20400,
+     "end_ms": 23850
+    }
+   ]
+  },
+  {
+   "target": "walled_city/gates",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "76ca01f8d540ea95",
+   "path": "/static/audio/narration/walled_city/gates/v3-heart.mp3",
+   "duration_ms": 35525,
+   "size_bytes": 238320,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 2875
+    },
+    {
+     "start_ms": 3775,
+     "end_ms": 7375
+    },
+    {
+     "start_ms": 7825,
+     "end_ms": 16200
+    },
+    {
+     "start_ms": 16650,
+     "end_ms": 25425
+    },
+    {
+     "start_ms": 25875,
+     "end_ms": 31800
+    },
+    {
+     "start_ms": 32600,
+     "end_ms": 34825
+    }
+   ]
+  },
+  {
+   "target": "walled_city/gates",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "76ca01f8d540ea95",
+   "path": "/static/audio/narration/walled_city/gates/v3-michael.mp3",
+   "duration_ms": 40275,
+   "size_bytes": 266424,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3275
+    },
+    {
+     "start_ms": 4175,
+     "end_ms": 8500
+    },
+    {
+     "start_ms": 8950,
+     "end_ms": 18425
+    },
+    {
+     "start_ms": 18875,
+     "end_ms": 28850
+    },
+    {
+     "start_ms": 29300,
+     "end_ms": 36000
+    },
+    {
+     "start_ms": 36800,
+     "end_ms": 39575
+    }
+   ]
+  },
+  {
+   "target": "walled_city/havelis",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "3b4b46b8b8825044",
+   "path": "/static/audio/narration/walled_city/havelis/v3-heart.mp3",
+   "duration_ms": 51650,
+   "size_bytes": 356328,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3075
+    },
+    {
+     "start_ms": 3975,
+     "end_ms": 11400
+    },
+    {
+     "start_ms": 11850,
+     "end_ms": 17275
+    },
+    {
+     "start_ms": 17725,
+     "end_ms": 31275
+    },
+    {
+     "start_ms": 31725,
+     "end_ms": 38875
+    },
+    {
+     "start_ms": 39325,
+     "end_ms": 44100
+    },
+    {
+     "start_ms": 44550,
+     "end_ms": 47950
+    },
+    {
+     "start_ms": 48750,
+     "end_ms": 50950
+    }
+   ]
+  },
+  {
+   "target": "walled_city/havelis",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "3b4b46b8b8825044",
+   "path": "/static/audio/narration/walled_city/havelis/v3-michael.mp3",
+   "duration_ms": 58375,
+   "size_bytes": 389592,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3550
+    },
+    {
+     "start_ms": 4450,
+     "end_ms": 12975
+    },
+    {
+     "start_ms": 13425,
+     "end_ms": 19550
+    },
+    {
+     "start_ms": 20000,
+     "end_ms": 35150
+    },
+    {
+     "start_ms": 35600,
+     "end_ms": 43825
+    },
+    {
+     "start_ms": 44275,
+     "end_ms": 49750
+    },
+    {
+     "start_ms": 50200,
+     "end_ms": 54175
+    },
+    {
+     "start_ms": 54975,
+     "end_ms": 57675
+    }
+   ]
+  },
+  {
+   "target": "walled_city/lanes",
+   "script_version": 2,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "3c45bbee3ca60b06",
+   "path": "/static/audio/narration/walled_city/lanes/v2-heart.mp3",
+   "duration_ms": 70025,
+   "size_bytes": 502248,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 2625
+    },
+    {
+     "start_ms": 3525,
+     "end_ms": 11075
+    },
+    {
+     "start_ms": 11525,
+     "end_ms": 17050
+    },
+    {
+     "start_ms": 17500,
+     "end_ms": 23850
+    },
+    {
+     "start_ms": 24300,
+     "end_ms": 33375
+    },
+    {
+     "start_ms": 33825,
+     "end_ms": 48575
+    },
+    {
+     "start_ms": 49025,
+     "end_ms": 54500
+    },
+    {
+     "start_ms": 54950,
+     "end_ms": 66050
+    },
+    {
+     "start_ms": 66850,
+     "end_ms": 69325
+    }
+   ]
+  },
+  {
+   "target": "walled_city/lanes",
+   "script_version": 2,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "3c45bbee3ca60b06",
+   "path": "/static/audio/narration/walled_city/lanes/v2-michael.mp3",
+   "duration_ms": 80075,
+   "size_bytes": 559200,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3100
+    },
+    {
+     "start_ms": 4000,
+     "end_ms": 12800
+    },
+    {
+     "start_ms": 13250,
+     "end_ms": 19625
+    },
+    {
+     "start_ms": 20075,
+     "end_ms": 27325
+    },
+    {
+     "start_ms": 27775,
+     "end_ms": 38125
+    },
+    {
+     "start_ms": 38575,
+     "end_ms": 55525
+    },
+    {
+     "start_ms": 55975,
+     "end_ms": 62350
+    },
+    {
+     "start_ms": 62800,
+     "end_ms": 75725
+    },
+    {
+     "start_ms": 76525,
+     "end_ms": 79375
+    }
+   ]
+  },
+  {
+   "target": "wazir_khan_mosque/bazaar",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "f531e2271cf18109",
+   "path": "/static/audio/narration/wazir_khan_mosque/bazaar/v3-heart.mp3",
+   "duration_ms": 66150,
+   "size_bytes": 479136,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3075
+    },
+    {
+     "start_ms": 3975,
+     "end_ms": 10025
+    },
+    {
+     "start_ms": 10475,
+     "end_ms": 17025
+    },
+    {
+     "start_ms": 17475,
+     "end_ms": 29675
+    },
+    {
+     "start_ms": 30125,
+     "end_ms": 38700
+    },
+    {
+     "start_ms": 39150,
+     "end_ms": 49125
+    },
+    {
+     "start_ms": 49575,
+     "end_ms": 62450
+    },
+    {
+     "start_ms": 63250,
+     "end_ms": 65450
+    }
+   ]
+  },
+  {
+   "target": "wazir_khan_mosque/bazaar",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "f531e2271cf18109",
+   "path": "/static/audio/narration/wazir_khan_mosque/bazaar/v3-michael.mp3",
+   "duration_ms": 75050,
+   "size_bytes": 519624,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3550
+    },
+    {
+     "start_ms": 4450,
+     "end_ms": 11575
+    },
+    {
+     "start_ms": 12025,
+     "end_ms": 19800
+    },
+    {
+     "start_ms": 20250,
+     "end_ms": 33800
+    },
+    {
+     "start_ms": 34250,
+     "end_ms": 44150
+    },
+    {
+     "start_ms": 44600,
+     "end_ms": 56125
+    },
+    {
+     "start_ms": 56575,
+     "end_ms": 70850
+    },
+    {
+     "start_ms": 71650,
+     "end_ms": 74350
+    }
+   ]
+  },
+  {
+   "target": "wazir_khan_mosque/delhi_gate",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "7f8ce1a3a3ef0837",
+   "path": "/static/audio/narration/wazir_khan_mosque/delhi_gate/v3-heart.mp3",
+   "duration_ms": 62850,
+   "size_bytes": 429456,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 2875
+    },
+    {
+     "start_ms": 3775,
+     "end_ms": 8925
+    },
+    {
+     "start_ms": 9375,
+     "end_ms": 14725
+    },
+    {
+     "start_ms": 15175,
+     "end_ms": 23450
+    },
+    {
+     "start_ms": 23900,
+     "end_ms": 29750
+    },
+    {
+     "start_ms": 30200,
+     "end_ms": 33950
+    },
+    {
+     "start_ms": 34400,
+     "end_ms": 40875
+    },
+    {
+     "start_ms": 41325,
+     "end_ms": 48350
+    },
+    {
+     "start_ms": 48800,
+     "end_ms": 59125
+    },
+    {
+     "start_ms": 59925,
+     "end_ms": 62150
+    }
+   ]
+  },
+  {
+   "target": "wazir_khan_mosque/delhi_gate",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "7f8ce1a3a3ef0837",
+   "path": "/static/audio/narration/wazir_khan_mosque/delhi_gate/v3-michael.mp3",
+   "duration_ms": 71700,
+   "size_bytes": 487224,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3275
+    },
+    {
+     "start_ms": 4175,
+     "end_ms": 10050
+    },
+    {
+     "start_ms": 10500,
+     "end_ms": 16500
+    },
+    {
+     "start_ms": 16950,
+     "end_ms": 26550
+    },
+    {
+     "start_ms": 27000,
+     "end_ms": 33850
+    },
+    {
+     "start_ms": 34300,
+     "end_ms": 38800
+    },
+    {
+     "start_ms": 39250,
+     "end_ms": 46400
+    },
+    {
+     "start_ms": 46850,
+     "end_ms": 55075
+    },
+    {
+     "start_ms": 55525,
+     "end_ms": 67425
+    },
+    {
+     "start_ms": 68225,
+     "end_ms": 71000
+    }
+   ]
+  },
+  {
+   "target": "wazir_khan_mosque/tilework",
+   "script_version": 3,
+   "voice_id": "heart",
+   "provider": "kokoro",
+   "text_hash": "9a43b99c6a122e1f",
+   "path": "/static/audio/narration/wazir_khan_mosque/tilework/v3-heart.mp3",
+   "duration_ms": 72125,
+   "size_bytes": 519792,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3250
+    },
+    {
+     "start_ms": 4150,
+     "end_ms": 20125
+    },
+    {
+     "start_ms": 20575,
+     "end_ms": 24225
+    },
+    {
+     "start_ms": 24675,
+     "end_ms": 39125
+    },
+    {
+     "start_ms": 39575,
+     "end_ms": 49250
+    },
+    {
+     "start_ms": 49700,
+     "end_ms": 57000
+    },
+    {
+     "start_ms": 57450,
+     "end_ms": 68350
+    },
+    {
+     "start_ms": 69150,
+     "end_ms": 71425
+    }
+   ]
+  },
+  {
+   "target": "wazir_khan_mosque/tilework",
+   "script_version": 3,
+   "voice_id": "michael",
+   "provider": "kokoro",
+   "text_hash": "9a43b99c6a122e1f",
+   "path": "/static/audio/narration/wazir_khan_mosque/tilework/v3-michael.mp3",
+   "duration_ms": 81125,
+   "size_bytes": 568824,
+   "segments": [
+    {
+     "start_ms": 400,
+     "end_ms": 3900
+    },
+    {
+     "start_ms": 4800,
+     "end_ms": 22725
+    },
+    {
+     "start_ms": 23175,
+     "end_ms": 27400
+    },
+    {
+     "start_ms": 27850,
+     "end_ms": 43725
+    },
+    {
+     "start_ms": 44175,
+     "end_ms": 55175
+    },
+    {
+     "start_ms": 55625,
+     "end_ms": 64100
+    },
+    {
+     "start_ms": 64550,
+     "end_ms": 76850
+    },
+    {
+     "start_ms": 77650,
+     "end_ms": 80425
+    }
+   ]
+  }
+ ]
+}
