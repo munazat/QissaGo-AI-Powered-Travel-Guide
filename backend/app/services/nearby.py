@@ -6,11 +6,11 @@ No free API gives real prices, so each price is estimated from the city's source
 
 from __future__ import annotations
 
+from app.agents import costs
 from app.services import osm
 from app.services.geo import haversine_km, osm_link
 
 TIERS = ("budget", "mid", "luxury")
-LUXURY_FACTOR = 2.5  # 4-5 star hotels compared with the city's mid-range rate
 MEAL_FACTOR = {"fast_food": 0.8, "food_court": 0.8, "cafe": 0.9, "restaurant": 1.2}
 FOOD_PREFS = {
     "desi": ("pakistani", "regional", "indian", "barbecue", "bbq", "kebab", "biryani", "karahi", "tikka", "haleem"),
@@ -79,12 +79,6 @@ def hotel_tier(p: dict) -> str:
     return "budget"
 
 
-def night_price(city: dict, tier: str) -> int:
-    if tier == "luxury":
-        return int(round(city["hotel_mid"] * LUXURY_FACTOR, -2))
-    return city["hotel_mid"] if tier == "mid" else city["hotel_budget"]
-
-
 def hotels(
     city: dict, lat: float, lon: float, tier: str | None = None, radius_m: int = 3000, limit: int = 8
 ) -> list[dict]:
@@ -95,7 +89,7 @@ def hotels(
         p["tier"] = hotel_tier(p)
         if tier and p["tier"] != tier:
             continue
-        p["price_per_night"] = night_price(city, p["tier"])
+        p["price_per_night"] = costs.hotel_rate(city, p["tier"])
         p["estimated"] = True
         out.append(p)
     return out[:limit]
