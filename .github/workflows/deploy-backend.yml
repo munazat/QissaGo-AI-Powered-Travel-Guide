@@ -1,0 +1,26 @@
+# CD for the backend: triggers a deploy on Render (only if the RENDER_DEPLOY_HOOK_URL secret is set).
+name: Deploy backend
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/deploy-backend.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "No Render hook set yet - skipping backend deploy"; exit 0; fi
+          curl -fsS -X POST "$HOOK"

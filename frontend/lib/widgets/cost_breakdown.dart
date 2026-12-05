@@ -15,8 +15,9 @@ class CostPart {
 /// The parts of a trip's cost, largest first, leaving out anything that costs nothing.
 List<CostPart> costParts(Totals t) {
   final parts = [
-    CostPart(t.hotel == 'mid' ? 'Mid-range hotel' : 'Hotel', t.stay, Palette.slate),
-    CostPart(t.travelMode == 'car' ? 'Fuel to the city' : 'Bus to the city', t.travelToCity, Palette.primaryDeep),
+    CostPart(const {'mid': 'Mid-range hotel', 'luxury': 'Luxury hotel'}[t.hotel] ?? 'Hotel', t.stay, Palette.slate),
+    CostPart(const {'car': 'Fuel to the city', 'taxi': 'Taxi to the city'}[t.travelMode] ?? 'Bus to the city',
+        t.travelToCity, Palette.primaryDeep),
     CostPart('Food', t.meals, Palette.primary),
     CostPart('Entry', t.entries, Palette.terracotta),
     CostPart('Local transport', t.transport, Palette.terracottaDeep),
@@ -100,11 +101,29 @@ class CostBreakdown extends StatelessWidget {
                 ],
               ),
             ),
+          if (t.perDay.length > 1) ...[
+            const Divider(height: 24),
+            const Text('PER DAY', style: labelStyle),
+            const SizedBox(height: 6),
+            for (final d in t.perDay)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  children: [
+                    Expanded(child: Text('Day ${d.day}', style: const TextStyle(fontWeight: FontWeight.w600))),
+                    Text(rupees(d.total), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+          ],
           if (t.budget > 0) ...[
             const Divider(height: 24),
             Row(
               children: [
-                const Expanded(child: Text('Budget', style: TextStyle(fontWeight: FontWeight.w600))),
+                Expanded(
+                  child: Text(t.budgetScope == 'places_food' ? 'Budget · places and food' : 'Budget',
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                ),
                 Text(rupees(t.budget), style: const TextStyle(fontWeight: FontWeight.w700)),
               ],
             ),

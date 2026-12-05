@@ -23,7 +23,8 @@ PETROL_PKR_PER_LITRE = 398.30
 CAR_KM_PER_LITRE = 12
 
 JEEP_SEATS = 5  # people per hired jeep
-TRAVEL_MODES = ("bus", "car")
+TRAVEL_MODES = ("bus", "car", "taxi")
+LUXURY_FACTOR = 2.5  # 4-5 star hotels compared with the city's mid-range rate (an estimate)
 
 
 def cars(size: int) -> int:
@@ -46,11 +47,16 @@ def meals(city: dict, days: int, size: int) -> int:
     return city["meal_pp_day"] * days * size
 
 
+def hotel_rate(city: dict, tier: str = "budget") -> int:
+    if tier == "luxury":
+        return int(round(city["hotel_mid"] * LUXURY_FACTOR, -2))
+    return city["hotel_mid"] if tier == "mid" else city["hotel_budget"]
+
+
 def stay(city: dict, days: int, size: int, tier: str = "budget", no_stay: bool = False) -> int:
     if no_stay:
         return 0
-    rate = city["hotel_mid"] if tier == "mid" else city["hotel_budget"]
-    return rate * nights(days) * rooms(size)
+    return hotel_rate(city, tier) * nights(days) * rooms(size)
 
 
 def entry_pp(poi: dict, traveller_type: str = "local") -> int:
@@ -73,8 +79,8 @@ def car_pkr_per_km() -> float:
     return PETROL_PKR_PER_LITRE / CAR_KM_PER_LITRE
 
 
-def travel_to_city(home_id: str | None, city_id: str, size: int, mode: str = "bus") -> int:
-    """Return trip by road from the home city: bus seats for everyone, or fuel for the group's cars."""
+def travel_to_city(home_id: str | None, city_id: str, size: int, mode: str = "bus", taxi_per_km: int = 0) -> int:
+    """Return trip by road from the home city: bus seats, fuel for own cars, or hired cars at the taxi rate."""
     if not home_id or home_id == city_id:
         return 0
     km = distances.road_km(home_id, city_id)
@@ -82,6 +88,8 @@ def travel_to_city(home_id: str | None, city_id: str, size: int, mode: str = "bu
         return 0
     if mode == "car":
         return int(round(2 * km * car_pkr_per_km() * cars(size), -2))
+    if mode == "taxi" and taxi_per_km:
+        return int(round(2 * km * taxi_per_km * cars(size), -2))
     return int(round(2 * km * BUS_PKR_PER_KM * size, -2))
 
 
@@ -92,9 +100,13 @@ def minimum_trip_cost(
     no_stay: bool = False,
     home_id: str | None = None,
     mode: str = "bus",
+    scope: str | None = "all",
 ) -> int:
+    """Cheapest sensible trip. With scope "places_food" the budget does not pay for hotel or travel."""
     transport = KM_PER_DAY_FLOOR * days * city["transport_per_km"] * cars(size)
-    travel = travel_to_city(home_id, city.get("id", ""), size, mode)
+    if scope == "places_food":
+        return meals(city, days, size) + transport
+    travel = travel_to_city(home_id, city.get("id", ""), size, mode, city["transport_per_km"])
     return meals(city, days, size) + stay(city, days, size, "budget", no_stay) + transport + travel
 
 

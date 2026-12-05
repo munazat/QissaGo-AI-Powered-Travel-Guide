@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:qissago/core/app_state.dart';
+import 'package:qissago/core/location.dart';
 import 'package:qissago/core/narration_player.dart';
 import 'package:qissago/theme.dart';
 import 'package:qissago/widgets/media.dart';
@@ -174,12 +175,19 @@ http.Client fakeBackend({
   List<Map<String, dynamic>> recent = const [],
   String chatAwaiting = 'city',
   List<Map<String, dynamic>>? generated,
+  List<Map<String, dynamic>>? chatSent,
 }) {
   return MockClient((req) async {
     final path = req.url.path.replaceFirst('/api/v1', '');
     Object? body;
     if (path == '/auth/login') {
       body = {'token': 't1', 'user': testUser};
+    } else if (path == '/auth/forgot-password') {
+      body = {'detail': 'sent'};
+    } else if (path == '/auth/reset-password') {
+      final code = (jsonDecode(req.body) as Map)['code'];
+      if (code != '123456') return http.Response(jsonEncode({'detail': 'Invalid code'}), 400);
+      body = {'detail': 'Password updated'};
     } else if (path == '/auth/me') {
       body = testUser;
     } else if (path == '/meta') {
@@ -191,6 +199,19 @@ http.Client fakeBackend({
     } else if (path == '/itineraries/generate') {
       generated?.add(jsonDecode(req.body) as Map<String, dynamic>);
       body = {'batch_id': 'b1', 'itineraries': [], 'trace': [], 'weather_source': 'seasonal'};
+    } else if (path == '/location/resolve') {
+      body = {'city_id': 'islamabad', 'city_name': 'Islamabad', 'in_city': true};
+    } else if (path == '/chat/sessions/s1/messages') {
+      chatSent?.add(jsonDecode(req.body) as Map<String, dynamic>);
+      body = {
+        'session_id': 's1',
+        'reply': 'How many days?',
+        'suggestions': ['2 days'],
+        'awaiting': 'days',
+        'ready': false,
+        'action': '',
+        'preferences': <String, dynamic>{},
+      };
     } else if (path == '/narration/voices') {
       body = testVoices;
     } else if (path == '/heritage/trails') {
@@ -239,6 +260,7 @@ Future<AppState> signedIn({http.Client? client}) async {
   SharedPreferences.setMockInitialValues({});
   googleFontsEnabled = false;
   videosEnabled = false;
+  locate = () async => null;
   createAudioEngine = FakeAudioEngine.new;
   final state = AppState(client: client ?? fakeBackend());
   await state.init();

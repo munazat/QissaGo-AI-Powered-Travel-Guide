@@ -73,10 +73,19 @@ class ApiClient {
     return (j['token'] as String, AppUser.fromJson(j['user']));
   }
 
+  Future<void> forgotPassword(String email) => post('/auth/forgot-password', {'email': email});
+
+  Future<void> resetPassword(String email, String code, String newPassword) =>
+      post('/auth/reset-password', {'email': email, 'code': code, 'new_password': newPassword});
+
   Future<AppUser> me() async => AppUser.fromJson(await get('/auth/me'));
 
   // ---------------------------------------------------------------- data
   Future<Meta> meta() async => Meta.fromJson(await get('/meta'));
+
+  // ---------------------------------------------------------------- places
+  Future<Map<String, dynamic>> resolveLocation(double lat, double lon) async =>
+      (await post('/location/resolve', {'lat': lat, 'lon': lon}) as Map).cast<String, dynamic>();
 
   // ---------------------------------------------------------------- chat
   Future<ChatTurn> startChat() async => ChatTurn.fromJson(await post('/chat/sessions'));

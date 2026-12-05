@@ -10,6 +10,8 @@ from app.agents import costs
 from app.schemas.preferences import TripPreferences
 from app.services.catalog import Catalog
 
+from .details import DETAIL_FIELDS, next_detail
+
 
 @dataclass
 class Question:
@@ -45,6 +47,7 @@ def ask(field_name: str, prefs: TripPreferences, cat: Catalog) -> Question:
                     "no_stay" in prefs.needs,
                     prefs.home_city,
                     prefs.travel_mode,
+                    prefs.budget_scope,
                 )
             )
             sug = [money(low), money(costs.round_up(int(low * 1.6))), money(costs.round_up(low * 3))]
@@ -52,6 +55,16 @@ def ask(field_name: str, prefs: TripPreferences, cat: Catalog) -> Question:
     if field_name == "interests":
         labels = [i["label"] for i in cat.interests.values()]
         return Question("interests", "What would you like to see? Pick a few, or say anything.", labels + ["Anything"])
+    if field_name == "multi_days" and prefs.multi_missing():
+        name = cat.cities[prefs.multi_missing()]["name"]
+        return Question("multi_days", f"How many days in {name}?", ["1 day", "2 days", "3 days"])
+    if field_name == "home_city":
+        others = [c["name"] for cid, c in cat.cities.items() if cid != prefs.city][:4]
+        return Question("home_city", "Which city are you starting from?", others)
+    if field_name in DETAIL_FIELDS:
+        found = next_detail(prefs, cat)
+        if found and found[0] == field_name:
+            return Question(*found)
     if field_name == "pace":
         return Question("pace", "What pace do you prefer?", ["Relaxed", "Balanced", "Packed"])
     return Question("", "Anything else?", [])
@@ -59,6 +72,13 @@ def ask(field_name: str, prefs: TripPreferences, cat: Catalog) -> Question:
 
 def check_conflicts(prefs: TripPreferences, cat: Catalog, today: dt.date) -> Question | None:
     """Contradictions are fixed before anything else. The bad value is cleared."""
+    if prefs.city in cat.cities and not cat.pois(prefs.city):
+        name = cat.cities[prefs.city]["name"]
+        prefs.city = None
+        q = ask("city", prefs, cat)
+        q.suggestions = [n for n in q.suggestions if n != name]
+        q.text = f"Sorry, I do not have places for {name} yet. " + q.text
+        return q
     if prefs.start_date and prefs.start_date < today:
         prefs.start_date = None
         q = ask("start_date", prefs, cat)
@@ -78,6 +98,7 @@ def check_conflicts(prefs: TripPreferences, cat: Catalog, today: dt.date) -> Que
             "no_stay" in prefs.needs,
             prefs.home_city,
             prefs.travel_mode,
+            prefs.budget_scope,
         )
         if prefs.budget < floor:
             low = costs.round_up(floor)
@@ -96,16 +117,21 @@ def next_question(prefs: TripPreferences, cat: Catalog, today: dt.date) -> Quest
     conflict = check_conflicts(prefs, cat, today)
     if conflict:
         return conflict
+    if prefs.multi and prefs.multi_missing():
+        return ask("multi_days", prefs, cat)
     missing = prefs.missing()
     if missing:
         return ask(missing[0], prefs, cat)
     if not prefs.interests_answered:
         return ask("interests", prefs, cat)
-    return None
+    detail = next_detail(prefs, cat)
+    return Question(*detail) if detail else None
 
 
 def summary(prefs: TripPreferences, cat: Catalog) -> str:
     city = cat.cities[prefs.city]["name"]
+    if prefs.multi:
+        city = " then ".join(f"{cat.cities[c.city]['name']} ({c.days})" for c in prefs.multi)
     n = prefs.size()
     parts = [
         f"{city}, {prefs.days} {'day' if prefs.days == 1 else 'days'} from {prefs.start_date:%a %d %b}",
@@ -115,4 +141,14 @@ def summary(prefs: TripPreferences, cat: Catalog) -> str:
     if prefs.interests:
         parts.append(", ".join(cat.interests[i]["label"].lower() for i in prefs.interests if i in cat.interests))
     parts.append(f"{prefs.pace} pace")
+    if prefs.home_city in cat.cities:
+        parts.append(f"from {cat.cities[prefs.home_city]['name']}")
+    if "no_stay" not in prefs.needs and (prefs.days or 1) >= 2:
+        tier = {"budget": "budget", "mid": "mid-range", "luxury": "luxury"}.get(prefs.hotel_tier or "", "")
+        parts.append(f"staying at {prefs.stay_name}" if prefs.stay_name else f"{tier} hotel".strip())
+    if prefs.budget_scope == "places_food":
+        parts.append("budget for places and food only")
+    parts.append({"car": "own car", "taxi": "taxi", "bus": "public transport"}[prefs.travel_mode])
+    if prefs.food_pref and prefs.food_pref != "anything":
+        parts.append(f"{prefs.food_pref} food")
     return "; ".join(parts) + "."

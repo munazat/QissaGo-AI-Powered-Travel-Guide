@@ -34,6 +34,20 @@ class Settings(BaseSettings):
     # Live weather from Open-Meteo (free, no key). Set false to always use seasonal estimates.
     live_weather: bool = True
 
+    # OpenStreetMap (free): hotels, food and addresses. Results are cached on disk.
+    live_osm: bool = True
+    osm_timeout_seconds: float = 20.0
+
+    # "dev" prints reset codes in the log when SMTP is not set; use "prod" on a server
+    app_env: str = "dev"
+
+    # Email (SMTP) for password reset codes. Gmail: smtp.gmail.com, 587, an app password.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+
     # Which websites may call the API (Flutter web dev server, GitHub Pages ...). "*" = any.
     cors_origins: str = "*"
 

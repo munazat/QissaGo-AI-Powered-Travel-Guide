@@ -9,6 +9,8 @@ from app.schemas.preferences import TripPreferences
 from app.services.llm import NoLLM
 
 TODAY = dt.date(2026, 10, 13)
+# answers to the trip-detail questions asked before confirming
+DETAILS = ["Already there", "Recommend for me", "Budget", "Everything", "Public transport", "Anything"]
 
 
 def chat(catalog, messages, prefs=None, awaiting="city"):
@@ -41,11 +43,15 @@ def test_asks_for_missing_fields_in_order(catalog):
     t = chat(catalog, ["Lahore", "3 days", "tomorrow", "Family", "5 people", "100k"])
     assert t.awaiting == "interests"
     t = chat(catalog, ["Lahore", "3 days", "tomorrow", "Family", "5 people", "100k", "Anything"])
+    assert t.awaiting == "start"
+    t = chat(catalog, ["Lahore", "3 days", "tomorrow", "Family", "5 people", "100k", "Anything", *DETAILS])
     assert t.ready and t.awaiting == "confirm"
 
 
 def test_one_long_message_then_confirm(catalog):
-    t = chat(catalog, ["3 days in Karachi from 20 dec with my wife, budget 60k, food and nature", "Create plans"])
+    t = chat(
+        catalog, ["3 days in Karachi from 20 dec with my wife, budget 60k, food and nature", *DETAILS, "Create plans"]
+    )
     assert t.ready and t.action == "generate"
     assert t.preferences.city == "karachi" and t.preferences.group_size == 2
 

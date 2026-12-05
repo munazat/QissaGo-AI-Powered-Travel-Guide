@@ -12,17 +12,17 @@ def test_health(client):
 
 def test_register_login_me(client):
     r = client.post(
-        f"{API}/auth/register", json={"name": "Ali Raza", "email": "Ali@Example.com", "password": "pass1234"}
+        f"{API}/auth/register", json={"name": "Ali Raza", "email": "Ali@Example.com", "password": "Pass@1234"}
     )
     assert r.status_code == 201
     assert (
         client.post(
-            f"{API}/auth/register", json={"name": "Ali", "email": "ali@example.com", "password": "pass1234"}
+            f"{API}/auth/register", json={"name": "Ali", "email": "ali@example.com", "password": "Pass@1234"}
         ).status_code
         == 409
     )
     assert client.post(f"{API}/auth/login", json={"email": "ali@example.com", "password": "nope"}).status_code == 401
-    token = client.post(f"{API}/auth/login", json={"email": "ali@example.com", "password": "pass1234"}).json()["token"]
+    token = client.post(f"{API}/auth/login", json={"email": "ali@example.com", "password": "Pass@1234"}).json()["token"]
     me = client.get(f"{API}/auth/me", headers={"Authorization": f"Bearer {token}"}).json()
     assert me["name"] == "Ali Raza" and me["email"] == "ali@example.com"
 
@@ -59,12 +59,17 @@ def test_chat_to_saved_plan(client, auth):
         headers=auth,
         json={"text": f"3 days in Lahore from {FUTURE}, family of 4, 90k, history"},
     ).json()
+    assert t["awaiting"] == "start"
+    details = ["Already in Lahore", "Recommend for me", "Mid-range", "Everything", "Taxi", "Desi"]
+    for text in details:
+        t = client.post(f"{API}/chat/sessions/{sid}/messages", headers=auth, json={"text": text}).json()
     assert t["ready"] and t["awaiting"] == "confirm"
+    assert t["preferences"]["hotel_tier"] == "mid" and t["preferences"]["travel_mode"] == "taxi"
     t = client.post(f"{API}/chat/sessions/{sid}/messages", headers=auth, json={"text": "Create plans"}).json()
     assert t["action"] == "generate"
 
     history = client.get(f"{API}/chat/sessions/{sid}", headers=auth).json()
-    assert [m["role"] for m in history["messages"]] == ["bot", "user", "bot", "user", "bot"]
+    assert [m["role"] for m in history["messages"]] == ["bot"] + ["user", "bot"] * (len(details) + 2)
 
     gen = client.post(f"{API}/itineraries/generate", headers=auth, json={"session_id": sid})
     assert gen.status_code == 200, gen.text
@@ -144,7 +149,7 @@ def test_cannot_see_other_users_plans(client, auth):
         "itineraries"
     ][0]["id"]
     other = client.post(
-        f"{API}/auth/register", json={"name": "Other", "email": "other@example.com", "password": "secret123"}
+        f"{API}/auth/register", json={"name": "Other", "email": "other@example.com", "password": "Secret@123"}
     ).json()
     r = client.get(f"{API}/itineraries/{plan_id}", headers={"Authorization": f"Bearer {other['token']}"})
     assert r.status_code == 404
