@@ -85,6 +85,7 @@ class Trail {
 class ChapterSummary {
   final String id;
   final String title;
+  final String image;
   final bool hasScript;
   final int scriptVersion;
   final AudioInfo audio;
@@ -92,6 +93,7 @@ class ChapterSummary {
   const ChapterSummary({
     required this.id,
     required this.title,
+    this.image = '',
     required this.hasScript,
     required this.scriptVersion,
     required this.audio,
@@ -100,6 +102,7 @@ class ChapterSummary {
   factory ChapterSummary.fromJson(Map<String, dynamic> j) => ChapterSummary(
         id: _s(j['id']),
         title: _s(j['title']),
+        image: _s(j['image']),
         hasScript: j['has_script'] == true,
         scriptVersion: _i(j['script_version']),
         audio: AudioInfo.fromJson((j['audio'] as Map? ?? {}).cast<String, dynamic>()),
@@ -145,6 +148,8 @@ class ChapterDetail {
   final String placeTitle;
   final String id;
   final String title;
+  final String image;
+  final String imageCredit;
   final int scriptVersion;
   final String generatedBy;
   final List<ScriptSentence> sentences;
@@ -156,6 +161,8 @@ class ChapterDetail {
     required this.placeTitle,
     required this.id,
     required this.title,
+    this.image = '',
+    this.imageCredit = '',
     required this.scriptVersion,
     required this.generatedBy,
     required this.sentences,
@@ -172,6 +179,8 @@ class ChapterDetail {
       placeTitle: _s(j['place_title']),
       id: _s(j['id']),
       title: _s(j['title']),
+      image: _s(j['image']),
+      imageCredit: _s(j['image_credit']),
       scriptVersion: _i(script?['version']),
       generatedBy: _s(script?['generated_by']),
       sentences: _maps(script?['sentences'])

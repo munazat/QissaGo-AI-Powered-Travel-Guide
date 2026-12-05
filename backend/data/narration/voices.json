@@ -54,7 +54,7 @@
       "style": "Expressive, lively storytelling",
       "speed": 0.95,
       "reviewed": false,
-      "offered": true
+      "offered": false
     },
     {
       "id": "emma",
@@ -126,7 +126,7 @@
       "style": "Deep, authoritative narration",
       "speed": 0.9,
       "reviewed": false,
-      "offered": true
+      "offered": false
     },
     {
       "id": "puck",
@@ -162,7 +162,7 @@
       "style": "British documentary voice",
       "speed": 0.92,
       "reviewed": false,
-      "offered": true
+      "offered": false
     },
     {
       "id": "fable",
