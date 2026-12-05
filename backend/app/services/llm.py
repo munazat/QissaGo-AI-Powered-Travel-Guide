@@ -50,11 +50,16 @@ The bot's last question was about: {awaiting}."""
 class LLM(Protocol):
     def extract(self, message: str, context: dict) -> dict | None: ...
 
+    def write(self, prompt: str) -> str | None: ...
+
 
 class NoLLM:
     name = "none"
 
     def extract(self, message: str, context: dict) -> dict | None:
+        return None
+
+    def write(self, prompt: str) -> str | None:
         return None
 
 
@@ -63,13 +68,17 @@ class FakeLLM:
 
     name = "fake"
 
-    def __init__(self, answer: dict | None = None):
-        self.answer = answer
+    def __init__(self, answer: dict | None = None, text: str | None = None):
+        self.answer, self.text = answer, text
         self.calls: list[str] = []
 
     def extract(self, message: str, context: dict) -> dict | None:
         self.calls.append(message)
         return self.answer
+
+    def write(self, prompt: str) -> str | None:
+        self.calls.append(prompt)
+        return self.text
 
 
 class OllamaLLM:
@@ -102,6 +111,29 @@ class OllamaLLM:
             )
             r.raise_for_status()
             return json.loads(r.json()["message"]["content"])
+        except requests.ConnectionError:
+            OllamaLLM._down_until = time.time() + 60
+            return None
+        except Exception:
+            return None
+
+    def write(self, prompt: str) -> str | None:
+        """Short free text (plan overview). None when Ollama is not available."""
+        if time.time() < OllamaLLM._down_until:
+            return None
+        try:
+            r = requests.post(
+                f"{self.url}/api/chat",
+                json={
+                    "model": self.model,
+                    "stream": False,
+                    "options": {"temperature": 0.4},
+                    "messages": [{"role": "user", "content": prompt}],
+                },
+                timeout=self.timeout,
+            )
+            r.raise_for_status()
+            return r.json()["message"]["content"].strip()
         except requests.ConnectionError:
             OllamaLLM._down_until = time.time() + 60
             return None

@@ -15,9 +15,11 @@ from app.db.session import get_db
 from app.schemas.api import GenerateIn, GenerateOut, ItineraryOut, ItinerarySummary
 from app.schemas.preferences import TripPreferences
 from app.services.catalog import Catalog
+from app.services.llm import LLM
 from app.services.plan_extras import add_extras
+from app.services.plan_text import add_text
 
-from .deps import catalog, current_user
+from .deps import catalog, current_user, llm
 
 router = APIRouter(prefix="/itineraries", tags=["itineraries"])
 
@@ -59,7 +61,11 @@ def _city_name(db: Session, city_id: str) -> str:
 
 @router.post("/generate", response_model=GenerateOut)
 def generate(
-    body: GenerateIn, user: User = Depends(current_user), db: Session = Depends(get_db), cat: Catalog = Depends(catalog)
+    body: GenerateIn,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+    cat: Catalog = Depends(catalog),
+    model: LLM = Depends(llm),
 ) -> GenerateOut:
     session = None
     if body.session_id:
@@ -84,9 +90,10 @@ def generate(
             add_extras(result["plans"], result["prefs"])
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
+    city_name = " + ".join(cat.cities[c.city]["name"] for c in prefs.multi) or cat.cities[prefs.city]["name"]
+    add_text(result["plans"], city_name, model)
 
     batch_id = uuid.uuid4().hex
-    city_name = " + ".join(cat.cities[c.city]["name"] for c in prefs.multi) or cat.cities[prefs.city]["name"]
     saved: list[Itinerary] = []
     for p in result["plans"]:
         plan = {**p["plan"], "label": p["label"], "image": p["image"]}
