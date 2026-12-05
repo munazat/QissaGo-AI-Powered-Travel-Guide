@@ -1,0 +1,59 @@
+{
+  "place_id": "bwp_tomb_of_baha_al_halim",
+  "chapter_id": "story",
+  "title": "tomb of Baha'al-Halim",
+  "version": 1,
+  "source_hash": "80f70109c398106aee054f57cc4a3ff70aa81d468aecc595786148c8b7b31172",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Shrine of Baha'al-Halim is the shrine of Baha'al-Halim, an Islamic saint.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is the earliest of three located in Uch in present-day Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is one of the five monuments in Uch Sharif, Pakistan which are on the tentative list of the UNESCO World Heritage Sites.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The octagonal tomb is built of glazed bricks with turrets at each of its eight corners.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: tomb of Baha'al-Halim",
+      "url": "https://en.wikipedia.org/wiki/Shrine_of_Baha%27al-Halim",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "873fc55c69332ff4"
+}

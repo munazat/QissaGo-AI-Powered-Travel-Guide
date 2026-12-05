@@ -1,0 +1,92 @@
+{
+  "place_id": "shalimar_gardens",
+  "chapter_id": "marble_pavilion",
+  "title": "The marble pavilion",
+  "version": 3,
+  "source_hash": "8336f9129806aaea186703fdc6a10c55f5075e3d6265f31d72b42c6939cfe608",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is The marble pavilion.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "During the Sikh Empire, much of the garden's marble was pillaged and used to decorate the Golden Temple and the Ram Bagh Palace in nearby Amritsar, while the gardens' costly agate gate was stripped and sold by Lehna Singh Majithia.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Cascades were made to flow over a marble path in what are known as chadors, or 'curtains', into the middle terrace.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Water collected into a large pool, known as a haūz, over which a seating pavilion was made.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It contains 414 fountains, which discharge into wide marble pools, each known as a haūz.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The Gardens have 5 water cascades including the great marble cascade and Sawan Bhadoon.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Shalamar Gardens, Lahore",
+      "url": "https://en.wikipedia.org/wiki/Shalamar_Gardens,_Lahore",
+      "revision": 1381826902,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "... At the marble pavilion, notice the whispers.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "... near The marble pavilion, pause.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "... hear the shadows whisper.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "5db63c1bd6b367a4",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "dff261a9ce7a7bd9",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "1850fa2f429d06ee"
+}

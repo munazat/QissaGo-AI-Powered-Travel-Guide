@@ -1,0 +1,47 @@
+{
+  "place_id": "bwp_bahawalpur_museum",
+  "chapter_id": "story",
+  "title": "Bahawalpur Museum",
+  "version": 1,
+  "source_hash": "1609abb749f40266aa52f15e34de9d184bff65132cea71ed820c1fe70dc92b89",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Bahawalpur Museum was established in the year 1976 for the purpose of preserving and showcasing the historical and cultural heritage of the area.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "As of May 2015, the director of the museum is Muhammad Zubair Rabbani.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Bahawalpur Museum",
+      "url": "https://en.wikipedia.org/wiki/Bahawalpur_Museum",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "ae9ef234ba94e4a1"
+}

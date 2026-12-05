@@ -1,0 +1,74 @@
+{
+  "place_id": "baltit_fort",
+  "chapter_id": "royal_rooms",
+  "title": "The royal rooms",
+  "version": 2,
+  "source_hash": "df4bb792be463f990ad3d2ff4969e8d2c207527433f30b8069a19d88086d6606",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with The royal rooms.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "In the 16th century, Ayasho II, the Mir of Hunza, married Shah Khatun, a princess from Skardu and the granddaughter of Ali Sher Khan Anchan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The Mirs of Hunza abandoned the fort in 1945 and moved to a new palace down the hill.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Baltit Fort",
+      "url": "https://en.wikipedia.org/wiki/Baltit_Fort",
+      "revision": 1363971621,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "...in the royal rooms, notice the space.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "leave the rooms with your thoughts.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "... in the royal rooms, feel the weight of silence.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...listen closely, these walls whisper old tales.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "989c63b8c8f49ec2",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "dd4da12bf28bf881"
+}

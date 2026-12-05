@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qissago/core/models.dart';
+import 'package:qissago/screens/narration/trails_screen.dart';
 import 'package:qissago/screens/plans_screen.dart';
 import 'package:qissago/screens/shell.dart';
 import 'package:qissago/widgets/nav.dart';
@@ -9,7 +10,7 @@ import 'helpers.dart';
 
 void main() {
   group('phone width', () {
-    testWidgets('bottom bar has five tabs, Soon on Narration and Video, no Profile', (tester) async {
+    testWidgets('bottom bar has five tabs, Soon only on Video, no Profile', (tester) async {
       setScreen(tester, 400, 800);
       final state = await signedIn();
       await tester.pumpWidget(appWith(state, const AppShell()));
@@ -21,11 +22,11 @@ void main() {
         expect(find.descendant(of: find.byType(BottomNavBar), matching: find.text(label)), findsOneWidget);
       }
       expect(find.descendant(of: find.byType(BottomNavBar), matching: find.text('Profile')), findsNothing);
-      expect(find.descendant(of: find.byType(BottomNavBar), matching: find.byType(SoonBadge)), findsNWidgets(2));
+      expect(find.descendant(of: find.byType(BottomNavBar), matching: find.byType(SoonBadge)), findsOneWidget);
     });
 
-    testWidgets('Narration tab shows the placeholder and Home returns', (tester) async {
-      setScreen(tester, 400, 800);
+    testWidgets('Narration tab opens the historical trails', (tester) async {
+      setScreen(tester, 400, 900);
       final state = await signedIn();
       final shell = ShellController();
       await tester.pumpWidget(appWith(state, AppShell(controller: shell)));
@@ -34,11 +35,9 @@ void main() {
       await tester.tap(find.text('Narration'));
       await tester.pumpAndSettle();
       expect(shell.tab, AppTab.narration);
-      expect(find.text('Narration'), findsWidgets);
-
-      await tester.tap(find.widgetWithText(FilledButton, 'Home'));
-      await tester.pumpAndSettle();
-      expect(shell.tab, AppTab.home);
+      expect(find.byType(TrailsScreen), findsOneWidget);
+      expect(find.text('Stories in stone'), findsOneWidget);
+      expect(find.text('The Lahore Trail'), findsOneWidget);
     });
 
     testWidgets('avatar opens Profile with name, email, back and log out', (tester) async {
@@ -112,10 +111,10 @@ void main() {
     for (final label in ['Home', 'Plan', 'Saved', 'Narration', 'Travel Video', 'Profile']) {
       expect(find.descendant(of: find.byType(TopNavBar), matching: find.text(label)), findsOneWidget);
     }
-    expect(find.descendant(of: find.byType(TopNavBar), matching: find.byType(SoonBadge)), findsNWidgets(2));
+    expect(find.descendant(of: find.byType(TopNavBar), matching: find.byType(SoonBadge)), findsOneWidget);
     // Screen readers can reach every tab in the bar.
     final semantics = tester.ensureSemantics();
-    for (final label in ['Home', 'Plan', 'Saved', 'Narration, Soon', 'Travel Video, Soon', 'Profile']) {
+    for (final label in ['Home', 'Plan', 'Saved', 'Narration', 'Travel Video, Soon', 'Profile']) {
       expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
     }
     semantics.dispose();

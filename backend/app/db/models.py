@@ -218,3 +218,55 @@ class ReplanRequest(Base):
     parsed_change: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     status: Mapped[str] = mapped_column(String(20), default="pending")
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+# ----------------------------------------------------------------------------- narration
+class Narration(Base):
+    """Cached narration for one place in one persona (report §5.7.10, FR-8.5).
+
+    Only narrations written by the language model are cached; when the model was not
+    available the app reads the source text and tries the model again next time.
+    `source_hash` detects a changed source, which makes the cached narration stale.
+    """
+
+    __tablename__ = "narrations"
+    __table_args__ = (UniqueConstraint("poi_id", "persona_id", name="uq_narration_poi_persona"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    poi_id: Mapped[str] = mapped_column(ForeignKey("pois.id", ondelete="CASCADE"), index=True)
+    persona_id: Mapped[str] = mapped_column(String(40))
+    source_hash: Mapped[str] = mapped_column(String(64))
+    sentences: Mapped[list] = mapped_column(JSON)
+    generated_by: Mapped[str] = mapped_column(String(80))  # model name, e.g. "qwen2.5:3b"
+    dropped: Mapped[list] = mapped_column(JSON, default=list)  # sentences removed by the grounding check
+    audio_path: Mapped[str | None] = mapped_column(String(300), nullable=True)  # server audio, not used yet
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class AudioAsset(Base):
+    """One generated narration audio file: a script version read by one voice (§5.7.10).
+
+    Rows are created when audio is requested ("pending") and filled in by the offline generator
+    (scripts/generate_audio.py), which is the only place speech is synthesised. Playback only
+    ever reads "ready" rows, so audio is never generated during playback, and a voice whose
+    audio does not exist yet is reported as such instead of pretending.
+    `target` is "<place>/<chapter>" for narration and "preview" for a voice's sample.
+    """
+
+    __tablename__ = "audio_assets"
+    __table_args__ = (UniqueConstraint("target", "script_version", "voice_id", name="uq_audio_target_version_voice"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    target: Mapped[str] = mapped_column(String(160), index=True)
+    script_version: Mapped[int] = mapped_column(Integer, default=1)
+    text_hash: Mapped[str] = mapped_column(String(64), default="")  # the exact script text that was read
+    voice_id: Mapped[str] = mapped_column(String(40), index=True)
+    provider: Mapped[str] = mapped_column(String(40), default="")
+    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending | generating | ready | failed
+    path: Mapped[str] = mapped_column(String(300), default="")  # under /static, e.g. /static/audio/...
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)
+    size_bytes: Mapped[int] = mapped_column(Integer, default=0)
+    segments: Mapped[list] = mapped_column(JSON, default=list)  # [{start_ms, end_ms}] per sentence
+    error: Mapped[str] = mapped_column(String(500), default="")
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)

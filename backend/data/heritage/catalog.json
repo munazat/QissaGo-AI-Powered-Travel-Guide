@@ -1,0 +1,599 @@
+{
+  "version": 1,
+  "note": "Historical trails for narration. Trail -> place (main chapter) -> sub-chapter. Each sub-chapter names its Wikipedia sources: a page, optionally narrowed to sections and/or to paragraphs that mention given words. Add places or sub-chapters here, then run: python -m scripts.fetch_heritage_sources && python -m scripts.write_heritage_scripts && .venv-tts\\Scripts\\python -m scripts.generate_audio",
+  "trails": [
+    {
+      "id": "lahore",
+      "title": "The Lahore Trail",
+      "region": "Punjab",
+      "tagline": "Mughal courts, painted mosques and the old walled city.",
+      "places": [
+        "lahore_fort",
+        "badshahi_mosque",
+        "wazir_khan_mosque",
+        "walled_city",
+        "shalimar_gardens"
+      ]
+    },
+    {
+      "id": "north",
+      "title": "Taxila and the North",
+      "region": "Punjab and Gilgit-Baltistan",
+      "tagline": "Buddhist cities, a soldier's fortress and a palace above Hunza.",
+      "places": [
+        "taxila",
+        "rohtas_fort",
+        "baltit_fort"
+      ]
+    },
+    {
+      "id": "sindh",
+      "title": "The Sindh Trail",
+      "region": "Sindh",
+      "tagline": "A city of tombs and one of the world's oldest planned cities.",
+      "places": [
+        "makli",
+        "mohenjo_daro"
+      ]
+    }
+  ],
+  "places": [
+    {
+      "id": "lahore_fort",
+      "title": "Lahore Fort",
+      "poi_id": "lhr_fort",
+      "location": "Lahore, Punjab",
+      "page": "Lahore Fort",
+      "chapters": [
+        {
+          "id": "alamgiri_gate",
+          "title": "Alamgiri Gate",
+          "sources": [
+            {
+              "page": "Alamgiri Gate"
+            }
+          ]
+        },
+        {
+          "id": "diwan_e_aam",
+          "title": "Diwan-e-Aam",
+          "sources": [
+            {
+              "page": "Lahore Fort",
+              "mentions": [
+                "Diwan-e-Aam",
+                "Diwan-i-Aam",
+                "Hall of Public Audience"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sheesh_mahal",
+          "title": "Sheesh Mahal, the Palace of Mirrors",
+          "sources": [
+            {
+              "page": "Sheesh Mahal (Lahore Fort)"
+            }
+          ]
+        },
+        {
+          "id": "naulakha_pavilion",
+          "title": "Naulakha Pavilion",
+          "sources": [
+            {
+              "page": "Naulakha Pavilion"
+            }
+          ]
+        },
+        {
+          "id": "picture_wall",
+          "title": "The Picture Wall",
+          "sources": [
+            {
+              "page": "Lahore Fort",
+              "mentions": [
+                "Picture Wall"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "badshahi_mosque",
+      "title": "Badshahi Mosque",
+      "poi_id": "lhr_badshahi",
+      "location": "Lahore, Punjab",
+      "page": "Badshahi Mosque",
+      "chapters": [
+        {
+          "id": "builder",
+          "title": "The Mughal builder",
+          "sources": [
+            {
+              "page": "Badshahi Mosque",
+              "sections": [
+                "",
+                "History"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "courtyard",
+          "title": "The courtyard",
+          "sources": [
+            {
+              "page": "Badshahi Mosque",
+              "sections": [
+                "Courtyard"
+              ]
+            },
+            {
+              "page": "Badshahi Mosque",
+              "sections": [
+                "History",
+                "Sikh era",
+                "British rule"
+              ],
+              "mentions": [
+                "courtyard"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "prayer_hall",
+          "title": "The prayer hall",
+          "sources": [
+            {
+              "page": "Badshahi Mosque",
+              "sections": [
+                "Prayer hall"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "minarets",
+          "title": "The minarets",
+          "sources": [
+            {
+              "page": "Badshahi Mosque",
+              "sections": [
+                "Minarets"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hazuri_bagh",
+          "title": "Hazuri Bagh",
+          "sources": [
+            {
+              "page": "Hazuri Bagh"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wazir_khan_mosque",
+      "title": "Wazir Khan Mosque",
+      "poi_id": "lhr_wazir",
+      "location": "Lahore, Punjab",
+      "page": "Wazir Khan Mosque",
+      "chapters": [
+        {
+          "id": "tilework",
+          "title": "The tilework",
+          "sources": [
+            {
+              "page": "Wazir Khan Mosque",
+              "mentions": [
+                "tile",
+                "kashi",
+                "faience",
+                "fresco",
+                "colours"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "delhi_gate",
+          "title": "The Delhi Gate approach",
+          "sources": [
+            {
+              "page": "Delhi Gate, Lahore"
+            },
+            {
+              "page": "Wazir Khan Mosque",
+              "mentions": [
+                "Delhi Gate"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bazaar",
+          "title": "The old bazaar around it",
+          "sources": [
+            {
+              "page": "Wazir Khan Mosque",
+              "mentions": [
+                "bazaar",
+                "shops",
+                "Chowk"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "walled_city",
+      "title": "Walled City of Lahore",
+      "poi_id": "lhr_delhi_gate",
+      "location": "Lahore, Punjab",
+      "page": "Walled City of Lahore",
+      "chapters": [
+        {
+          "id": "gates",
+          "title": "The historical gates",
+          "sources": [
+            {
+              "page": "Walled City of Lahore",
+              "sections": [
+                "Gates"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "havelis",
+          "title": "The havelis",
+          "sources": [
+            {
+              "page": "Walled City of Lahore",
+              "sections": [
+                "Havelis",
+                "Haveli of Nau Nihal Singh"
+              ]
+            },
+            {
+              "page": "Walled City of Lahore",
+              "sections": [
+                "Akbar",
+                "Sikh period"
+              ],
+              "mentions": [
+                "haveli"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lanes",
+          "title": "The lanes",
+          "sources": [
+            {
+              "page": "Walled City of Lahore",
+              "sections": [
+                "Urban form"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "food_streets",
+          "title": "The food streets",
+          "sources": [
+            {
+              "page": "Walled City of Lahore",
+              "sections": [
+                "Fort Road Food Street"
+              ]
+            },
+            {
+              "poi": "lhr_food_street"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shalimar_gardens",
+      "title": "Shalimar Gardens",
+      "poi_id": "lhr_shalimar",
+      "location": "Lahore, Punjab",
+      "page": "Shalimar Gardens, Lahore",
+      "chapters": [
+        {
+          "id": "terraces",
+          "title": "The three terraces",
+          "sources": [
+            {
+              "page": "Shalimar Gardens, Lahore",
+              "sections": [
+                "Design and layout"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fountains",
+          "title": "The fountains",
+          "sources": [
+            {
+              "page": "Shalimar Gardens, Lahore",
+              "sections": [
+                "Water features"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "marble_pavilion",
+          "title": "The marble pavilion",
+          "sources": [
+            {
+              "page": "Shalimar Gardens, Lahore",
+              "mentions": [
+                "pavilion",
+                "marble"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taxila",
+      "title": "Taxila",
+      "poi_id": "isb_taxila",
+      "location": "Rawalpindi District, Punjab",
+      "page": "Taxila",
+      "chapters": [
+        {
+          "id": "dharmarajika",
+          "title": "Dharmarajika Stupa",
+          "sources": [
+            {
+              "page": "Dharmarajika Stupa"
+            }
+          ]
+        },
+        {
+          "id": "sirkap",
+          "title": "Sirkap",
+          "sources": [
+            {
+              "page": "Sirkap"
+            }
+          ]
+        },
+        {
+          "id": "jaulian",
+          "title": "Jaulian monastery",
+          "sources": [
+            {
+              "page": "Jaulian"
+            }
+          ]
+        },
+        {
+          "id": "museum",
+          "title": "Taxila Museum",
+          "sources": [
+            {
+              "page": "Taxila Museum"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rohtas_fort",
+      "title": "Rohtas Fort",
+      "location": "Jhelum District, Punjab",
+      "page": "Rohtas Fort",
+      "chapters": [
+        {
+          "id": "why_built",
+          "title": "Why Sher Shah Suri built it",
+          "sources": [
+            {
+              "page": "Rohtas Fort",
+              "sections": [
+                "",
+                "Sur period"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sohail_gate",
+          "title": "Sohail Gate",
+          "sources": [
+            {
+              "page": "Rohtas Fort",
+              "mentions": [
+                "Sohail"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "talaqi_gate",
+          "title": "Talaqi Gate",
+          "sources": [
+            {
+              "page": "Rohtas Fort",
+              "mentions": [
+                "Talaqi"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "khwabgah",
+          "title": "Khwabgah",
+          "sources": [
+            {
+              "page": "Rohtas Fort",
+              "mentions": [
+                "Khwabgah",
+                "Haveli Man Singh",
+                "Palace"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltit_fort",
+      "title": "Baltit Fort",
+      "poi_id": "hun_baltit_fort",
+      "location": "Karimabad, Hunza",
+      "page": "Baltit Fort",
+      "chapters": [
+        {
+          "id": "fort_on_hill",
+          "title": "The fort on the hill",
+          "sources": [
+            {
+              "page": "Baltit Fort",
+              "sections": [
+                ""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "royal_rooms",
+          "title": "The royal rooms",
+          "sources": [
+            {
+              "page": "Baltit Fort",
+              "mentions": [
+                "Mir",
+                "room",
+                "palace"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hunza_view",
+          "title": "The view over Hunza Valley",
+          "sources": [
+            {
+              "page": "Baltit Fort",
+              "mentions": [
+                "Hunza Valley",
+                "Karimabad"
+              ]
+            },
+            {
+              "poi": "hun_baltit_fort"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "makli",
+      "title": "Makli Necropolis",
+      "location": "Thatta, Sindh",
+      "page": "Makli Necropolis",
+      "chapters": [
+        {
+          "id": "royal_tombs",
+          "title": "The royal tombs",
+          "sources": [
+            {
+              "page": "Makli Necropolis",
+              "sections": [
+                "Royal mausolea",
+                "Samma cluster",
+                "Arghun, Trakhan, and Mughal cluster"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dynasties",
+          "title": "The dynasties buried there",
+          "sources": [
+            {
+              "page": "Makli Necropolis",
+              "sections": [
+                "History"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mohenjo_daro",
+      "title": "Mohenjo-daro",
+      "location": "Larkana District, Sindh",
+      "page": "Mohenjo-daro",
+      "chapters": [
+        {
+          "id": "great_bath",
+          "title": "The Great Bath",
+          "sources": [
+            {
+              "page": "Mohenjo-daro",
+              "mentions": [
+                "Great Bath"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "citadel",
+          "title": "The Citadel",
+          "sources": [
+            {
+              "page": "Mohenjo-daro",
+              "mentions": [
+                "citadel"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "granary",
+          "title": "The granary",
+          "sources": [
+            {
+              "page": "Mohenjo-daro",
+              "mentions": [
+                "granary"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "street_grid",
+          "title": "The street grid",
+          "sources": [
+            {
+              "page": "Mohenjo-daro",
+              "mentions": [
+                "grid",
+                "streets"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

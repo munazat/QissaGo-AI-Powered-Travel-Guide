@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import 'config.dart';
+import 'heritage_models.dart';
 import 'models.dart';
 
 class ApiException implements Exception {
@@ -209,4 +210,35 @@ class ApiClient {
   Future<ReplanResult> restoreVersion(String id, int version) async => ReplanResult.fromJson(
         await post('/itineraries/$id/versions/restore', {'version': version}),
       );
+
+  // ---------------------------------------------------------------- narration (historical trails)
+  // Audio is generated ahead of time on the server; these calls only read it (or ask for it).
+  String _voiceQuery(String? voice) => voice == null ? '' : '?voice=${Uri.encodeQueryComponent(voice)}';
+
+  Future<VoiceList> voices() async =>
+      VoiceList.fromJson((await get('/narration/voices') as Map).cast<String, dynamic>());
+
+  Future<List<Trail>> trails() async =>
+      (await get('/heritage/trails') as List).map((e) => Trail.fromJson((e as Map).cast<String, dynamic>())).toList();
+
+  /// Every other narrated QissaGo place (one story each).
+  Future<List<PlaceSummary>> narratedPlaces() async => (await get('/heritage/places') as List)
+      .map((e) => PlaceSummary.fromJson((e as Map).cast<String, dynamic>()))
+      .toList();
+
+  /// A trail place, or a QissaGo place id (one a trail covers opens the trail place).
+  Future<PlaceDetail> heritagePlace(String placeId, {String? voice}) async =>
+      PlaceDetail.fromJson((await get('/heritage/places/${Uri.encodeComponent(placeId)}${_voiceQuery(voice)}') as Map)
+          .cast<String, dynamic>());
+
+  Future<ChapterDetail> chapter(String placeId, String chapterId, {String? voice}) async => ChapterDetail.fromJson(
+      (await get('/heritage/places/${Uri.encodeComponent(placeId)}/chapters/${Uri.encodeComponent(chapterId)}'
+              '${_voiceQuery(voice)}') as Map)
+          .cast<String, dynamic>());
+
+  /// Asks the server to generate audio that does not exist yet for this voice.
+  Future<AudioInfo> requestAudio(String placeId, String chapterId, {String? voice}) async => AudioInfo.fromJson(
+      (await post('/heritage/places/${Uri.encodeComponent(placeId)}/chapters/${Uri.encodeComponent(chapterId)}'
+              '/audio${_voiceQuery(voice)}') as Map)
+          .cast<String, dynamic>());
 }

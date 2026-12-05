@@ -1,0 +1,93 @@
+{
+  "place_id": "wazir_khan_mosque",
+  "chapter_id": "tilework",
+  "title": "The tilework",
+  "version": 3,
+  "source_hash": "364c46a53f22760b0e5d06689215006136294cefb618a3779f9e2ef98e232b8a",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is The tilework.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Wazir Khan Mosque is considered the most ornately decorated Mughal-era mosque, noted for its intricate faience tile-work known as kashi-kari, as well as its interior surfaces that are almost entirely embellished with elaborate frescoes.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is on the UNESCO World Heritage Tentative List.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The mosque's interior is embellished with frescoes that synthesize Mughal and local Punjabi decorative traditions, while the exterior of the mosque is decorated with intricate Punjabi tile-mosaic known as kashi-kari.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "While other monuments in Lahore from the Shah Jahan period feature intricate kashi-kari tile work, none match the scale of the Wazir Khan Mosque.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Bricks facing the mosque's exterior are richly embellished with the Punjabi-style tile work known as kashi-kari.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Unlike the contemporary Shah Jahan Mosque in Thatta, the interior walls of Wazir Khan Mosque are plastered and adorned with highly detailed buon frescoes.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of The tilework.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Wazir Khan Mosque",
+      "url": "https://en.wikipedia.org/wiki/Wazir_Khan_Mosque",
+      "revision": 1389073638,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Notice how the tiles whisper secrets.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "... and notice the whispers.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "f4180116c4e16bb0",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "5a6a019ee8d3a770",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "9a43b99c6a122e1f"
+}

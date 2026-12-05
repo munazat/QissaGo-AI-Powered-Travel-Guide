@@ -1,0 +1,96 @@
+{
+  "place_id": "badshahi_mosque",
+  "chapter_id": "minarets",
+  "title": "The minarets",
+  "version": 3,
+  "source_hash": "fc861283c667bc9f73d473305cdd0faabf8d9cfb5b69cce089b6e81336dd7deb",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "At each of the four corners of the mosque, stands an octagonal, three-storey minaret made of red sandstone.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Each minaret is 60 metres tall, with an outer circumference of 20 metres and the inner circumference of 2.6 metres.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Each minaret is topped by a marble canopy.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The main building of the mosque also features an additional four smaller minarets at each corner of the building.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Badshahi Mosque",
+      "url": "https://en.wikipedia.org/wiki/Badshahi_Mosque",
+      "revision": 1382667703,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "... hear the silent whispers of old.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "... keep this calm within.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "... notice how they stand.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "... let them guide you.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "...and watch them sway in the wind.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "9d307cd5bd0ce45f",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "ccf8f7c92d23acf7",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "67f7dcc5a6908027"
+}

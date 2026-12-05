@@ -1,0 +1,47 @@
+{
+  "place_id": "bwp_bahawalpur_central_library",
+  "chapter_id": "story",
+  "title": "Bahawalpur Central Library",
+  "version": 1,
+  "source_hash": "4805840512c8c925f16f89459fca74aa9b6e0051e131d79ac599938e50103a1d",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Bahawalpur Central Library, also known as Sadiq Reading Library, is a public library in Bahawalpur, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is the second largest library in the province of Punjab.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Bahawalpur Central Library",
+      "url": "https://en.wikipedia.org/wiki/Bahawalpur_Central_Library",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "57e8ae89fef081e9"
+}

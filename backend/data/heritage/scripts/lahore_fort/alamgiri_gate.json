@@ -1,0 +1,109 @@
+{
+  "place_id": "lahore_fort",
+  "chapter_id": "alamgiri_gate",
+  "title": "Alamgiri Gate",
+  "version": 3,
+  "source_hash": "6bf8bf17715b0d50534ac95c33eaad8937ded4962064051c031daad04bf292c4",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Alamgiri Gate is an entrance of the Walled City of Lahore.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is in Lahore, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was built by Mughal emperor Aurangzeb Alamgir in 1673, when he constructed the Badshahi Mosque.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is the only remaining original entranceway to the mosque and is a main entrance to Lahore Fort.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Alamgiri Gate exemplifies the final flourish of imperial Mughal gateway architecture.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The walled city is a UNESCO World Heritage Site.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The gate was built by Mughal emperor Aurangzeb Alamgir, the governor of Gwaliar, in 1673, when he constructed the Badshahi Mosque.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Alamgiri Gate",
+      "url": "https://en.wikipedia.org/wiki/Alamgiri_Gate",
+      "revision": 1384732167,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "...At Alamgiri Gate, hear the whispers of old.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "Let this gate close your ears, your eyes.",
+      "reason": "details not in source: close, ears, eyes",
+      "role": "closing"
+    },
+    {
+      "sentence": "...At Alamgiri Gate, notice the whispers.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...And time seems to slow down here.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "1e1d4b89af98eb02",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "11b365f2909dc3f3",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "21f034906ce87673"
+}

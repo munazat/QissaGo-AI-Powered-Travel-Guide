@@ -1,0 +1,123 @@
+{
+  "place_id": "shalimar_gardens",
+  "chapter_id": "fountains",
+  "title": "The fountains",
+  "version": 5,
+  "source_hash": "cd9d16493ec22632a93f112ca224f9f2ed03d105a9a67696bb70809c2c51a1a4",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with The fountains.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Shalimar Gardens contain the most waterworks of any Mughal garden.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It contains 414 fountains, which discharge into wide marble pools, each known as a haūz.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The enclosed garden is rendered cooler than surrounding areas by the dense foliage, and water features, a relief during Lahore's blistering summers, with temperatures sometimes exceeding 49 °C.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The upper level terrace has 105 fountains.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The middle level terrace has 152 fountains.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The lower level terrace has 153 fountains.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Shalamar Gardens, Lahore",
+      "url": "https://en.wikipedia.org/wiki/Shalamar_Gardens,_Lahore",
+      "revision": 1381826902,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "... hear the whispers of old...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "... in the quiet of the night.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "...And the water whispers secrets...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...In the quiet of the night.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "... listen to the whispers of The fountains...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "... let their rhythm guide you.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "d10a9c0a35d15c2b",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "1493333d789f0f50",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 3,
+      "text_hash": "e5d0d771ad703cb7",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 4,
+      "text_hash": "da736267fc4ca265",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "618454ec254c92cb"
+}

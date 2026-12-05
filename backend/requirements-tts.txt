@@ -1,0 +1,11 @@
+# Optional: only for generating narration audio offline (scripts/generate_audio.py).
+# The API and the tests do NOT need these; they only serve audio that already exists.
+#
+# Kokoro's English front end (misaki) needs Python 3.10-3.12, so use a separate environment:
+#   py -3.12 -m venv .venv-tts            (or: python -m uv venv .venv-tts --python 3.12)
+#   .venv-tts\Scripts\pip install -r requirements.txt -r requirements-tts.txt --extra-index-url https://download.pytorch.org/whl/cpu
+# The first run downloads the Kokoro-82M weights (~312 MB, Apache-2.0) from huggingface.co/hexgrad/Kokoro-82M
+# into the Hugging Face cache - outside this repository.
+kokoro==0.7.16
+soundfile>=0.12
+torch

@@ -1,0 +1,104 @@
+{
+  "place_id": "badshahi_mosque",
+  "chapter_id": "builder",
+  "title": "The Mughal builder",
+  "version": 3,
+  "source_hash": "4c1beb79af6f5ce1ee8e88598a3a4a23572c1319a5755b92c99832e167602049",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Come closer. There is a story here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Badshahi Mosque is an imperial mosque located in Lahore, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is a Mughal-era structure.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was constructed between 1671 and 1673 by the Mughal emperor Aurangzeb, opposite to the Lahore Fort in the northern outskirts of the historic Walled City.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is widely considered to be an iconic landmark of the country.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The mosque is an important example of the Mughal architecture, with an exterior decorated with carved red sandstone and marble inlay.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was the largest mosque built during the Mughal era, and remained the largest in the world for over three hundred years until the late 20th century.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is currently the third largest mosque in Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "And so the story moves on.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Badshahi Mosque",
+      "url": "https://en.wikipedia.org/wiki/Badshahi_Mosque",
+      "revision": 1382667703,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Pause, and let this builder's words echo.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "Walk away, thoughts linger.",
+      "reason": "details not in source: away, linger, thought",
+      "role": "closing"
+    },
+    {
+      "sentence": "Let his song linger in your mind.",
+      "reason": "details not in source: linger, mind, song",
+      "role": "closing"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "02d6d1ee192a19a1",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "bcf6d761338d02fc",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "d6f20edc6ad883e3"
+}

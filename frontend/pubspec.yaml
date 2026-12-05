@@ -23,7 +23,7 @@ dependencies:
   geolocator: ^14.0.1
   pdf: ^3.13.1
   printing: ^5.15.1
-
+  just_audio: ^0.10.6
 dev_dependencies:
   flutter_test:
     sdk: flutter

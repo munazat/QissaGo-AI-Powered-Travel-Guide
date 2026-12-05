@@ -52,9 +52,15 @@ class LLM(Protocol):
 
     def write(self, prompt: str) -> str | None: ...
 
+    # Narration (app/narration, app/heritage): JSON answers that follow a schema.
+    def generate_json(
+        self, system: str, user: str, schema: dict, *, temperature: float = 0, timeout: float | None = None
+    ) -> dict | None: ...
+
 
 class NoLLM:
     name = "none"
+    model = ""
 
     def extract(self, message: str, context: dict) -> dict | None:
         return None
@@ -62,15 +68,22 @@ class NoLLM:
     def write(self, prompt: str) -> str | None:
         return None
 
+    def generate_json(self, system: str, user: str, schema: dict, **_) -> dict | None:
+        return None
+
 
 class FakeLLM:
     """For tests: always returns the dict it was created with."""
 
     name = "fake"
+    model = "fake-model"
 
-    def __init__(self, answer: dict | None = None, text: str | None = None):
+    def __init__(self, answer: dict | None = None, text: str | None = None, json_answer=None):
         self.answer, self.text = answer, text
         self.calls: list[str] = []
+        # Narration tests: a dict, or a function of (system, user) to answer each prompt differently.
+        self.json_answer = json_answer
+        self.prompts: list[tuple[str, str]] = []
 
     def extract(self, message: str, context: dict) -> dict | None:
         self.calls.append(message)
@@ -79,6 +92,10 @@ class FakeLLM:
     def write(self, prompt: str) -> str | None:
         self.calls.append(prompt)
         return self.text
+
+    def generate_json(self, system: str, user: str, schema: dict, **_) -> dict | None:
+        self.prompts.append((system, user))
+        return self.json_answer(system, user) if callable(self.json_answer) else self.json_answer
 
 
 class OllamaLLM:
@@ -134,6 +151,33 @@ class OllamaLLM:
             )
             r.raise_for_status()
             return r.json()["message"]["content"].strip()
+        except requests.ConnectionError:
+            OllamaLLM._down_until = time.time() + 60
+            return None
+        except Exception:
+            return None
+
+    def generate_json(
+        self, system: str, user: str, schema: dict, *, temperature: float = 0, timeout: float | None = None
+    ) -> dict | None:
+        """Narration: an answer that follows `schema` (Ollama structured outputs), on the same model
+        and server as extract() and write(). None when Ollama is not available."""
+        if time.time() < OllamaLLM._down_until:
+            return None
+        try:
+            r = requests.post(
+                f"{self.url}/api/chat",
+                json={
+                    "model": self.model,
+                    "stream": False,
+                    "format": schema,
+                    "options": {"temperature": temperature},
+                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                },
+                timeout=timeout or self.timeout,
+            )
+            r.raise_for_status()
+            return json.loads(r.json()["message"]["content"])
         except requests.ConnectionError:
             OllamaLLM._down_until = time.time() + 60
             return None

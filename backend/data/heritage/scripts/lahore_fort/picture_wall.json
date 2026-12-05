@@ -1,0 +1,118 @@
+{
+  "place_id": "lahore_fort",
+  "chapter_id": "picture_wall",
+  "title": "The Picture Wall",
+  "version": 6,
+  "source_hash": "8c75329cf3eb1a3fa7e6da6420435edb2ec55b1243b308aeb4862ad284e11699",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Jahangir bestowed the massive Picture Wall, a 440 metres by 15 metres wall which is decorated with a vibrant array of glazed tile, faience mosaics, and frescoes.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Many of the scenes displayed on this 'Picture Wall' illustrate the court life of the Mughal sovereigns, their sports and their pastimes.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The fort's northern outer wall, parallel to the picture wall, was constructed during this period.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Emperor Jahangir ordered the construction of the massive 'Picture Wall', which is considered to be the greatest artistic triumph of the Lahore Fort.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The monumental Picture Wall is a large section of the outer wall which is exquisitely decorated with a vibrant array of glazed tile, faience mosaics, and frescoes.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Though begun under Jahangir, the Picture Wall was decorated throughout the 1620s, and may have been completed under the reign of his son, Shah Jahan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Lahore Fort",
+      "url": "https://en.wikipedia.org/wiki/Lahore_Fort",
+      "revision": 1389066841,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "...pause here, the wall tells its story...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...and the echoes linger alone.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "... behind this wall, secrets whisper.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "... hear its silent story.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "920fe11dc9540069",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "2ab9d5d87a2dc7c3",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 3,
+      "text_hash": "b3afc8cd00e51f15",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 4,
+      "text_hash": "8ea9df075b7d23c0",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 5,
+      "text_hash": "adac9c3de267b277",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "7dba09c37661c7a2"
+}

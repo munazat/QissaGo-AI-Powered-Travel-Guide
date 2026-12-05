@@ -1,0 +1,47 @@
+{
+  "place_id": "bwp_fareed_gate",
+  "chapter_id": "story",
+  "title": "Fareed Gate",
+  "version": 1,
+  "source_hash": "374e45b0d5cf3e3a5e1014dc42d7a2a84c6ba21f0bd1cac78bd0b89f64700bba",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Fareed Gate.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Fareed Gate is a historical gate of the old city of Bahawalpur, in Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is also spelled as Farid Gate.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Fareed Gate",
+      "url": "https://en.wikipedia.org/wiki/Fareed_Gate",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "048e71c1376e638b"
+}

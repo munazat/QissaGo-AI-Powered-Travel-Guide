@@ -1,0 +1,59 @@
+{
+  "place_id": "bwp_lal_suhanra_national_park",
+  "chapter_id": "story",
+  "title": "Lal Suhanra National Park",
+  "version": 1,
+  "source_hash": "d5b9ecf2084b32514fe786198634610403c4b36be31a2587e623721b10269b5c",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is Lal Suhanra National Park.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Lal Suhanra National Park is a national park in Bahawalpur district of Punjab province in Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is one of Pakistan's largest national parks, and is a UNESCO declared Biosphere Reserve.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Its landscape includes desert, forest and wetland ecosystems.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "There are archaeological remains of the ancient Indus Valley Civilisation which once flourished along the Ghaggar-Hakra River.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Lal Suhanra National Park",
+      "url": "https://en.wikipedia.org/wiki/Lal_Suhanra_National_Park",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "0c1c75804c03ba4f"
+}

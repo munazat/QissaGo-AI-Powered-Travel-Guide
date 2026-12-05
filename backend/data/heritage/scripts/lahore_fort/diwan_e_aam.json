@@ -1,0 +1,98 @@
+{
+  "place_id": "lahore_fort",
+  "chapter_id": "diwan_e_aam",
+  "title": "Diwan-e-Aam",
+  "version": 3,
+  "source_hash": "9fb80d0de88eab054b0306e247266cfc7d7063576f581c009e946dd6f7ce615f",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Come closer. There is a story here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Shah Jahan first ordered the construction of the Diwan-i-Aam in the style of a Chehel Sotoun - a Persian style 40-pillar public audience hall.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The fort's Diwan-i-Aam was destroyed in 1841 when the son of Ranjit Singh, Sher Singh, bombarded the fort in his fight against Chand Kaur.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "In all there are five main quadrangles in Lahore Fort, namely Diwan-e-Aam, Moti Masjid Quadrangle, Jahangir's Quadrangle, Shah Jahan's Quadrangle, and Paien Bagh Quadrangle.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "In contrast to the Diwan-i-Aam, the Diwan-i-Khas served as a hall where the Emperor would attend to matters of the state, and where courtiers and state guests were received.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The hall was site of elaborate pageantry, with processions of up to one hour long occurring before each audience session.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The Diwan-i-Aam was built by Shah Jahan in 1628 in a prominent part of the fort immediately south of Jahangir's Quadrangle.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "And so the story moves on.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Lahore Fort",
+      "url": "https://en.wikipedia.org/wiki/Lahore_Fort",
+      "revision": 1389066841,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Notice the simple patterns, they tell a story.",
+      "reason": "details not in source: notice, pattern, simple, tell",
+      "role": "hook"
+    },
+    {
+      "sentence": "Notice the simple words on the walls.",
+      "reason": "details not in source: notice, simple, wall, word",
+      "role": "hook"
+    },
+    {
+      "sentence": "Notice how the room feels, empty yet alive.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "aad94dcb0ee143cf",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "f8716a573b519223",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "50b0b69b3254d5f7"
+}
