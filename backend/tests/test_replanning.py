@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import pytest
 
+from app.api import replanning
 from app.db.models import Itinerary
 from app.db.session import SessionLocal
 from app.replanning.contracts import ChangeKind, ChangeRequest
 from app.replanning.parser import parse_change, parse_changes
 from app.replanning.service import _reschedule, apply_change, apply_changes
+from app.schemas.replanning import ReplanBody
 from app.services.catalog import Catalog, load_catalog
 
 
@@ -104,6 +106,254 @@ def _plan() -> dict:
 def test_parser_supports_change_types():
     assert parse_change("remove stop lhr_fort on day 1").kind == ChangeKind.REMOVE
     assert parse_change("start later by 90 minutes on day 2").minutes == 90
+
+
+@pytest.mark.parametrize(
+    ("phrase", "expected"),
+    [("14:30", "14:30"), ("2:30 pm", "14:30"), ("12:05 am", "00:05"), ("12:00 pm", "12:00"), ("23:59", "23:59")],
+)
+def test_parser_preserves_clock_minutes(phrase, expected):
+    change = parse_change(f"current time is {phrase} on day 2")
+
+    assert change.day == 2
+    assert change.context["current_time"] == expected
+
+
+@pytest.mark.parametrize("phrase", ["24:00", "25:70", "2:60 pm", "13:00 pm", "00:30 am"])
+def test_parser_rejects_invalid_clock_times(phrase):
+    with pytest.raises(ValueError, match="valid time"):
+        parse_change(f"current time is {phrase}")
+
+
+@pytest.mark.parametrize(("phrase", "minutes"), [("15 min", 15), ("30 minutes", 30), ("2 hrs", 120), ("2 hours", 120)])
+def test_parser_handles_delay_units(phrase, minutes):
+    change = parse_change(f"start later by {phrase} on day 2")
+
+    assert change.day == 2
+    assert change.minutes == minutes
+
+
+def test_start_later_shifts_requested_day_without_mutating_original():
+    plan = _plan()
+    stop = plan["days"][1]["items"][0]
+    stop.update(start="10:00", end="11:00")
+    prefs = {"city": "lahore", "city_id": "lahore", "size": 2, "day_start": "09:00"}
+
+    updated, diff = apply_change(plan, prefs, parse_change("start later by 30 minutes on day 2"), _catalog())
+
+    assert diff.affected_days == [2]
+    assert updated["days"][0] == plan["days"][0]
+    assert updated["days"][1]["items"][0]["start"] == "10:30"
+    assert updated["days"][1]["items"][0]["end"] == "11:30"
+    assert stop["start"] == "10:00"
+
+
+def test_start_later_cannot_shift_a_stop_past_closing_time():
+    plan = _plan()
+    plan["days"][0]["items"][0].update(start="17:00", end="18:00")
+    prefs = {"city": "lahore", "city_id": "lahore", "size": 2, "day_start": "09:00"}
+
+    with pytest.raises(ValueError, match="opening hours"):
+        apply_change(plan, prefs, parse_change("start later by 15 minutes"), _catalog())
+
+
+def test_start_later_preserves_visited_and_skipped_times():
+    plan = _plan()
+    day = plan["days"][0]
+    day["items"][0].update(start="09:00", end="10:00")
+    day["items"].extend(
+        [
+            {**_stop("skipped", "Skipped"), "start": "10:00", "end": "11:00"},
+            {**_stop("next", "Next"), "start": "11:00", "end": "12:00"},
+        ]
+    )
+    plan["execution"] = {"completed_stop_ids": ["lhr_fort"], "skipped_stop_ids": ["skipped"]}
+    prefs = {"city": "lahore", "city_id": "lahore", "size": 2, "day_start": "09:00"}
+
+    updated, _ = apply_change(plan, prefs, parse_change("start later by 30 minutes"), _catalog())
+
+    assert updated["days"][0]["items"][:2] == day["items"][:2]
+    assert updated["days"][0]["items"][2]["start"] == "11:30"
+    assert updated["execution"] == plan["execution"]
+
+
+@pytest.mark.parametrize("day", [-1, 0, 3, 32])
+def test_invalid_day_does_not_change_itinerary(client, auth, day):
+    itinerary = _generated_itinerary(client, auth)
+    url = f"/api/v1/itineraries/{itinerary['id']}"
+    response = client.post(
+        f"{url}/replan",
+        headers=auth,
+        json={"request_text": f"start later by 30 minutes on day {day}"},
+    )
+
+    assert response.status_code == 400
+    assert client.get(url, headers=auth).json()["plan"] == itinerary["plan"]
+
+
+@pytest.mark.parametrize(
+    ("method", "suffix", "payload"),
+    [
+        ("POST", "replan", {"request_text": "start later by 30 minutes"}),
+        ("POST", "replan/preview", {"request_text": "start later by 30 minutes"}),
+        ("GET", "replan/history", None),
+        ("GET", "progress", None),
+        ("PUT", "progress", {"day": 1}),
+        ("GET", "versions", None),
+        ("POST", "versions/restore", {"version": 1}),
+        ("GET", "weather-suggestions", None),
+    ],
+)
+def test_every_replanning_route_requires_authentication_and_ownership(client, auth, method, suffix, payload):
+    itinerary = _generated_itinerary(client, auth)
+    endpoint = f"/api/v1/itineraries/{itinerary['id']}/{suffix}"
+    request = {"json": payload} if payload is not None else {}
+    assert client.request(method, endpoint, **request).status_code == 401
+
+    registration = client.post(
+        "/api/v1/auth/register",
+        json={"name": "Other Traveler", "email": f"other-{itinerary['id']}@example.com", "password": "Secret@123"},
+    )
+    assert registration.status_code == 201
+    other = {"Authorization": f"Bearer {registration.json()['token']}"}
+    assert client.request(method, endpoint, headers=other, **request).status_code == 404
+
+
+def test_invalid_second_edit_does_not_persist_first_edit(client, auth):
+    itinerary = _generated_itinerary(client, auth)
+    url = f"/api/v1/itineraries/{itinerary['id']}"
+    stop = _first_stop(itinerary["plan"])
+    response = client.post(
+        f"{url}/replan",
+        headers=auth,
+        json={"request_text": f"remove {stop['id']}; then add nonexistent on day 2"},
+    )
+
+    assert response.status_code == 400
+    assert client.get(url, headers=auth).json()["plan"] == itinerary["plan"]
+    assert client.get(f"{url}/versions", headers=auth).json() == []
+    assert client.get(f"{url}/replan/history", headers=auth).json() == []
+
+
+def test_successive_replans_cannot_spend_the_same_remaining_budget(monkeypatch):
+    itinerary = Itinerary(
+        city_id="lahore",
+        total_cost=6_000,
+        days=2,
+        preferences={"budget": 20_000},
+        plan={**_plan(), "totals": {"total": 6_000}, "execution": {"remaining_budget": 5_000}},
+    )
+    prices = iter([9_000, 12_000])
+    monkeypatch.setattr(replanning, "trip_totals", lambda *args: {"total": next(prices), "within": True})
+    request = ReplanBody(request_text="There is rain on day 1")
+
+    first_plan, _, _ = replanning._preview(itinerary, request, _catalog())
+
+    assert itinerary.plan["execution"]["remaining_budget"] == 5_000
+    assert first_plan["totals"]["left"] == 2_000
+    assert first_plan["execution"]["remaining_budget"] == 2_000
+    itinerary.plan = first_plan
+    with pytest.raises(ValueError, match="only Rs 2,000 remains"):
+        replanning._preview(itinerary, request, _catalog())
+
+
+@pytest.mark.parametrize("rainy", [False, True])
+def test_weather_suggestions_avoid_locked_stops_and_scheduled_replacements(client, auth, rainy):
+    generated = _generated_itinerary(client, auth)
+    with SessionLocal() as db:
+        itinerary = db.get(Itinerary, generated["id"])
+        cat = load_catalog(db)
+        indoor = [poi for poi in cat.pois("lahore") if not poi["outdoor"]]
+        assert len(indoor) >= 2
+        itinerary.plan = {
+            **itinerary.plan,
+            "days": [
+                {
+                    "day": 1,
+                    "weather": {"rainy": rainy},
+                    "items": [
+                        {**_stop("outdoor", "Outdoor"), "outdoor": True},
+                        {**_stop("completed", "Completed"), "outdoor": True},
+                        {**_stop("skipped", "Skipped"), "outdoor": True},
+                    ],
+                },
+                {"day": 2, "weather": {"rainy": False}, "items": [{**indoor[0], "kind": "stop"}]},
+            ],
+            "execution": {"completed_stop_ids": ["completed"], "skipped_stop_ids": ["skipped"]},
+        }
+        db.commit()
+
+    url = f"/api/v1/itineraries/{generated['id']}/weather-suggestions"
+    response = client.get(url, headers=auth)
+
+    assert response.status_code == 200
+    suggestions = response.json()["suggestions"]
+    if rainy:
+        assert [suggestion["stop_id"] for suggestion in suggestions] == ["outdoor"]
+        assert suggestions[0]["suggested_place_id"] == indoor[1]["id"]
+    else:
+        assert suggestions == []
+
+
+@pytest.mark.parametrize("budget_scope", ["all", "places_food"])
+def test_replan_second_city_preserves_intercity_travel_and_untouched_days(client, auth, catalog, budget_scope):
+    generated = client.post(
+        "/api/v1/itineraries/generate",
+        headers=auth,
+        json={
+            "preferences": {
+                "city": "lahore",
+                "start_date": "2099-01-10",
+                "days": 4,
+                "budget": 400000,
+                "group_type": "couple",
+                "group_size": 2,
+                "budget_scope": budget_scope,
+                "multi": [{"city": "lahore", "days": 2}, {"city": "islamabad", "days": 2}],
+            },
+        },
+    )
+    assert generated.status_code == 200, generated.text
+    itinerary = generated.json()["itineraries"][0]
+    plan = itinerary["plan"]
+    target_day = plan["days"][2]
+    stop = next(item for item in target_day["items"] if item["kind"] == "stop")
+    scheduled = {item["id"] for day in plan["days"] for item in day["items"] if item["kind"] == "stop"}
+    replacement = next(poi for poi in catalog.pois("islamabad") if poi["id"] not in scheduled)
+    url = f"/api/v1/itineraries/{itinerary['id']}"
+    request = {"request_text": f"remove {stop['id']} on day 3; then add {replacement['id']} on day 3"}
+
+    preview = client.post(f"{url}/replan/preview", headers=auth, json=request)
+
+    assert preview.status_code == 200, preview.text
+    result = preview.json()
+    edited = result["plan"]
+    assert result["diff"]["affected_days"] == [3]
+    assert edited["days"][:2] == plan["days"][:2]
+    assert edited["days"][3] == plan["days"][3]
+    assert edited["days"][2]["items"][0] == target_day["items"][0]
+    assert edited["days"][2]["items"][0]["kind"] == "travel"
+    assert replacement["id"] in {item.get("id") for item in edited["days"][2]["items"]}
+    assert stop["id"] not in {item.get("id") for item in edited["days"][2]["items"]}
+    old, new = plan["totals"], edited["totals"]
+    assert new["travel_to_city"] == old["travel_to_city"] > 0
+    assert new["stay"] == old["stay"] and new["meals"] == old["meals"]
+    assert new["per_day"][:2] == old["per_day"][:2]
+    assert new["total"] == new["travel_to_city"] + sum(row["total"] for row in new["per_day"])
+    assert new["counted"] == (
+        new["total"] if budget_scope == "all" else new["total"] - new["stay"] - new["travel_to_city"]
+    )
+    applied = client.post(f"{url}/replan", headers=auth, json=request)
+    assert applied.status_code == 200, applied.text
+    assert client.get(url, headers=auth).json()["plan"] == applied.json()["plan"] == edited
+
+    invalid = client.post(
+        f"{url}/replan",
+        headers=auth,
+        json={"request_text": f"move {replacement['id']} on day 3 to day 1"},
+    )
+    assert invalid.status_code == 400 and "same city" in invalid.json()["detail"]
+    assert client.get(url, headers=auth).json()["plan"] == edited
 
 
 def test_remove_rebuilds_only_affected_day():

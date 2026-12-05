@@ -4,6 +4,7 @@ import copy
 import datetime as dt
 
 from app.agents.base import hm_to_min, min_to_hm
+from app.agents.costs import cars
 from app.agents.scheduling import DAY_LIMIT, layout_day, order_day
 from app.services.catalog import Catalog
 from app.services.geo import directions_link, google_maps_link, osm_link
@@ -52,7 +53,7 @@ def apply_change(
             execution["fatigue"] = "high"
     elif change.kind == ChangeKind.START_LATER:
         day_index = _index(change.day or 1, days)
-        _shift_day(days[day_index], change.minutes)
+        _shift_day(days[day_index], change.minutes, completed)
         affected.add(change.day or 1)
     elif change.kind == ChangeKind.MARK_VISITED:
         source_index, item = _find_stop(days, change.place_id or "", change.day)
@@ -75,6 +76,8 @@ def apply_change(
             removed.append(item["name"])
         else:
             target_index = _index(change.target_day or 1, days)
+            if city_for_day(prefs, source_index + 1) != city_for_day(prefs, target_index + 1):
+                raise ValueError("That stop can only be moved to another day in the same city.")
             days[target_index]["items"].append(item)
             affected.add(target_index + 1)
             moved.append(item["name"])
@@ -84,7 +87,8 @@ def apply_change(
             days[target_index].setdefault("weather", {}).update({"rainy": True, "rain_pct": 100})
         elif context.get("weather") == "clear":
             days[target_index].setdefault("weather", {}).update({"rainy": False, "rain_pct": 0})
-        poi = _find_poi(catalog.pois(prefs["city_id"]), change.place_id or "", days)
+        city_id = city_for_day(prefs, target_index + 1)
+        poi = _find_poi(catalog.pois(city_id), change.place_id or "", days)
         if poi is None:
             raise ValueError(f"Place '{change.place_id}' is not available in this city.")
         if any(item.get("id") == poi["id"] for day in days for item in day.get("items", [])):
@@ -96,8 +100,9 @@ def apply_change(
         affected.add(target_index + 1)
         added.append(poi["name"])
 
-    for day_number in sorted(affected):
-        _reschedule(days[day_number - 1], prefs, catalog, execution)
+    if change.kind != ChangeKind.START_LATER:
+        for day_number in sorted(affected):
+            _reschedule(days[day_number - 1], prefs, catalog, execution)
 
     diff = ReplanDiff(
         affected_days=sorted(affected),
@@ -142,6 +147,14 @@ def _index(day: int, days: list[dict]) -> int:
     if day < 1 or day > len(days):
         raise ValueError(f"Day {day} is outside this itinerary.")
     return day - 1
+
+
+def city_for_day(prefs: dict, day: int) -> str:
+    for segment in prefs.get("multi") or []:
+        if day <= segment["days"]:
+            return segment["city"]
+        day -= segment["days"]
+    return prefs.get("city_id") or prefs["city"]
 
 
 def _find_stop(days: list[dict], place_id: str, requested_day: int | None) -> tuple[int, dict | None]:
@@ -193,15 +206,23 @@ def _find_poi(pois: list[dict], query: str, days: list[dict]) -> dict | None:
     return None
 
 
-def _shift_day(day: dict, minutes: int) -> None:
+def _shift_day(day: dict, minutes: int, completed: set[str]) -> None:
+    previous_end = 0
     for item in day.get("items", []):
-        if "start" not in item or "end" not in item:
+        if not item.get("start") or not item.get("end"):
             continue
-        start = hm_to_min(item["start"]) + minutes
-        end = hm_to_min(item["end"]) + minutes
+        locked = item.get("id") in completed
+        delay = 0 if locked else minutes
+        start = hm_to_min(item["start"]) + delay
+        end = hm_to_min(item["end"]) + delay
         if end > DAY_LIMIT:
             raise ValueError("That change would push the day past the allowed end time.")
+        if start < previous_end:
+            raise ValueError("That change would overlap another item on this day.")
+        if not locked and item["kind"] == "stop" and end > hm_to_min(item["close"]):
+            raise ValueError(f"That change would put {item['name']} outside its opening hours.")
         item["start"], item["end"] = min_to_hm(start), min_to_hm(end)
+        previous_end = end
 
 
 def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None = None) -> None:
@@ -213,7 +234,7 @@ def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None
         stop.setdefault("score", stop.get("priority", 0))
     previous = {item.get("id"): item for item in stops}
     weather = day.get("weather", {})
-    city = catalog.cities[prefs["city"]]
+    city = catalog.cities[city_for_day(prefs, day["day"])]
     remaining = [stop for stop in stops if stop.get("id") not in completed]
     origin = _current_location(execution) if execution.get("day") == day.get("day") else None
     ordered = order_day(remaining, weather, origin)
@@ -227,7 +248,7 @@ def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None
         weather,
         day_start,
         city["transport_per_km"],
-        max(1, (prefs.get("group_size") or prefs.get("size") or 1 + 3) // 4),
+        cars(prefs.get("group_size") or prefs.get("size") or 1),
         city,
         origin,
     )
@@ -242,13 +263,14 @@ def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None
                 item[key] = old[key]
         item["map_url"] = google_maps_link(item["lat"], item["lon"])
         item["osm_url"] = osm_link(item["lat"], item["lon"])
-    day["items"] = locked + items
+    travel = [item for item in day.get("items", []) if item.get("kind") == "travel"]
+    day["items"] = travel + locked + items
     points = [(item["lat"], item["lon"]) for item in items if item.get("kind") == "stop"]
     route_points = ([(origin["lat"], origin["lon"])] if origin else []) + points
     day["route_url"] = directions_link(route_points)
     day["km"] = round(sum((item.get("leg") or {}).get("km", 0) for item in items), 1)
     day["travel_minutes"] = sum((item.get("leg") or {}).get("minutes", 0) for item in items)
-    day["stops"] = len(items)
+    day["stops"] = len(locked) + len(points)
     date = dt.date.fromisoformat(day["date"])
     day["weekday"] = date.strftime("%a")
 
