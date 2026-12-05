@@ -6,6 +6,7 @@ import '../core/app_state.dart';
 import '../theme.dart';
 import '../widgets/nav.dart';
 import 'home_screen.dart';
+import 'narration/trails_screen.dart';
 import 'plan_hub_screen.dart';
 import 'profile_screen.dart';
 import 'saved_screen.dart';
@@ -20,7 +21,7 @@ enum AppTab {
   home('Home', 'Home', Icons.home_outlined, Icons.home),
   plan('Plan', 'Plan', Icons.explore_outlined, Icons.explore),
   saved('Saved', 'Saved', Icons.bookmark_border, Icons.bookmark),
-  narration('Narration', 'Narration', Icons.graphic_eq, Icons.graphic_eq, soon: true),
+  narration('Narration', 'Narration', Icons.graphic_eq, Icons.graphic_eq),
   video('Video', 'Travel Video', Icons.movie_outlined, Icons.movie, soon: true),
   profile('Profile', 'Profile', Icons.person_outline, Icons.person);
 
@@ -152,7 +153,7 @@ class _AppShellState extends State<AppShell> {
       case AppTab.saved:
         return const SavedScreen();
       case AppTab.narration:
-        return const SoonScreen(tab: AppTab.narration);
+        return const TrailsScreen();
       case AppTab.video:
         return const SoonScreen(tab: AppTab.video);
       case AppTab.profile:

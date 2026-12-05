@@ -16,6 +16,7 @@ import '../widgets/cost_breakdown.dart';
 import '../widgets/media.dart';
 import '../widgets/nav.dart';
 import '../widgets/trip_card.dart';
+import 'narration/place_screen.dart';
 import 'plans_screen.dart';
 import 'replan_screen.dart';
 
@@ -1041,6 +1042,16 @@ class _StopSheet extends StatelessWidget {
               if (item.description.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text(item.description, style: const TextStyle(height: 1.55, fontSize: 15)),
+                const SizedBox(height: 12),
+                FilledButton.tonalIcon(
+                  onPressed: () {
+                    final nav = Navigator.of(context);
+                    nav.pop();
+                    openPlace(nav.context, item.id);
+                  },
+                  icon: const Icon(Icons.headphones_outlined),
+                  label: const Text('Listen to its story'),
+                ),
               ],
               const SizedBox(height: 20),
               Row(
