@@ -1,10 +1,11 @@
-"""Language model used by the chatbot's preference extractor.
+"""Language model used by the chatbot's preference extractor and the Narration Agent.
 
 - OllamaLLM: a free open-source model running on your own laptop (https://ollama.com).
 - NoLLM: rules only (used when LLM_PROVIDER=none or Ollama is not running).
 - FakeLLM: returns fixed answers, used in automated tests.
 
-The chatbot always works without an LLM; the LLM only helps understand messy messages.
+Both features always work without an LLM: the chatbot falls back to rules, and narration
+falls back to the stored source text. The LLM only helps.
 """
 
 from __future__ import annotations
@@ -48,28 +49,47 @@ The bot's last question was about: {awaiting}."""
 
 
 class LLM(Protocol):
+    name: str
+    model: str
+
     def extract(self, message: str, context: dict) -> dict | None: ...
+
+    def generate_json(
+        self, system: str, user: str, schema: dict, *, temperature: float = 0, timeout: float | None = None
+    ) -> dict | None: ...
 
 
 class NoLLM:
     name = "none"
+    model = ""
 
     def extract(self, message: str, context: dict) -> dict | None:
         return None
 
+    def generate_json(self, system: str, user: str, schema: dict, **_) -> dict | None:
+        return None
+
 
 class FakeLLM:
-    """For tests: always returns the dict it was created with."""
+    """For tests: returns the dict it was created with. `json_answer` may also be a function
+    of (system, user) to answer each prompt differently."""
 
     name = "fake"
+    model = "fake-model"
 
-    def __init__(self, answer: dict | None = None):
+    def __init__(self, answer: dict | None = None, json_answer=None):
         self.answer = answer
+        self.json_answer = json_answer
         self.calls: list[str] = []
+        self.prompts: list[tuple[str, str]] = []
 
     def extract(self, message: str, context: dict) -> dict | None:
         self.calls.append(message)
         return self.answer
+
+    def generate_json(self, system: str, user: str, schema: dict, **_) -> dict | None:
+        self.prompts.append((system, user))
+        return self.json_answer(system, user) if callable(self.json_answer) else self.json_answer
 
 
 class OllamaLLM:
@@ -80,25 +100,31 @@ class OllamaLLM:
         self.url, self.model, self.timeout = url.rstrip("/"), model, timeout
 
     def extract(self, message: str, context: dict) -> dict | None:
-        if time.time() < OllamaLLM._down_until:
-            return None
         prompt = SYSTEM_PROMPT.format(
             today=context.get("today", ""),
             cities=", ".join(context.get("cities", [])),
             interests=", ".join(context.get("interests", [])),
             awaiting=context.get("awaiting") or "nothing",
         )
+        return self.generate_json(prompt, message, EXTRACT_SCHEMA)
+
+    def generate_json(
+        self, system: str, user: str, schema: dict, *, temperature: float = 0, timeout: float | None = None
+    ) -> dict | None:
+        """One chat call that must return JSON matching `schema` (Ollama structured outputs)."""
+        if time.time() < OllamaLLM._down_until:
+            return None
         try:
             r = requests.post(
                 f"{self.url}/api/chat",
                 json={
                     "model": self.model,
                     "stream": False,
-                    "format": EXTRACT_SCHEMA,
-                    "options": {"temperature": 0},
-                    "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": message}],
+                    "format": schema,
+                    "options": {"temperature": temperature},
+                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                 },
-                timeout=self.timeout,
+                timeout=timeout or self.timeout,
             )
             r.raise_for_status()
             return json.loads(r.json()["message"]["content"])
