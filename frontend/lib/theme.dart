@@ -56,6 +56,38 @@ class Palette {
       );
 }
 
+/// The historical trails' cinematic look: dark warm surfaces, ivory and parchment, sandstone,
+/// bronze and a restrained gold. Contrast ratios are for normal text on [night].
+class Heritage {
+  /// Near-black with a warm cast: the stage the photographs sit on.
+  static const night = Color(0xFF14110D);
+
+  /// Raised dark surface: cards, the player, sheets.
+  static const umber = Color(0xFF221C16);
+
+  /// Ivory: main text on dark surfaces (15:1).
+  static const ivory = Color(0xFFF3EBDD);
+
+  /// Parchment: secondary text on dark surfaces (9.6:1), and light reading surfaces.
+  static const parchment = Color(0xFFCFC2A8);
+
+  /// Sandstone: quiet labels and lines on dark (6.4:1).
+  static const sandstone = Color(0xFFB39672);
+
+  /// Bronze: progress, chapter numbers, thin rules.
+  static const bronze = Color(0xFF9C6B3C);
+
+  /// Restrained gold: the one accent - the play button and what is playing now (8.4:1).
+  static const gold = Color(0xFFD1AE62);
+
+  /// Dark shade laid over photographs so ivory text stays readable.
+  static LinearGradient shade({double top = 0.05, double bottom = 0.95}) => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [night.withValues(alpha: top), night.withValues(alpha: bottom)],
+      );
+}
+
 /// Widget tests switch this off so no fonts are downloaded.
 bool googleFontsEnabled = true;
 
