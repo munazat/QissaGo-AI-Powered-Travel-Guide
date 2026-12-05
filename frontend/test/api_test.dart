@@ -73,6 +73,30 @@ void main() {
     expect(jsonDecode(requests.first.body)['request_text'], 'remove stop fort on day 1');
   });
 
+  test('replanning keeps previews available before the chat endpoint is deployed', () async {
+    final requests = <String>[];
+    final preview = {'itinerary_id': 'trip-1', 'version': 0};
+    final api = ApiClient(
+      tokenProvider: () => 'abc',
+      client: MockClient((request) async {
+        requests.add(request.url.path);
+        if (request.url.path.endsWith('/chat')) {
+          return http.Response(jsonEncode({'detail': 'Not Found'}), 404);
+        }
+        expect(jsonDecode(request.body), {'request_text': 'remove Fort on day 1'});
+        return http.Response(jsonEncode(preview), 200);
+      }),
+    );
+
+    final response = await api.replanChat('trip-1', 'remove Fort on day 1', messages: [], draft: []);
+
+    expect(response['preview'], preview);
+    expect(requests, [
+      '/api/v1/itineraries/trip-1/replan/chat',
+      '/api/v1/itineraries/trip-1/replan/preview',
+    ]);
+  });
+
   test('progress and weather suggestion responses are parsed', () async {
     final client = MockClient((req) async {
       if (req.method == 'PUT') {

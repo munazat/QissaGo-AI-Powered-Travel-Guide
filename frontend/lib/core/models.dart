@@ -473,12 +473,14 @@ class ReplanResult {
   final int version;
   final Map<String, dynamic> plan;
   final Map<String, dynamic> diff;
+  final List<Map<String, dynamic>> resolvedChanges;
 
   ReplanResult({
     required this.itineraryId,
     required this.version,
     required this.plan,
     required this.diff,
+    this.resolvedChanges = const [],
   });
 
   factory ReplanResult.fromJson(Map<String, dynamic> j) => ReplanResult(
@@ -486,5 +488,6 @@ class ReplanResult {
         version: _int(j['version']),
         plan: (j['plan'] as Map?)?.cast<String, dynamic>() ?? {},
         diff: (j['diff'] as Map?)?.cast<String, dynamic>() ?? {},
+        resolvedChanges: (j['resolved_changes'] as List? ?? []).cast<Map<String, dynamic>>(),
       );
 }

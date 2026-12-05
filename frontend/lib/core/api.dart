@@ -15,6 +15,25 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
+class ReplanChoice {
+  const ReplanChoice(this.label, this.changes);
+
+  final String label;
+  final List<Map<String, dynamic>> changes;
+
+  static List<ReplanChoice> fromList(List<dynamic> items) => [
+        for (final item in items.whereType<Map>())
+          if (item['label'] is String && item['changes'] is List && (item['changes'] as List).isNotEmpty)
+            ReplanChoice(item['label'] as String, (item['changes'] as List).cast<Map<String, dynamic>>()),
+      ];
+}
+
+class ReplanClarification extends ApiException {
+  ReplanClarification(super.message, super.status, this.choices);
+
+  final List<ReplanChoice> choices;
+}
+
 /// Every call to the backend goes through this class.
 class ApiClient {
   ApiClient({required this.tokenProvider, http.Client? client}) : _http = client ?? http.Client();
@@ -47,6 +66,12 @@ class ApiClient {
       final d = body['detail'];
       if (d is String) {
         message = d;
+      } else if (d is Map && d['message'] is String) {
+        message = d['message'] as String;
+        if (d['choices'] is List) {
+          final choices = ReplanChoice.fromList(d['choices'] as List);
+          if (choices.isNotEmpty) throw ReplanClarification(message, r.statusCode, choices);
+        }
       } else if (d is List && d.isNotEmpty && d.first is Map) {
         message = (d.first as Map)['msg']?.toString() ?? message;
       }
@@ -123,12 +148,44 @@ class ApiClient {
 
   Future<void> unsave(String id) => delete('/itineraries/$id/save');
 
-  Future<ReplanResult> replan(String id, String requestText) async =>
-      ReplanResult.fromJson(await post('/itineraries/$id/replan', {'request_text': requestText}));
+  Future<ReplanResult> replan(String id, String requestText, {List<Map<String, dynamic>> changes = const []}) async =>
+      ReplanResult.fromJson(await post('/itineraries/$id/replan', {
+        'request_text': requestText,
+        if (changes.isNotEmpty) 'changes': changes,
+      }));
 
-  Future<ReplanResult> previewReplan(String id, String requestText) async => ReplanResult.fromJson(
-        await post('/itineraries/$id/replan/preview', {'request_text': requestText}),
-      );
+  Future<ReplanResult> previewReplan(String id, String requestText,
+          {List<Map<String, dynamic>> changes = const []}) async =>
+      ReplanResult.fromJson(await post('/itineraries/$id/replan/preview', {
+        'request_text': requestText,
+        if (changes.isNotEmpty) 'changes': changes,
+      }));
+
+  Future<Map<String, dynamic>> replanChat(
+    String id,
+    String text, {
+    required List<ChatMessage> messages,
+    Map<String, dynamic>? lighterDay,
+    required List<Map<String, dynamic>> draft,
+  }) async {
+    final path = '/itineraries/$id/replan';
+    try {
+      return await post('$path/chat', {
+        'request_text': text,
+        'messages': [
+          for (final message in messages) {'role': message.fromUser ? 'user' : 'assistant', 'text': message.text},
+        ],
+        if (lighterDay != null) 'lighter_day': lighterDay,
+        if (draft.isNotEmpty) 'draft': draft,
+      }) as Map<String, dynamic>;
+    } on ApiException catch (error) {
+      // The web and backend deployments can finish at different times.
+      if (error.status != 404 || error.message != 'Not Found') rethrow;
+      return {
+        'preview': await post('$path/preview', {'request_text': text})
+      };
+    }
+  }
 
   Future<Map<String, dynamic>> updateProgress(String id, Map<String, dynamic> progress) async =>
       (await _send(() => _http.put(_uri('/itineraries/$id/progress'), headers: _headers, body: jsonEncode(progress)))

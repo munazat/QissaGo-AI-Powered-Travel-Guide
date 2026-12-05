@@ -393,6 +393,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                           MaterialPageRoute(
                             builder: (_) => ReplanScreen(
                               itinerary: trip,
+                              initialDay: _day + 1,
                               onApplied: () {
                                 if (mounted) _load();
                               },
