@@ -13,6 +13,7 @@ import '../core/trip_pdf.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/cost_breakdown.dart';
+import '../widgets/nearby.dart';
 import '../widgets/media.dart';
 import '../widgets/nav.dart';
 import '../widgets/trip_card.dart';
@@ -227,6 +228,21 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _DayHeader(day: day, showWeather: show['weather'] ?? true),
+              if (day.directions.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.directions_outlined, size: 18, color: Palette.primaryDeep),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(day.directions,
+                            style: const TextStyle(color: Palette.muted, fontWeight: FontWeight.w600, height: 1.4)),
+                      ),
+                    ],
+                  ),
+                ),
               Align(
                 alignment: Alignment.centerRight,
                 child: OutlinedButton.icon(
@@ -249,6 +265,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                 skippedStops: _skippedStops,
                 onStatusChanged: _setStopStatus,
               ),
+              NearbyList(title: 'Food nearby', places: day.food),
             ],
           );
     final mapCard = day != null && (show['map'] ?? true) && day.stops.isNotEmpty
@@ -284,6 +301,11 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                       ],
                     ),
                   ),
+                  if (trip.overview.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                      child: Text(trip.overview, style: const TextStyle(fontSize: 15, height: 1.45)),
+                    ),
                   if (!twoColumns)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -336,6 +358,23 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                         timeline,
                       ],
                     ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: _Width(
+              max: 760,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  NearbyList(title: 'Hotels', places: trip.hotels),
+                  NearbyList(title: 'On the way', places: trip.onTheWay),
+                  if (trip.extrasNote.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                      child: Text(trip.extrasNote, style: const TextStyle(color: Palette.muted)),
+                    ),
+                ],
+              ),
             ),
           ),
           SliverToBoxAdapter(
@@ -795,7 +834,7 @@ class _Timeline extends StatelessWidget {
       final first = i == 0;
       final last = i == items.length - 1;
       final leg = item.leg;
-      if (item.isStop && leg != null && (show['travel'] ?? true) && !first) {
+      if ((item.isStop || item.kind == 'return') && leg != null && (show['travel'] ?? true) && !first) {
         rows.add(_Rail(
           marker: const Icon(Icons.directions_car_outlined, size: 16, color: Palette.primaryDeep),
           markerTop: 6,
@@ -838,20 +877,38 @@ class _Timeline extends StatelessWidget {
             width: 26,
             height: 26,
             decoration: const BoxDecoration(color: Palette.sage, shape: BoxShape.circle),
-            child: Icon(item.type == 'lunch' ? Icons.restaurant_outlined : Icons.self_improvement,
-                size: 15, color: Palette.slate),
+            child: Icon(_itemIcon(item), size: 15, color: Palette.slate),
           ),
           markerTop: 10,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              children: [
-                Text(item.name, style: const TextStyle(color: Palette.muted, fontWeight: FontWeight.w700)),
-                const Spacer(),
-                if (show['time'] ?? true)
-                  Text('${item.start} – ${item.end}', style: const TextStyle(color: Palette.muted)),
-              ],
-            ),
+            child: item.kind == 'travel' && leg != null
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.name, style: const TextStyle(color: Palette.muted, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 4),
+                      Text(
+                        [
+                          duration(leg.minutes),
+                          '${leg.km.toStringAsFixed(0)} km',
+                          if (show['price'] ?? true) rupees(leg.cost),
+                        ].join('  ·  '),
+                        style: const TextStyle(color: Palette.primaryDeep, fontWeight: FontWeight.w700, fontSize: 13),
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(
+                        child:
+                            Text(item.name, style: const TextStyle(color: Palette.muted, fontWeight: FontWeight.w700)),
+                      ),
+                      if ((show['time'] ?? true) && item.start.isNotEmpty)
+                        Text(item.kind == 'start' ? item.start : '${item.start} – ${item.end}',
+                            style: const TextStyle(color: Palette.muted)),
+                    ],
+                  ),
           ),
         ));
       }
@@ -859,6 +916,13 @@ class _Timeline extends StatelessWidget {
     return Padding(padding: const EdgeInsets.fromLTRB(8, 4, 16, 8), child: Column(children: rows));
   }
 }
+
+IconData _itemIcon(PlanItem item) => switch (item.kind) {
+      'start' => Icons.trip_origin,
+      'return' => Icons.hotel_outlined,
+      'travel' => Icons.directions_bus_outlined,
+      _ => item.type == 'lunch' ? Icons.restaurant_outlined : Icons.self_improvement,
+    };
 
 /// One row of the timeline: the line and its marker on the left, content on the right.
 class _Rail extends StatelessWidget {
