@@ -391,7 +391,14 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                     OutlinedButton.icon(
                       onPressed: () async {
                         final changed = await Navigator.of(context).push<bool>(
-                          MaterialPageRoute(builder: (_) => ReplanScreen(itinerary: trip)),
+                          MaterialPageRoute(
+                            builder: (_) => ReplanScreen(
+                              itinerary: trip,
+                              onApplied: () {
+                                if (mounted) _load();
+                              },
+                            ),
+                          ),
                         );
                         if (changed == true && mounted) _load();
                       },

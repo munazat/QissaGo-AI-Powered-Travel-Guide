@@ -68,3 +68,17 @@ def test_smtp_failure_returns_false(settings, monkeypatch):
 
     monkeypatch.setattr(email.smtplib, "SMTP", broken)
     assert email.send_reset_code("a@example.com", "111111") is False
+
+
+def test_send_test_email_script(settings, monkeypatch, capsys):
+    from scripts import send_test_email
+
+    monkeypatch.setattr(send_test_email.sys, "argv", ["x"])
+    assert send_test_email.main() == 2
+    monkeypatch.setattr(send_test_email.sys, "argv", ["x", "a@example.com"])
+    assert send_test_email.main() == 1  # SMTP not set
+    monkeypatch.setattr(settings, "smtp_host", "smtp.example.com")
+    monkeypatch.setattr(settings, "smtp_user", "me@example.com")
+    monkeypatch.setattr(email.smtplib, "SMTP", FakeSMTP)
+    assert send_test_email.main() == 0
+    assert "Sent" in capsys.readouterr().out

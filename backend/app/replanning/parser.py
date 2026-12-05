@@ -29,8 +29,8 @@ def parse_changes(text: str) -> list[ChangeRequest]:
 
 
 def _parse_part(value: str) -> list[ChangeRequest]:
-    day = _day(value, r"\b(?:day|on)\s*(\d+)\b")
-    target = _day(value, r"\b(?:to|into|for)\s*day\s*(\d+)\b")
+    day = _day(value, r"\b(?:day|on)\s*(-?\d+)\b")
+    target = _day(value, r"\b(?:to|into|for)\s*day\s*(-?\d+)\b")
     context = _context(value)
     has_action = re.search(
         r"\b(?:add|include|visit|find|recommend|replace|remove|delete|skip|move|shift|relocate|start|visited)\b",
@@ -95,10 +95,11 @@ def _context(text: str) -> dict[str, str | int | float | bool]:
     if time_match:
         hour = int(time_match.group(1))
         minute = int(time_match.group(2) or 0)
-        if time_match.group(3) == "pm" and hour < 12:
-            hour += 12
-        if time_match.group(3) == "am" and hour == 12:
-            hour = 0
+        meridiem = time_match.group(3)
+        if minute > 59 or (meridiem and not 1 <= hour <= 12) or hour > 23:
+            raise ValueError("Enter a valid time, such as 14:30 or 2:30 pm.")
+        if meridiem:
+            hour = hour % 12 + (12 if meridiem == "pm" else 0)
         context["current_time"] = f"{hour:02d}:{minute:02d}"
     elif re.search(r"\b(?:running late|behind schedule|we are late)\b", text):
         context["time_status"] = "late"
@@ -107,15 +108,20 @@ def _context(text: str) -> dict[str, str | int | float | bool]:
 
 def _day(text: str, pattern: str) -> int | None:
     match = re.search(pattern, text)
-    return int(match.group(1)) if match else None
+    if not match:
+        return None
+    day = int(match.group(1))
+    if day < 1:
+        raise ValueError("Day numbers start at 1.")
+    return day
 
 
 def _minutes(text: str) -> int:
-    match = re.search(r"(\d+)\s*(?:minutes?|mins?|hours?|hrs?)", text)
+    match = re.search(r"(\d+)\s*(minutes?|mins?|hours?|hrs?)\b", text)
     if not match:
         return 60
     amount = int(match.group(1))
-    return amount * 60 if "hour" in match.group(0) else amount
+    return amount * 60 if match.group(2).startswith("h") else amount
 
 
 def _budget_amount(text: str) -> int | None:
@@ -155,6 +161,6 @@ def _topic(text: str) -> str | None:
 
 
 def _normalise(text: str) -> str:
-    value = re.sub(r"[^\w\s,;.-]", " ", text.lower())
+    value = re.sub(r"[^\w\s,;:.'-]", " ", text.lower().replace("’", "'"))
     value = re.sub(r"\s+", " ", value).strip()
     return value

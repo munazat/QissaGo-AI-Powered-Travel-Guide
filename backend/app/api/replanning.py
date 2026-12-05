@@ -5,11 +5,12 @@ import copy
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.agents.budget import trip_totals
+from app.agents.budget import jeep_days, per_day, trip_totals
+from app.agents.multi_city import SUM_KEYS
 from app.db.models import Itinerary, ItineraryVersion, ReplanRequest, User
 from app.db.session import get_db
 from app.replanning.parser import parse_changes
-from app.replanning.service import apply_changes
+from app.replanning.service import apply_changes, city_for_day
 from app.schemas.replanning import (
     ProgressBody,
     ReplanBody,
@@ -25,9 +26,12 @@ from .deps import catalog, current_user
 router = APIRouter(prefix="/itineraries", tags=["replanning"])
 
 
-def _owned(db: Session, itinerary_id: str, user: User) -> Itinerary:
-    itinerary = db.get(Itinerary, itinerary_id)
-    if not itinerary or itinerary.user_id != user.id:
+def _owned(db: Session, itinerary_id: str, user: User, *, lock: bool = False) -> Itinerary:
+    query = db.query(Itinerary).filter(Itinerary.id == itinerary_id, Itinerary.user_id == user.id)
+    if lock:
+        query = query.with_for_update()
+    itinerary = query.one_or_none()
+    if itinerary is None:
         raise HTTPException(404, "Itinerary not found")
     return itinerary
 
@@ -46,13 +50,52 @@ def _execution(itinerary: Itinerary) -> dict:
     return copy.deepcopy(itinerary.plan.get("execution", {}))
 
 
+def _multi_city_totals(plan: dict, prefs: dict, cat: Catalog, affected_days: list[int]) -> dict:
+    old = plan["totals"]
+    original_rows = {row["day"]: row for row in old["per_day"]}
+    affected = set(affected_days)
+    rebuilt = []
+    jeep = jeep_days(plan["days"])
+    for day in plan["days"]:
+        number = day["day"]
+        previous = original_rows[number]
+        if number not in affected:
+            rebuilt.append(previous)
+            continue
+        city = cat.cities[city_for_day(prefs, number)]
+        row = per_day([day], {**prefs, "city": city}, old["hotel"], jeep)[0]
+        # Accommodation and meals are already priced for each leg of the trip.
+        row["meals"], row["stay"] = previous["meals"], previous["stay"]
+        row["total"] = sum(row[k] for k in ("entries", "transport", "jeep", "meals", "stay"))
+        rebuilt.append(row)
+    sums = {key: sum(row[key] for row in rebuilt) for key in SUM_KEYS if key != "jeep_days"}
+    travel = old["travel_to_city"]
+    total = sum(sums.values()) + travel
+    counted = total - (sums["stay"] + travel if prefs.get("budget_scope") == "places_food" else 0)
+    return {
+        **old,
+        **sums,
+        "jeep_days": len(jeep),
+        "per_day": rebuilt,
+        "total": total,
+        "counted": counted,
+        "budget": prefs["budget"],
+        "left": prefs["budget"] - counted,
+        "within": counted <= prefs["budget"],
+        "per_person": round(total / prefs["size"]),
+    }
+
+
 def _preview(itinerary: Itinerary, body: ReplanBody, cat: Catalog) -> tuple[dict, object, object]:
     changes = [body.change] if body.change else parse_changes(body.request_text)
     next_plan, diff = apply_changes(itinerary.plan, _prefs(itinerary), changes, cat, _execution(itinerary))
     p = _prefs(itinerary)
     p["city"] = cat.cities[itinerary.city_id]
     p["budget"] = p.get("budget") or next_plan.get("totals", {}).get("budget", 0)
-    totals = trip_totals(next_plan["days"], p, next_plan.get("totals", {}).get("hotel", "budget"))
+    if len(p.get("multi") or []) > 1:
+        totals = _multi_city_totals(next_plan, p, cat, diff.affected_days)
+    else:
+        totals = trip_totals(next_plan["days"], p, next_plan.get("totals", {}).get("hotel", "budget"))
     remaining_budget = next_plan.get("execution", {}).get("remaining_budget")
     current_total = itinerary.plan.get("totals", {}).get("total", itinerary.total_cost)
     if remaining_budget is not None and totals["total"] - current_total > remaining_budget:
@@ -65,8 +108,9 @@ def _preview(itinerary: Itinerary, body: ReplanBody, cat: Catalog) -> tuple[dict
         additional_cost = max(0, totals["total"] - current_total)
         totals["budget"] = remaining_budget
         totals["left"] = remaining_budget - additional_cost
-        totals["remaining_budget"] = remaining_budget
+        totals["remaining_budget"] = totals["left"]
         totals["within"] = additional_cost <= remaining_budget
+        next_plan["execution"]["remaining_budget"] = totals["left"]
     next_plan["totals"] = totals
     return next_plan, diff, changes
 
@@ -79,7 +123,7 @@ def replan(
     db: Session = Depends(get_db),
     cat: Catalog = Depends(catalog),
 ) -> ReplanResponse:
-    itinerary = _owned(db, itinerary_id, user)
+    itinerary = _owned(db, itinerary_id, user, lock=True)
     try:
         next_plan, diff, changes = _preview(itinerary, body, cat)
     except ValueError as exc:
@@ -175,7 +219,7 @@ def update_progress(
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ) -> dict:
-    itinerary = _owned(db, itinerary_id, user)
+    itinerary = _owned(db, itinerary_id, user, lock=True)
     if body.day > itinerary.days:
         raise HTTPException(400, "That day is outside this itinerary.")
     known = {
@@ -219,7 +263,7 @@ def restore(
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ) -> ReplanResponse:
-    itinerary = _owned(db, itinerary_id, user)
+    itinerary = _owned(db, itinerary_id, user, lock=True)
     version = (
         db.query(ItineraryVersion)
         .filter(ItineraryVersion.itinerary_id == itinerary_id, ItineraryVersion.version == body.version)
@@ -263,15 +307,25 @@ def weather_suggestions(
 ) -> WeatherSuggestionResponse:
     itinerary = _owned(db, itinerary_id, user)
     suggestions = []
-    indoor = [p for p in cat.pois(itinerary.city_id) if not p["outdoor"]]
-    for day in itinerary.plan.get("days", []):
+    days = itinerary.plan.get("days", [])
+    scheduled = {item["id"] for day in days for item in day.get("items", []) if item.get("kind") == "stop"}
+    execution = _execution(itinerary)
+    locked = set(execution.get("completed_stop_ids", [])) | set(execution.get("skipped_stop_ids", []))
+    for day in days:
         weather = day.get("weather", {})
         if not weather.get("rainy"):
             continue
-        replacement = indoor[0] if indoor else None
         for stop in day.get("items", []):
-            if stop.get("kind") != "stop" or not stop.get("outdoor"):
+            if stop.get("kind") != "stop" or not stop.get("outdoor") or stop["id"] in locked:
                 continue
+            replacement = next(
+                (
+                    p
+                    for p in cat.pois(stop.get("city_id", itinerary.city_id))
+                    if not p["outdoor"] and p["id"] not in scheduled
+                ),
+                None,
+            )
             suggestions.append(
                 {
                     "day": day["day"],
