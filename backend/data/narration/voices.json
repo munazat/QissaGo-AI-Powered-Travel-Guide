@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Narrator voices. Voice ids are used only here and in generated audio records. 'grade' is the voice author's own quality grade from Kokoro's VOICES.md (huggingface.co/hexgrad/Kokoro-82M). 'characteristics' and 'style' are suggestions that have NOT been checked by listening yet: set 'reviewed' to true once someone has listened to the preview and agrees. A voice is offered in the app only when its preview audio has been generated.",
+  "note": "Narrator voices. Voice ids are used only here and in generated audio records. 'grade' is the voice author's own quality grade from Kokoro's VOICES.md (huggingface.co/hexgrad/Kokoro-82M). 'characteristics' and 'style' are suggestions that have NOT been checked by listening yet: set 'reviewed' to true once someone has listened to the preview and agrees. A voice is offered in the app only when its preview audio has been generated. Only voices with 'offered': true appear in the app; every story is recorded in each of them (python -m scripts.check_narration lists anything missing).",
   "default_voice": "heart",
   "providers": {
     "kokoro": {
@@ -29,10 +29,14 @@
       "gender": "female",
       "accent": "American",
       "grade": "A",
-      "characteristics": ["warm", "intimate"],
+      "characteristics": [
+        "warm",
+        "intimate"
+      ],
       "style": "Warm, close storytelling",
       "speed": 0.95,
-      "reviewed": false
+      "reviewed": false,
+      "offered": true
     },
     {
       "id": "bella",
@@ -43,10 +47,14 @@
       "gender": "female",
       "accent": "American",
       "grade": "A-",
-      "characteristics": ["expressive", "bright"],
+      "characteristics": [
+        "expressive",
+        "bright"
+      ],
       "style": "Expressive, lively storytelling",
       "speed": 0.95,
-      "reviewed": false
+      "reviewed": false,
+      "offered": true
     },
     {
       "id": "emma",
@@ -57,10 +65,14 @@
       "gender": "female",
       "accent": "British",
       "grade": "B-",
-      "characteristics": ["clear", "articulate"],
+      "characteristics": [
+        "clear",
+        "articulate"
+      ],
       "style": "Clear documentary narration",
       "speed": 0.92,
-      "reviewed": false
+      "reviewed": false,
+      "offered": true
     },
     {
       "id": "nicole",
@@ -71,10 +83,14 @@
       "gender": "female",
       "accent": "American",
       "grade": "B-",
-      "characteristics": ["gentle", "immersive"],
+      "characteristics": [
+        "gentle",
+        "immersive"
+      ],
       "style": "Soft, close-to-the-ear narration",
       "speed": 0.95,
-      "reviewed": false
+      "reviewed": false,
+      "offered": false
     },
     {
       "id": "michael",
@@ -85,10 +101,14 @@
       "gender": "male",
       "accent": "American",
       "grade": "C+",
-      "characteristics": ["calm", "reflective"],
+      "characteristics": [
+        "calm",
+        "reflective"
+      ],
       "style": "Calm, measured narration",
       "speed": 0.92,
-      "reviewed": false
+      "reviewed": false,
+      "offered": true
     },
     {
       "id": "fenrir",
@@ -99,10 +119,14 @@
       "gender": "male",
       "accent": "American",
       "grade": "C+",
-      "characteristics": ["deep", "authoritative"],
+      "characteristics": [
+        "deep",
+        "authoritative"
+      ],
       "style": "Deep, authoritative narration",
       "speed": 0.9,
-      "reviewed": false
+      "reviewed": false,
+      "offered": true
     },
     {
       "id": "puck",
@@ -113,10 +137,14 @@
       "gender": "male",
       "accent": "American",
       "grade": "C+",
-      "characteristics": ["expressive", "dramatic"],
+      "characteristics": [
+        "expressive",
+        "dramatic"
+      ],
       "style": "Expressive, dramatic delivery",
       "speed": 0.95,
-      "reviewed": false
+      "reviewed": false,
+      "offered": false
     },
     {
       "id": "george",
@@ -127,10 +155,14 @@
       "gender": "male",
       "accent": "British",
       "grade": "C",
-      "characteristics": ["rich", "documentary"],
+      "characteristics": [
+        "rich",
+        "documentary"
+      ],
       "style": "British documentary voice",
       "speed": 0.92,
-      "reviewed": false
+      "reviewed": false,
+      "offered": true
     },
     {
       "id": "fable",
@@ -141,10 +173,14 @@
       "gender": "male",
       "accent": "British",
       "grade": "C",
-      "characteristics": ["warm", "storyteller"],
+      "characteristics": [
+        "warm",
+        "storyteller"
+      ],
       "style": "British storyteller",
       "speed": 0.95,
-      "reviewed": false
+      "reviewed": false,
+      "offered": false
     }
   ]
 }

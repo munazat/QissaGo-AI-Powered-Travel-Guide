@@ -207,7 +207,7 @@ void main() {
 
     expect(find.text('Heart'), findsOneWidget);
     expect(find.text('Your narrator'), findsOneWidget);
-    expect(find.text('Not available yet'), findsOneWidget); // Emma has no audio yet
+    expect(find.text('Emma'), findsNothing); // not every story is recorded in Emma's voice: not offered
     await tester.tap(find.byTooltip('Preview Heart'));
     await tester.pumpAndSettle();
     expect(engine.loaded.single, endsWith('/static/audio/previews/heart.mp3'));
