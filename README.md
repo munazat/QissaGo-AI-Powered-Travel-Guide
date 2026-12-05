@@ -205,6 +205,45 @@ flutter run -d chrome      # web
 flutter run                # connected Android device or emulator
 ```
 
+### 6. Narration audio (optional)
+
+The Narration tab plays historical stories whose audio is generated **ahead of time**; the API only
+serves files that already exist and never synthesises speech during playback.
+
+```
+Trail -> Place (main chapter) -> Sub-chapter -> versioned script -> audio per voice
+```
+
+| What | Where | Committed |
+|------|-------|-----------|
+| Trails, places, sub-chapters and their Wikipedia sources | `backend/data/heritage/catalog.json` | yes |
+| Wikipedia text snapshots (with revision ids) | `backend/data/heritage/sources/` | yes |
+| Narration scripts (versioned, with references) | `backend/data/heritage/scripts/` | yes |
+| Narrator voices and pronunciation fixes | `backend/data/narration/` | yes |
+| Generated audio (MP3) | `backend/static/audio/` | no - rebuild it |
+| Audio records (status, voice, script version, duration) | `audio_assets` table | - |
+
+Every QissaGo place with a stored description is also narrated as a one-chapter story. Scripts are
+written by the local Ollama model and every sentence is checked against the sources; anything the
+sources do not support is replaced by the source sentence itself.
+
+```bash
+cd backend
+python -m scripts.fetch_heritage_sources          # Wikipedia text for the trails (once)
+python -m scripts.write_heritage_scripts --places  # scripts for trails and all places (Ollama running)
+
+# Audio uses Kokoro-82M locally; it needs Python 3.10-3.12 (see requirements-tts.txt)
+py -3.12 -m venv .venv-tts
+.venv-tts\Scripts\pip install -r requirements.txt -r requirements-tts.txt --extra-index-url https://download.pytorch.org/whl/cpu
+.venv-tts\Scripts\python -m scripts.generate_audio --previews                 # a sample for every voice
+.venv-tts\Scripts\python -m scripts.generate_audio --voices heart,michael --trails
+.venv-tts\Scripts\python -m scripts.generate_audio --voices heart --places
+.venv-tts\Scripts\python -m scripts.generate_audio --pending                  # recordings users asked for
+```
+
+A voice is offered in the app only once its preview exists. If a listener picks a voice whose audio
+for a chapter has not been generated, the app says so and can request it (`--pending` makes it).
+
 ---
 
 ## Testing

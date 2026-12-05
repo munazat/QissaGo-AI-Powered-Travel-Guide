@@ -1,0 +1,96 @@
+{
+  "place_id": "mohenjo_daro",
+  "chapter_id": "street_grid",
+  "title": "The street grid",
+  "version": 1,
+  "source_hash": "1418aa975a3d0a7cb537bd29abbaa5d43bce674f9824193478bc4f09cd0b2193",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with The street grid.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Mohenjo-daro has a planned layout with rectilinear buildings arranged on a grid plan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Waste water was channeled to covered drains that lined the major streets.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Sewage and waste water for buildings at the site were disposed of via a centralized drainage system that ran alongside the site's streets.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "These drains that ran alongside the road were effective at allowing most human waste and sewage to be disposed of.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The drains most likely took the waste toward the Indus River.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of The street grid.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Mohenjo-daro",
+      "url": "https://en.wikipedia.org/wiki/Mohenjo-daro",
+      "revision": 1389653559,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "...along this grid, notice how it flows...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...and let it guide your steps.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "...in this ancient city...listen...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...in this ancient city...",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "... in silence, the grid stands.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "Move on, ponder the lines.",
+      "reason": "details not in source: line, move, ponder",
+      "role": "closing"
+    }
+  ],
+  "status": "draft",
+  "history": [],
+  "text_hash": "8fe98188f3dbff2f"
+}

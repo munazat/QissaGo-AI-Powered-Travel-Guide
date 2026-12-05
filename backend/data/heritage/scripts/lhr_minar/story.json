@@ -1,0 +1,74 @@
+{
+  "place_id": "lhr_minar",
+  "chapter_id": "story",
+  "title": "Minar-e-Pakistan",
+  "version": 2,
+  "source_hash": "f1420938f9735fe0c9722414aec1b496b3b28c688ee87e9b6e289181b63910c0",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Minar-e-Pakistan.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Minar-e-Pakistan is a public monument tower located in Lahore, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The tower stands in the Greater Iqbal Park, an urban park in Lahore.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Minar-e-Pakistan",
+      "url": "https://en.wikipedia.org/wiki/Minar-e-Pakistan",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Notice how the pillars stand alone.",
+      "reason": "details not in source: alone, notice, pillar",
+      "role": "hook"
+    },
+    {
+      "sentence": "They whisper stories of old.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "Let it whisper, then walk on.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "Let the words linger in your mind.",
+      "reason": "details not in source: linger, mind, word",
+      "role": "closing"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "8d7bd476bd0b0813",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "3dbcc404a43fc4c6"
+}

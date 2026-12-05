@@ -1,0 +1,86 @@
+{
+  "place_id": "rohtas_fort",
+  "chapter_id": "khwabgah",
+  "title": "Khwabgah",
+  "version": 2,
+  "source_hash": "7229cc4cbe20797e94975f9be71d7232f579fcac61a7451917b316f75619b071",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Raja Man Singh Haveli is the fort's only palace, located on the highest point of the citadel.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The Rani Mahal is a one-story structure inside the fort.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It originally had four rooms, but only one room remains today.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The foundation is undertaking several projects in conjunction with the Royal Norwegian Embassy, including the restoration of Shah Chandwali gate and the conservation of Haveli Man Singh, Talaqi gate, and Gatali gate.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Rohtas Fort",
+      "url": "https://en.wikipedia.org/wiki/Rohtas_Fort",
+      "revision": 1373853269,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "In the silent night, what whispers do you hear?",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "The wind, the stars, and the whispers of the night.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "Khwabgah whispers secrets, still.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "Khwabgah whispers tales of dreams here.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "2946c4e8a00a59f8",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "4a370ea6abb80c98"
+}

@@ -1,0 +1,104 @@
+{
+  "place_id": "badshahi_mosque",
+  "chapter_id": "hazuri_bagh",
+  "title": "Hazuri Bagh",
+  "version": 3,
+  "source_hash": "0744184fc402c448cfef3d97735c4266ffae28f540cf104268d717578bb2a2f5",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Hazuri Bagh is a garden in Lahore, Punjab, Pakistan, bounded by the Lahore Fort to the east, Badshahi Mosque to the west, the Samadhi of Ranjit Singh to the north, and the Roshnai Gate to the south.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The garden was built during the reign of Ranjit Singh, in the style of Mughal gardens.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "In the centre of the garden stands the Hazuri Bagh Baradari.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was built by Ranjit Singh in 1818 to celebrate his capture of the Koh-i-Noor diamond from Shuja Shah Durrani in 1813.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The Serai Alamgiri caravanserai formerly stood where Hazuri Bagh is now located.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The Hazuri Bagh garden was planned and built under the supervision of Faqir Azizuddin in the traditional Mughal style layout.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "After its completion, it is said that Ranjit Singh, at the suggestion of Khushal Singh Jamadar, ordered that marble vandalized from various mausoleums of Lahore be used to construct a baradari here.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Hazuri Bagh",
+      "url": "https://en.wikipedia.org/wiki/Hazuri_Bagh",
+      "revision": 1385044643,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Notice the quiet, find your own peace.",
+      "reason": "details not in source: find, notice, own, peace",
+      "role": "hook"
+    },
+    {
+      "sentence": "Hazuri Bagh whispers secrets, pause here.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "Notice how the shadows play on the steps.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "43f3e1bb3c2a718c",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "4ef93e7911cc96e6",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "06be61c8b5abb88b"
+}

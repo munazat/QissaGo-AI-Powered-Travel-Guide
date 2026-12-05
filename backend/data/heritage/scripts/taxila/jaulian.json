@@ -1,0 +1,98 @@
+{
+  "place_id": "taxila",
+  "chapter_id": "jaulian",
+  "title": "Jaulian monastery",
+  "version": 3,
+  "source_hash": "e7071b5b83dc72ff072a5fd430513c922dd62b8fce08deda666de7905b0ee91f",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Jaulian is a ruined Buddhist monastery dating from the 2nd century CE.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located in Taxila, in Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Jaulian, along with the nearby monastery at Mohra Muradu, form part of the Ruins of Taxila – a collection of excavations that were inscribed as a UNESCO World Heritage Site in 1980.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Jaulian is located on a hill 100 metres above the nearby modern village of Jaulian.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Rawalpindi and Islamabad are approximately 35 km and 45 km to the southeast, respectively, and situated near Khanpur Taxila road; a picnic place near Khanpur Dam.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Jaulian is located near the Mohra Muradu monastery, and the ancient Taxilan city of Sirsukh.",
+      "origin": "source",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Piplan Remains, Badalpur Stupa and Jinnah Wali Dheri Stupa are nearby places.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Jaulian",
+      "url": "https://en.wikipedia.org/wiki/Jaulian",
+      "revision": 1365074386,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Move with the shadows.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "Jaulian is located near the Mohra Muranu monastery and the ancient Taxila city of Sirsukh.",
+      "reason": "name not in source: Muranu"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "18d15bb27a0c9ce6",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "ce52777df23a6656",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "6b37dc373579f495"
+}

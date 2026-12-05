@@ -1,0 +1,104 @@
+{
+  "place_id": "baltit_fort",
+  "chapter_id": "fort_on_hill",
+  "title": "The fort on the hill",
+  "version": 2,
+  "source_hash": "fa8198510a2f5b3298c1afad3647a65d8ad670a8558a241a12e13aa17b2fe9f8",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Come closer. There is a story here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Baltit Fort is a palatial fort in the Hunza Valley, near the town of Karimabad.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is in the Gilgit-Baltistan region of northern Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It has been on the UNESCO World Heritage Tentative list since 2004.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The conversation work carried out in the last decade of the 20th century indicated that the core structures, including the defensive stone and timber tower, date to the 8th century CE.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The architecture of the fort reflects Tibetan influences.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "In the 16th century, Ayasho II, the Mir of Hunza, married Shah Khatun, a princess from Skardu and the granddaughter of Ali Sher Khan Anchan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The father-in-law Abdal Khan sent artisans who rebuilt the fort.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "And so the story moves on.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Baltit Fort",
+      "url": "https://en.wikipedia.org/wiki/Baltit_Fort",
+      "revision": 1363971621,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "...Baltit Fort whispers secrets only heard by calm ears.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "Baltit Fort waits, listening to the wind's song.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "...Baltit Fort whispers its secrets now.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...Baltit Fort whispers secrets unseen.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "938ddf06e331bef6",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "ff07beffb558fbc1"
+}

@@ -1,0 +1,53 @@
+{
+  "place_id": "mohenjo_daro",
+  "chapter_id": "citadel",
+  "title": "The Citadel",
+  "version": 1,
+  "source_hash": "dab7018d7a6a4db1e0eec891aa5c7ce29ded2c2f079caa6bda245d9f25df6b5a",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Come closer. There is a story here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The city is divided into two parts, the so-called Citadel and the Lower City.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The Citadel is a mud-brick mound around 12 metres high.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is known to have supported public baths, a large residential structure designed to house about 5,000 citizens, and two large assembly halls.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "And so the story moves on.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Mohenjo-daro",
+      "url": "https://en.wikipedia.org/wiki/Mohenjo-daro",
+      "revision": 1389653559,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "c410de4ddfe2fa96"
+}

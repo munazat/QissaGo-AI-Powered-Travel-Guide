@@ -1,0 +1,95 @@
+{
+  "place_id": "walled_city",
+  "chapter_id": "gates",
+  "title": "The historical gates",
+  "version": 3,
+  "source_hash": "aabd128cd3edd793947f7cef20afb77f9b0f5e2d2a7b24a6c32b56d2fe483459",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Walled City of Lahore once had 13 gates.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "All but one of the gates survived until the 1857 Uprising, when the British de-fortified the city by destroying them.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Three were rebuilt as simpler structures, while the Delhi Gate, Shah Alami Gate, and Lohari Gate were built in a more elaborate style.",
+      "origin": "source",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The Shah Alami Gate was destroyed during riots following the Partition of British India.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Walled City of Lahore",
+      "url": "https://en.wikipedia.org/wiki/Walled_City_of_Lahore",
+      "revision": 1386286347,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "... At the gates, pause and ponder.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "... Let the echoes guide you.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "... and pause here, now.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...At The Historical Gates, notice the whispers.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "The Delhi Gate, Shah Alami Gate, and Lohari Gate were built in a more elaborate style. Others were rebuilt as simpler structures.",
+      "reason": "lost facts: 3"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "9c19391c40f58049",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "63fb0327c8c1fe79",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "76ca01f8d540ea95"
+}

@@ -1,0 +1,77 @@
+{
+  "place_id": "makli",
+  "chapter_id": "royal_tombs",
+  "title": "The royal tombs",
+  "version": 1,
+  "source_hash": "2128b997ea3a2e6eb8900daafae1b9cf98b4f6d3c923f0d7c26c4ced10a7eca2",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is The royal tombs.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The impressive royal mausolea are divided into two major clusters namely Samma cluster and Arghun, Tarkhan, and Mughals cluster.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The first cluster has tombs from the Samma period, while tombs from the Tarkhan, Arghun, and Mughals periods are clustered together.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Tombs dating from the Samma Dynasty are clustered together in a 5-acre section at the northern end of the necropolis.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The Samma were Rajput princes who seized control of Thatta in 1335.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Samma tombs are strongly influenced by Gujarati styles and incorporate Muslim and Hindu decorative elements.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The tomb of the King Jam Nizamuddin II is an impressive square structure measuring 11.4 metres on each side.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was completed in 1510.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of The royal tombs.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Makli Necropolis",
+      "url": "https://en.wikipedia.org/wiki/Makli_Necropolis",
+      "revision": 1376660445,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "36512bbc60d93e51"
+}

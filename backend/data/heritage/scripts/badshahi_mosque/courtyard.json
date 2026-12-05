@@ -1,0 +1,108 @@
+{
+  "place_id": "badshahi_mosque",
+  "chapter_id": "courtyard",
+  "title": "The courtyard",
+  "version": 2,
+  "source_hash": "2a50b5dd79c3a7ed4a96608f3934f9422466f2de6409f0d53cede656f998c875",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with The courtyard.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "After passing through the massive gate, an expansive sandstone paved courtyard spreads over an area of 25,600 square metres, and can accommodate 100,000 worshipers when functioning as an Idgah.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The courtyard is enclosed by single-aisled arcades.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "After the capture of the city, Maharaja Ranjit Singh used its vast courtyard as a stable for his army horses, and its 80 Hujras as quarters for his soldiers and as magazines for military stores.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The 80 cells built into the walls surrounding its vast courtyard were demolished by the British after the Indian Rebellion of 1857, so as to prevent them from being used for anti-British activities.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "In April 1919, after the Amritsar Massacre, a mixed Sikh, Hindu and Muslim crowd of an estimated 25,000–35,000 gathered in the mosque's courtyard in protest.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Badshahi Mosque",
+      "url": "https://en.wikipedia.org/wiki/Badshahi_Mosque",
+      "revision": 1382667703,
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Badshahi Mosque",
+      "url": "https://en.wikipedia.org/wiki/Badshahi_Mosque",
+      "revision": 1382667703,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "...At the heart of this place, hear the old.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...Let your mind find its own peace.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "...In shadows, whispers begin...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...Echoes, you are not alone.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "...In shadows, voices murmur quietly...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...like old stories softly spoken.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "78c27d5e66b4db1f",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "cd8286f21af27e13"
+}
