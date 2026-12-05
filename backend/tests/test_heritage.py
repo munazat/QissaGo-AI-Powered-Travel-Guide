@@ -158,7 +158,11 @@ def test_voices_have_several_male_and_female_narrators():
     v = load_voices()
     genders = [x.gender for x in v.voices.values()]
     assert genders.count("female") >= 3 and genders.count("male") >= 3
-    assert v.default_voice in v.voices
+    assert v.default_voice in v.voices and v.voices[v.default_voice].offered
+    from app.heritage.voices import offered
+
+    narrators = offered(v)
+    assert sum(x.gender == "female" for x in narrators) >= 3 and sum(x.gender == "male" for x in narrators) >= 3
     assert "provider_voice" not in v.voices["heart"].public()  # provider ids stay in the data file
     with pytest.raises(ValueError):
         parse_voices({"default_voice": "nobody", "voices": []})
@@ -194,14 +198,25 @@ def audio_rows():
         db.commit()
 
 
-def test_voices_endpoint_only_offers_voices_with_previews(client, auth, audio_rows):
+def test_voices_endpoint_offers_only_fully_recorded_narrators(client, auth, audio_rows, monkeypatch):
+    from app.heritage import service
+
     assert client.get(f"{API}/narration/voices").status_code == 401
-    audio_rows(target="preview", voice_id="heart", status="ready", path="/static/audio/previews/heart.mp3",
-               duration_ms=12000, provider="kokoro")  # fmt: skip
+    monkeypatch.setattr(service, "current_versions", lambda: {"lahore_fort/gate": 2, "lhr_minar/story": 1})
+    for voice in ("heart", "george"):
+        audio_rows(target="preview", voice_id=voice, status="ready", path=f"/static/audio/previews/{voice}.mp3",
+                   duration_ms=12000, provider="kokoro")  # fmt: skip
+    for target, version in (("lahore_fort/gate", 2), ("lhr_minar/story", 1)):
+        audio_rows(target=target, script_version=version, voice_id="heart", status="ready", path="/x.mp3")
+    audio_rows(target="lahore_fort/gate", script_version=1, voice_id="george", status="ready", path="/x.mp3")  # old
+    audio_rows(target="lhr_minar/story", script_version=1, voice_id="george", status="ready", path="/x.mp3")
+
     body = client.get(f"{API}/narration/voices", headers=auth).json()
     by_id = {v["id"]: v for v in body["voices"]}
-    assert by_id["heart"]["available"] and by_id["heart"]["preview"]["url"].endswith("heart.mp3")
-    assert not by_id["george"]["available"] and by_id["george"]["preview"]["status"] == "not_generated"
+    assert set(by_id) == {"heart", "bella", "emma", "michael", "fenrir", "george"}  # offered narrators only
+    assert by_id["heart"]["available"] and (by_id["heart"]["recorded"], by_id["heart"]["total"]) == (2, 2)
+    assert not by_id["george"]["available"] and by_id["george"]["recorded"] == 1  # an old version does not count
+    assert not by_id["emma"]["available"]  # no preview, nothing recorded
     assert body["providers"]["kokoro"]["markup"]["ssml"] is False
 
 

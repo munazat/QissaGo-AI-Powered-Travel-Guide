@@ -182,6 +182,14 @@ def load_script(place_id: str, chapter_id: str) -> Script | None:
     return Script.from_dict(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else None
 
 
+def current_versions() -> dict[str, int]:
+    """ "<place>/<chapter>" -> current script version, for every script on disk."""
+    out = {}
+    for path in SCRIPTS_DIR.glob("*/*.json"):
+        out[f"{path.parent.name}/{path.stem}"] = int(json.loads(path.read_text(encoding="utf-8")).get("version", 1))
+    return out
+
+
 def save_script(script: Script) -> Path:
     path = script_path(script.place_id, script.chapter_id)
     path.parent.mkdir(parents=True, exist_ok=True)

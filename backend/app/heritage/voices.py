@@ -35,6 +35,7 @@ class Voice:
     style: str
     speed: float
     reviewed: bool
+    offered: bool = True  # shown in the app (every story is recorded in it)
 
     def public(self) -> dict:
         """What the app may see: everything except the provider's own voice id."""
@@ -76,11 +77,17 @@ def parse_voices(data: dict) -> VoiceCatalog:
             style=v.get("style", ""),
             speed=float(v.get("speed", 1.0)),
             reviewed=bool(v.get("reviewed", False)),
+            offered=bool(v.get("offered", True)),
         )
     default = data.get("default_voice") or next(iter(voices))
-    if default not in voices:
-        raise ValueError(f"default_voice {default} is not in voices.json")
+    if default not in voices or not voices[default].offered:
+        raise ValueError(f"default_voice {default} must be an offered voice in voices.json")
     return VoiceCatalog(voices, default, data.get("providers", {}), data.get("preview_text", ""))
+
+
+def offered(catalog: VoiceCatalog) -> list[Voice]:
+    """The narrators the app offers."""
+    return [v for v in catalog.voices.values() if v.offered]
 
 
 @lru_cache(maxsize=1)

@@ -116,7 +116,8 @@ class _VoicePickerState extends State<VoicePicker> with SingleTickerProviderStat
                               ListView(
                                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                                 children: [
-                                  for (final v in voices.voices.where((v) => v.gender == gender))
+                                  // Only narrators who have recorded every story are offered.
+                                  for (final v in voices.voices.where((v) => v.gender == gender && v.available))
                                     _VoiceCard(
                                       voice: v,
                                       selected: v.id == player.voice?.id,
@@ -178,10 +179,7 @@ class _VoiceCard extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(voice.name, style: display(24, color: Heritage.ivory)),
-                        if (selected)
-                          const _Tag('Your narrator', color: Heritage.gold)
-                        else if (!voice.available)
-                          const _Tag('Not available yet', color: Heritage.sandstone),
+                        if (selected) const _Tag('Your narrator', color: Heritage.gold),
                       ],
                     ),
                     const SizedBox(height: 4),

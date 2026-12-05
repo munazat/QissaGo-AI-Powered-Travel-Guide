@@ -9,8 +9,8 @@ from app.db.models import AudioAsset, City, Poi
 from app.narration.grounding import split_sentences, spoken_source
 
 from .catalog import Catalog, Place, covered_pois, load_snapshot, resolve_place
-from .scripts import load_script
-from .voices import Voice, VoiceCatalog
+from .scripts import current_versions, load_script
+from .voices import Voice, VoiceCatalog, offered
 
 
 def poi_index(db: Session) -> dict[str, dict]:
@@ -157,12 +157,32 @@ def request_audio(db: Session, place: Place, chapter_id: str, voice: Voice) -> d
     return audio_out(row)
 
 
+def coverage(db: Session, voice_ids: list[str]) -> tuple[dict[str, int], int]:
+    """How many current scripts each voice has ready audio for, and how many scripts there are."""
+    versions = current_versions()
+    counts = dict.fromkeys(voice_ids, 0)
+    rows = db.execute(
+        select(AudioAsset.target, AudioAsset.script_version, AudioAsset.voice_id).where(
+            AudioAsset.status == "ready", AudioAsset.voice_id.in_(voice_ids), AudioAsset.target != "preview"
+        )
+    )
+    for target, version, voice_id in rows:
+        if versions.get(target) == version:
+            counts[voice_id] += 1
+    return counts, len(versions)
+
+
 def voices_out(db: Session, voices: VoiceCatalog) -> dict:
+    """The offered narrators. One is available when its preview and every story are recorded."""
+    narrators = offered(voices)
     previews = {r.voice_id: r for r in db.scalars(select(AudioAsset).where(AudioAsset.target == "preview"))}
+    recorded, total = coverage(db, [v.id for v in narrators])
     out = []
-    for v in voices.voices.values():
+    for v in narrators:
         preview = audio_out(previews.get(v.id))
-        out.append({**v.public(), "preview": preview, "available": preview["status"] == "ready"})
+        done = recorded[v.id]
+        out.append({**v.public(), "preview": preview, "recorded": done, "total": total,
+                    "available": preview["status"] == "ready" and done == total})  # fmt: skip
     return {
         "default_voice": voices.default_voice,
         "voices": out,
