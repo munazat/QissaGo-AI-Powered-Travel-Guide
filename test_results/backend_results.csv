@@ -1,5 +1,155 @@
 test,module,status,duration_s
+test_three_valid_plans[trip0],test_agents,passed,0.005
+test_three_valid_plans[trip1],test_agents,passed,0.003
+test_three_valid_plans[trip2],test_agents,passed,0.004
+test_three_valid_plans[trip3],test_agents,passed,0.001
+test_three_valid_plans[trip4],test_agents,passed,0.006
+test_three_valid_plans[trip5],test_agents,passed,0.006
+test_three_valid_plans[trip6],test_agents,passed,0.002
+test_three_valid_plans[trip7],test_agents,passed,0.004
+test_trace_has_every_agent,test_agents,passed,0.002
+test_exclusions_are_respected,test_agents,passed,0.002
+test_interest_plan_matches_interests,test_agents,passed,0.005
+test_saver_is_cheapest_or_close,test_agents,passed,0.006
+test_late_start,test_agents,passed,0.001
+test_missing_details_rejected,test_agents,passed,0.0
+test_mountain_city_plan_is_slower_and_foreign_fees_apply,test_agents,passed,0.003
+test_health,test_api,passed,0.032
+test_register_login_me,test_api,passed,0.954
+test_requires_login,test_api,passed,0.01
+test_meta,test_api,passed,0.076
+test_chat_to_saved_plan,test_api,passed,0.604
+test_recent_shows_best_option_per_batch,test_api,passed,0.303
+test_button_patch,test_api,passed,0.171
+test_generate_from_quick_form,test_api,passed,0.135
+test_generate_rejects_incomplete,test_api,passed,0.077
+test_cannot_see_other_users_plans,test_api,passed,0.52
+test_greeting_offers_cities,test_conversation,passed,0.001
+test_asks_for_missing_fields_in_order,test_conversation,passed,0.028
+test_one_long_message_then_confirm,test_conversation,passed,0.003
+test_budget_too_low_is_questioned,test_conversation,passed,0.002
+test_past_date_is_questioned,test_conversation,passed,0.001
+test_unknown_city,test_conversation,passed,0.001
+test_new_cities_and_spellings[3 days in Hunza-hunza],test_conversation,passed,0.001
+test_new_cities_and_spellings[trip to karimabad-hunza],test_conversation,passed,0.001
+test_new_cities_and_spellings[going to skardo-skardu],test_conversation,passed,0.001
+test_new_cities_and_spellings[Mingora for the weekend-swat],test_conversation,passed,0.001
+test_new_cities_and_spellings[malam jabba-swat],test_conversation,passed,0.001
+test_new_cities_and_spellings[Kalam valley-kalam],test_conversation,passed,0.001
+test_new_cities_and_spellings[ushu forest and mahodand-kalam],test_conversation,passed,0.001
+test_new_cities_and_spellings[peshawer food-peshawar],test_conversation,passed,0.001
+test_new_cities_and_spellings[multaan shrines-multan],test_conversation,passed,0.001
+test_new_cities_and_spellings[muree in winter-murree],test_conversation,passed,0.001
+test_new_cities_and_spellings[bhawalpur palaces-bahawalpur],test_conversation,passed,0.001
+test_home_city_foreign_and_car,test_conversation,passed,0.001
+test_from_city_is_not_the_destination,test_conversation,passed,0.001
+test_button_patch_and_text_share_one_state,test_conversation,passed,0.002
+test_change_request,test_conversation,passed,0.002
+test_gibberish_gets_the_question_again,test_conversation,passed,0.001
+test_foreign_visitors_pay_the_foreign_fee,test_costs,passed,0.0
+test_jeep_hire_per_day_and_per_five_people,test_costs,passed,0.0
+test_jeep_days_replace_taxi_fares,test_costs,passed,0.0
+test_foreign_totals_use_foreign_fees,test_costs,passed,0.0
+test_road_trip_by_bus_or_car,test_costs,passed,0.0
+test_road_trip_is_in_totals_and_minimum,test_costs,passed,0.0
+test_mountain_legs_are_slower_and_longer,test_costs,passed,0.0
+test_distances_file_is_symmetric,test_costs,passed,0.0
+test_plan_with_jeep_place_marks_legs,test_costs,passed,0.002
+test_categorize,test_data_scripts,passed,0.006
+test_generic_names_and_priority,test_data_scripts,passed,0.0
+test_choose_drops_junk_and_duplicates,test_data_scripts,passed,0.002
+test_choose_caps_glaciers,test_data_scripts,passed,0.002
+test_merge_adds_accepted_rows_once_with_defaults,test_data_scripts,passed,0.0
+test_monthly_climate,test_data_scripts,passed,0.0
+test_travel_stats,test_data_scripts,passed,0.0
+test_seed_data_is_complete,test_data_scripts,passed,0.005
+test_rerun_keeps_earlier_candidates,test_data_scripts,passed,0.0
+test_mountain_roads_are_slower,test_data_scripts,passed,0.0
+test_shared_article_keeps_place_coordinates,test_data_scripts,passed,0.0
 test_dev_mode_logs_code_without_smtp,test_email,passed,0.0
 test_prod_without_smtp_does_not_log_code,test_email,passed,0.0
-test_sends_over_smtp,test_email,passed,0.012
+test_sends_over_smtp,test_email,passed,0.011
 test_smtp_failure_returns_false,test_email,passed,0.001
+test_city_and_days[3 days in Lahore-expected0],test_extractor,passed,0.001
+test_city_and_days[trip to karachi for a week-expected1],test_extractor,passed,0.001
+test_city_and_days[from Karachi to Islamabad-expected2],test_extractor,passed,0.001
+test_city_and_days[lahre-expected3],test_extractor,passed,0.001
+test_city_and_days[2 nights in isb-expected4],test_extractor,passed,0.001
+test_budget[budget 50k-50000],test_extractor,passed,0.002
+"test_budget[Rs 40,000-40000]",test_extractor,passed,0.001
+test_budget[around 1.5 lakh-150000],test_extractor,passed,0.001
+test_budget[we have 75000 rupees-75000],test_extractor,passed,0.001
+test_budget[PKR 2 lakh-200000],test_extractor,passed,0.001
+test_budget_per_person,test_extractor,passed,0.001
+test_bare_number_is_budget_only_when_asked,test_extractor,passed,0.001
+test_dates[tomorrow-date0],test_extractor,passed,0.001
+test_dates[next friday-date1],test_extractor,passed,0.001
+test_dates[this weekend-date2],test_extractor,passed,0.001
+test_dates[20 dec-date3],test_extractor,passed,0.001
+test_dates[December 5th-date4],test_extractor,passed,0.001
+test_dates[25/12-date5],test_extractor,passed,0.001
+test_dates[2027-01-10-date6],test_extractor,passed,0.001
+test_dates[5 jan-date7],test_extractor,passed,0.001
+test_dates[in 2 weeks-date8],test_extractor,passed,0.001
+test_date_range_sets_days,test_extractor,passed,0.001
+test_lakh_is_not_a_date,test_extractor,passed,0.001
+test_group[just me-solo-1],test_extractor,passed,0.002
+test_group[with my wife-couple-2],test_extractor,passed,0.001
+test_group[family of 5-family-5],test_extractor,passed,0.001
+test_group[2 adults and 3 kids-family-5],test_extractor,passed,0.001
+test_group[6 friends-friends-6],test_extractor,passed,0.001
+test_interests_and_negation,test_extractor,passed,0.01
+test_family_fun_chip_is_not_a_group,test_extractor,passed,0.002
+test_skip_a_place_does_not_remove_an_interest,test_extractor,passed,0.001
+test_needs_and_pace,test_extractor,passed,0.002
+test_llm_fills_gaps_but_rules_win,test_extractor,passed,0.002
+test_works_without_llm,test_extractor,passed,0.001
+test_fetch_one_saves_resized_photo_with_credit,test_fetch_wikipedia,passed,0.071
+test_missing_page_is_skipped,test_fetch_wikipedia,passed,0.001
+test_password_reset_table_exists,test_password_reset,passed,0.007
+test_full_reset_flow,test_password_reset,passed,0.982
+test_code_is_stored_hashed,test_password_reset,passed,0.017
+test_unknown_email_gets_same_answer,test_password_reset,passed,0.019
+test_code_cannot_be_reused,test_password_reset,passed,0.348
+test_expired_code,test_password_reset,passed,0.027
+test_code_expires_in_15_minutes,test_password_reset,passed,0.017
+test_new_request_cancels_old_code,test_password_reset,passed,0.349
+test_wrong_code_and_attempt_limit,test_password_reset,passed,0.084
+test_unknown_email_reset_fails,test_password_reset,passed,0.008
+test_weak_password_rejected[short1],test_password_reset,passed,0.014
+test_weak_password_rejected[lettersonly],test_password_reset,passed,0.015
+test_weak_password_rejected[12345678],test_password_reset,passed,0.015
+test_forgot_empty_or_bad_email[body0],test_password_reset,passed,0.004
+test_forgot_empty_or_bad_email[body1],test_password_reset,passed,0.003
+test_forgot_empty_or_bad_email[body2],test_password_reset,passed,0.003
+test_reset_bad_code_format[],test_password_reset,passed,0.003
+test_reset_bad_code_format[12345],test_password_reset,passed,0.002
+test_reset_bad_code_format[abcdef],test_password_reset,passed,0.003
+test_reset_bad_code_format[1234567],test_password_reset,passed,0.002
+test_rate_limit_per_email,test_password_reset,passed,0.041
+test_rate_limit_per_ip,test_password_reset,passed,0.071
+test_parser_supports_change_types,test_replanning,passed,0.002
+test_remove_rebuilds_only_affected_day,test_replanning,passed,0.0
+test_reschedule_continues_from_current_location,test_replanning,passed,0.0
+test_add_rebuilds_requested_day,test_replanning,passed,0.0
+test_move_rebuilds_source_and_target_days,test_replanning,passed,0.0
+test_start_later_rejects_schedule_past_day_limit,test_replanning,passed,0.0
+test_add_rejects_duplicate_and_unknown_places,test_replanning,passed,0.0
+test_parser_rejects_unsupported_request,test_replanning,passed,0.0
+test_parser_accepts_natural_aliases_and_multiple_changes,test_replanning,passed,0.0
+test_parser_marks_multiple_visited_stops,test_replanning,passed,0.0
+"test_parser_accepts_budget_updates[I only have Rs 20,000 left-20000]",test_replanning,passed,0.0
+test_parser_accepts_budget_updates[Reduce the remaining budget to 25k-25000],test_replanning,passed,0.0
+test_parser_accepts_budget_updates[I have 1.5 lakh left for the trip-150000],test_replanning,passed,0.0
+test_budget_update_is_persisted_in_execution_state,test_replanning,passed,0.0
+test_budget_update_is_reflected_in_plan_totals,test_replanning,passed,0.336
+test_parser_extracts_combined_trip_context,test_replanning,passed,0.0
+test_parser_keeps_context_with_a_place_request,test_replanning,passed,0.0
+test_context_update_persists_and_changes_weather,test_replanning,passed,0.0
+test_mark_visited_keeps_stop_and_locks_it,test_replanning,passed,0.001
+test_multiple_changes_can_use_a_catalog_topic,test_replanning,passed,0.001
+test_preview_does_not_persist_and_apply_creates_version,test_replanning,passed,0.423
+test_restore_creates_new_version_with_previous_plan,test_replanning,passed,0.478
+test_replan_rejects_budget_overflow,test_replanning,passed,0.297
+test_progress_rejects_unknown_stops_and_locks_completed_stops,test_replanning,passed,0.295
+test_replanning_is_owner_scoped,test_replanning,passed,0.546
