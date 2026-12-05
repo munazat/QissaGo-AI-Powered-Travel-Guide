@@ -19,6 +19,7 @@ from . import details
 from .clarifier import ask, money, next_question, summary
 from .extractor import extract
 
+LOCATION_KEYS = ("current_city", "current_lat", "current_lon")
 FEWER_DAYS = re.compile(r"\b(fewer days|less days|shorter( trip)?|reduce (the )?days)\b")
 
 
@@ -46,7 +47,8 @@ def apply_patch(prefs: TripPreferences, patch: dict) -> list[str]:
         if value is None:
             continue
         setattr(prefs, key, value)
-        changed.append(key)
+        if key not in LOCATION_KEYS:  # the device location is background, not an answer
+            changed.append(key)
         if key == "interests":
             prefs.interests_answered = True
         if key == "group_type" and value in ("solo", "couple"):

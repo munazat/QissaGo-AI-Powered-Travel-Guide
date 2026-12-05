@@ -196,3 +196,8 @@ def test_location_patch_from_the_app(catalog):
         base(), "interests", catalog, TODAY, NoLLM(), patch={"current_city": "karachi", "current_lat": 24.86}
     )
     assert t.preferences.current_city == "karachi" and "Karachi" in t.reply
+
+
+def test_location_patch_with_vague_text_still_asks_again(catalog):
+    t = handle_turn(TripPreferences(), "city", catalog, TODAY, NoLLM(), text="hmm", patch={"current_city": "lahore"})
+    assert t.awaiting == "city" and t.preferences.current_city == "lahore"
