@@ -1,0 +1,104 @@
+{
+  "place_id": "taxila",
+  "chapter_id": "sirkap",
+  "title": "Sirkap",
+  "version": 3,
+  "source_hash": "eea086aac5b124f67e2cb00041132dbc9b477e8ccce2502deb309d14bd7bb7d1",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Sirkap is the name of an archaeological site on the bank opposite to the city of Taxila.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located in Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The city of Sirkap was built by the Greco-Bactrian king Demetrius after he invaded modern-day Pakistan around 180 BC.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Demetrius founded an Indo-Greek kingdom that was to last until around 10 BC.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Sirkap is also said to have been rebuilt by king Menander I.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The excavation of the old city was carried out under the supervision of Sir John Marshall by Hergrew from 1912–1930.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "In 1944 and 1945, further parts were excavated by Mortimer Wheeler and his colleagues.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Sirkap",
+      "url": "https://en.wikipedia.org/wiki/Sirkap",
+      "revision": 1382116391,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Notice the subtle patterns in the stones.",
+      "reason": "details not in source: notice, pattern, ston, subtle",
+      "role": "hook"
+    },
+    {
+      "sentence": "Notice how the stones whisper old secrets.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "Notice the way light plays on these walls.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "ab16f7d8548edbb2",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "4df5deb8abbee4d1",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "38d76942130fb788"
+}

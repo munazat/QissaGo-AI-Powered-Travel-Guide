@@ -1,0 +1,98 @@
+{
+  "place_id": "shalimar_gardens",
+  "chapter_id": "terraces",
+  "title": "The three terraces",
+  "version": 3,
+  "source_hash": "8c9c2e0a77d4cb9552097189442d131717142b3d1821913fcd34fb1adf729113",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Come closer. There is a story here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Mughal Gardens were influenced by Timurid gardens built in Central Asia and Iran between the 14th and 16th century.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "A high brick wall richly decorated with intricate fretwork encloses the site in order to allow for the creation of a Charbagh paradise garden.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The Shalimar Gardens are laid out in the form of a rectangle aligned along a north–south axis, measuring 658 metres by 258 metres, and cover an area of 16 hectares.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Each terrace level is 4–5 metres higher than the previous level.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The uppermost terrace of the gardens is named Bagh-e-Farah Baksh, literally meaning Bestower of Pleasure.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The second and third terraces are jointly known as the Bagh-e-Faiz Baksh, meaning Bestower of Goodness.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "And so the story moves on.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Shalamar Gardens, Lahore",
+      "url": "https://en.wikipedia.org/wiki/Shalamar_Gardens,_Lahore",
+      "revision": 1381826902,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "...At the end of the path, pause here.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...Step back, and let the silence speak.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...In shadows now, the whispers begin...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "b573296b6d977ac4",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "40266d01c4ab4de3",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "6ee72a481370ce08"
+}

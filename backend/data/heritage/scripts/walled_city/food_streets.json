@@ -1,0 +1,74 @@
+{
+  "place_id": "walled_city",
+  "chapter_id": "food_streets",
+  "title": "The food streets",
+  "version": 3,
+  "source_hash": "2a70c773d58731226ee66b6af882381fc7644412a46d34dd24ae5749481481a1",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is The food streets.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Fort Road Food Street is a pedestrianised area located on the Fort Road within the walled city.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is dedicated to culinary stalls and restaurants specialising in Lahori cuisine.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Walled City of Lahore",
+      "url": "https://en.wikipedia.org/wiki/Walled_City_of_Lahore",
+      "revision": 1386286347,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "...at The food streets, time seems to pause.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "The food streets whisper secrets.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...Step into the whispers of The food streets...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "537a8aa79e3e51cb",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "5df012ff49621e39",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "b9a09382f90a3172"
+}

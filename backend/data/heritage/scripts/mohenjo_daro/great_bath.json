@@ -1,0 +1,53 @@
+{
+  "place_id": "mohenjo_daro",
+  "chapter_id": "great_bath",
+  "title": "The Great Bath",
+  "version": 1,
+  "source_hash": "be3b8a72e140243e598948f9a2d783dc061efb876aad6457c1a42b668e8ee72b",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Close to the Great Granary is a large and elaborate public bath, sometimes called the Great Bath.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Just north of the Great Bath is a smaller, private structure containing 8 bathrooms and a staircase to an upper level.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is believed that these bathrooms were reserved for priests who lived on the level above, and the \"Great Bath\" was used by the wider public.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Mohenjo-daro",
+      "url": "https://en.wikipedia.org/wiki/Mohenjo-daro",
+      "revision": 1389653559,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "ce883ca6c034fde8"
+}

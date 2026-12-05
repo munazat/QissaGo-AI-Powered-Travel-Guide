@@ -1,0 +1,115 @@
+{
+  "place_id": "taxila",
+  "chapter_id": "dharmarajika",
+  "title": "Dharmarajika Stupa",
+  "version": 3,
+  "source_hash": "8e16475257f08f6f107e8db9fa5535ca3a0bed70a999d2fa357f6059b521e584",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Dharmarajika Stupa, also referred to as the Great Stupa of Taxila, is a Buddhist stupa near Taxila, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was built over the relics of the Buddha by Ashoka, the Emperor of Magadha, in the 3rd century BCE.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The stupa, along with the large monastic complex that later developed around it, forms part of the Ruins of Taxila - which were inscribed as a UNESCO World Heritage Site in 1980.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Buddhist texts mention that frankincense was used during religious services at Dharmarajika.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The complex was also paved with colourful glass tiles.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Indo-Greek coins found at the site date from the 2nd century BCE.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "This suggests the earliest possible establishment of a religious monument at the site.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Small stupas that predate the main stupa are found throughout the Dharmarajika site, and they surround an earlier core stupa in an irregular layout.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Dharmarajika Stupa",
+      "url": "https://en.wikipedia.org/wiki/Dharmarajika_Stupa",
+      "revision": 1365048229,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "... at Dharmarajika, hear the stillness.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "Whisper to the wind, not to disturb.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "...At Dharmarajika Stupa, notice the silence.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...In shadows, whispers of old words.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "a20c5e1b15b005b5",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "d11c358f38ef73cf",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "3e743f3190e2f1e1"
+}

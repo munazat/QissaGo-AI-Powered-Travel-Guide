@@ -1,0 +1,93 @@
+{
+  "place_id": "rohtas_fort",
+  "chapter_id": "why_built",
+  "title": "Why Sher Shah Suri built it",
+  "version": 3,
+  "source_hash": "4d71350f9c8d0ac1f0e1f54620b202428b404cb1b3f00769df62488d7ea3a76c",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is Why Sher Shah Suri built it.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Rohtas Fort is a 16th-century fortress located near the city of Dina in Jhelum district of the Punjab province, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Commissioned by Sur emperor Sher Shah Suri, its construction was supervised by Raja Todar Mal and is now one of the largest and most formidable forts in Punjab.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The fort remains remarkably intact and was declared a UNESCO World Heritage Site in 1997.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Thus the idea of the Rohtas Fort was conceived, with Sher Shah laying down the foundation of the fort.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The fort occupied a strategic position between the mountains of Pothohar and the plains of Punjab, preventing Humayun from returning to India from his exile in Persia.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Its name celebrated the Sher Shah Suri's 1539 capture of the Rohtas Fort in the Shahabad district of Bihar from a local Hindu prince.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Rohtas Fort",
+      "url": "https://en.wikipedia.org/wiki/Rohtas_Fort",
+      "revision": 1373853269,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "...why does it stand?...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "let its secrets unfold.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "c1b17768c514dc8b",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "8bb91a2d85a75c17",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "a4128c0c296f6ded"
+}

@@ -1,0 +1,109 @@
+{
+  "place_id": "lahore_fort",
+  "chapter_id": "sheesh_mahal",
+  "title": "Sheesh Mahal, the Palace of Mirrors",
+  "version": 3,
+  "source_hash": "730ec688b01c99589f6bc69bcdbb65a17df703cc988fe6c66e9af41fd072f13d",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Sheesh Mahal, the Palace of Mirrors.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Sheesh Mahal is a palace located within the Shah Burj block at the north-western corner of the Lahore Fort in Lahore, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was constructed during the reign of Mughal Emperor Shah Jahan in 1631–32, with later additions made under Sikh ruler Ranjit Singh.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The ornate white marble pavilion is inlaid with pietra dura and intricate mirror work of the finest quality.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The hall was reserved for personal use of the imperial family and their close aides.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is among the 21 monuments that were built by successive Mughal emperors inside Lahore Fort, and forms the 'jewel in the Fort’s crown'.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "As part of the larger Lahore Fort Complex, it has been inscribed as a UNESCO World Heritage Site since 1981.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Sheesh Mahal, in Urdu language, literally means 'Crystal Palace'.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Sheesh Mahal (Lahore Fort)",
+      "url": "https://en.wikipedia.org/wiki/Sheesh_Mahal_(Lahore_Fort)",
+      "revision": 1370887217,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "... in whispers, the palace speaks.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "Move on, the secrets are few.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "...in shadows, whispers of old secrets.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "... sheesh mahal whispers secrets...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "214bef9611d9a5f5",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "d02841b9b748e006",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "6b6e1dd9659e2f58"
+}

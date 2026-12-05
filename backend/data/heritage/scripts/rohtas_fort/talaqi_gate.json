@@ -1,0 +1,93 @@
+{
+  "place_id": "rohtas_fort",
+  "chapter_id": "talaqi_gate",
+  "title": "Talaqi Gate",
+  "version": 2,
+  "source_hash": "cb68beb56d3788bcac303238921239e7ae53afb905a198789eb926dbf3f185d5",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Located at the northern edge of the Rohtas Fort, near the fort's Talaqi gate, is Gurdwara Chowa Sahib.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Talaqi gate has two bastions on each side.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is 15.25 metres high and 13.8 metres wide.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The origin of the name Talaqi is unknown.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "His death was regarded as a bad omen, giving the gate its name of Talaqi.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "However, in early 2005, the left inner face of Talaqi gate collapsed due to seepage, heavy rains, and general neglect.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Rohtas Fort",
+      "url": "https://en.wikipedia.org/wiki/Rohtas_Fort",
+      "revision": 1373853269,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "At Talaqi Gate, notice the whispers.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...at Talaqi Gate, time feels still.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "Look, what secrets does this gate hold?",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "74c1bc7a2ebeb3d5",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "6d4a304f8f0c8cb2"
+}

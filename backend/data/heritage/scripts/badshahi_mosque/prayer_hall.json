@@ -1,0 +1,103 @@
+{
+  "place_id": "badshahi_mosque",
+  "chapter_id": "prayer_hall",
+  "title": "The prayer hall",
+  "version": 3,
+  "source_hash": "69cceda51e1c61e1cd3c63b67a8c1b95dfde4cc18efa6cb7116ee9f0ee85a518",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is The prayer hall.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The main edifice at the site was also built from red sandstone, and is decorated with white marble inlay.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The prayer chamber has a central arched niche with five niches flanking it, which are about one third the size of the central niche.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The mosque has three marble domes, the largest of which is located in the centre of the mosque, flanked by two smaller domes.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Both the interior and exterior of the mosque are decorated with elaborate white marble carved with a floral design common to Mughal art.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The carvings at Badshahi Mosque are considered to be uniquely fine and unsurpassed works of Mughal architecture.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The chambers on each side of the main chamber contain rooms which were used for religious instruction.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Badshahi Mosque",
+      "url": "https://en.wikipedia.org/wiki/Badshahi_Mosque",
+      "revision": 1382667703,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "...enter the prayer hall...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "exit to the whispers.",
+      "reason": "fragment or invented atmosphere",
+      "role": "closing"
+    },
+    {
+      "sentence": "... in the prayer hall, thoughts linger.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...in the prayer hall, notice the lines...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "69916aacda9649cd",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "9b1a5335871b587c",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "6a15fe68d9094d36"
+}

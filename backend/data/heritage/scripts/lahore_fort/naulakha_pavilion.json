@@ -1,0 +1,114 @@
+{
+  "place_id": "lahore_fort",
+  "chapter_id": "naulakha_pavilion",
+  "title": "Naulakha Pavilion",
+  "version": 3,
+  "source_hash": "ec895d8e5307923e4dd748e35b21aae0162745200f7666ac782a50c6de846dc3",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is Naulakha Pavilion.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Naulakha Pavilion is a white marble personal chamber with a curvilinear roof.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located beside the Sheesh Mahal courtyard, in the northern section of the Lahore Fort in Lahore, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The monument is one of the 21 monuments situated within the Lahore Fort, with its western façade providing a panoramic view of the old city of Lahore.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The structure was originally inlaid with precious and semi-precious stones and overlooked the Ravi River.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "In 1981, as part of the larger Lahore Fort Complex, Naulakha was a UNESCO World Heritage Site.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The pavilion is now one of Lahore's most recognizable sights, and has influenced architectural design of notable buildings, including the Pakistani embassy in Washington, D.C.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "When the pavilion was built in 1633 by the Mughal emperor Shah Jahan as a small summer house, it cost around 900,000 rupees, an exorbitant amount at the time.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Naulakha Pavilion",
+      "url": "https://en.wikipedia.org/wiki/Naulakha_Pavilion",
+      "revision": 1384236941,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "...Naulakha whispers secrets to only those who pause.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "Its stories linger, like quiet dreams.",
+      "reason": "details not in source: dream, like, linger",
+      "role": "closing"
+    },
+    {
+      "sentence": "Naulakha Pavilion whispers softly.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "Let its silence guide your path.",
+      "reason": "details not in source: guide, path, silence",
+      "role": "closing"
+    },
+    {
+      "sentence": "Notice how the light plays on these walls.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "ef13fb4c30adafcd",
+      "written_on": "2026-12-05"
+    },
+    {
+      "version": 2,
+      "text_hash": "f8be204e19a0b8c4",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "7865998640f02b53"
+}

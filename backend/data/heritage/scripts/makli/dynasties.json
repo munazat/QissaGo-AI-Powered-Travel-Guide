@@ -1,0 +1,59 @@
+{
+  "place_id": "makli",
+  "chapter_id": "dynasties",
+  "title": "The dynasties buried there",
+  "version": 1,
+  "source_hash": "553b75631e90bec5d2c4319c6ef15c0ce0de15851984e2ff1be553f0606f4f45",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Shaikh Jamali, the Sufi saint, poet, and scholar, established a khanqah at Makli and was eventually buried there.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The 14th-century Samma ruler, Jam Tamachi, venerated the saint and wished to be interred near the saint, beginning the tradition of using Makli as a funerary site.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The site rose to prominence as a major funerary site during the rule of the Samma dynasty, who had made their capital near Thatta.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The most architecturally significant tombs at the site date from around the time of the Mughal era, between 1570 and 1640 CE.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Makli Necropolis",
+      "url": "https://en.wikipedia.org/wiki/Makli_Necropolis",
+      "revision": 1376660445,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "62fe932961a6c111"
+}

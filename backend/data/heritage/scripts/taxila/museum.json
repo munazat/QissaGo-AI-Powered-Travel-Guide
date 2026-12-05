@@ -1,0 +1,93 @@
+{
+  "place_id": "taxila",
+  "chapter_id": "museum",
+  "title": "Taxila Museum",
+  "version": 2,
+  "source_hash": "75aa7a99607f7796b4a217ef392732a715a304bf14f14489abc9e6d4477d5c7e",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Taxila Museum.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Taxila Museum is located at Taxila, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The museum is home to a significant and comprehensive collection of Gandharan art dating from the 1st to the 7th centuries CE.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Most objects in the collection were excavated from the ruins of ancient Taxila.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Taxila Museum is situated in Taxila, a tehsil of the Rawalpindi District.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "This is a site museum and its collection mainly focuses on Gandharan art.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "These sites at Taxila date back to 600 or 700 BC.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Taxila Museum.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Taxila Museum",
+      "url": "https://en.wikipedia.org/wiki/Taxila_Museum",
+      "revision": 1368168260,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Notice the way light filters in here.",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "...in the quiet of this room...",
+      "reason": "fragment or invented atmosphere",
+      "role": "hook"
+    },
+    {
+      "sentence": "Look closer at these walls, don't rush.",
+      "reason": "details not in source: closer, don, rush, wall",
+      "role": "hook"
+    }
+  ],
+  "status": "draft",
+  "history": [
+    {
+      "version": 1,
+      "text_hash": "ef7152a220b65ac8",
+      "written_on": "2026-12-05"
+    }
+  ],
+  "text_hash": "8afaec25f8a087b5"
+}
