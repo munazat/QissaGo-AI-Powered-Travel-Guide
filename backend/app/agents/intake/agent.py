@@ -53,6 +53,8 @@ class IntakeAgent(Agent):
             raise ValueError(f"Missing trip details: {', '.join(missing)}")
         if prefs.city not in cat.cities:
             raise ValueError(f"Unknown city '{prefs.city}'")
+        if not cat.pois(prefs.city):
+            raise ValueError(f"Sorry, there are no places for {cat.cities[prefs.city]['name']} yet")
         pace = PACE[prefs.pace]
         stops = pace["stops"]
         start = pace["start"]

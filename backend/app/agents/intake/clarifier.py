@@ -72,6 +72,13 @@ def ask(field_name: str, prefs: TripPreferences, cat: Catalog) -> Question:
 
 def check_conflicts(prefs: TripPreferences, cat: Catalog, today: dt.date) -> Question | None:
     """Contradictions are fixed before anything else. The bad value is cleared."""
+    if prefs.city in cat.cities and not cat.pois(prefs.city):
+        name = cat.cities[prefs.city]["name"]
+        prefs.city = None
+        q = ask("city", prefs, cat)
+        q.suggestions = [n for n in q.suggestions if n != name]
+        q.text = f"Sorry, I do not have places for {name} yet. " + q.text
+        return q
     if prefs.start_date and prefs.start_date < today:
         prefs.start_date = None
         q = ask("start_date", prefs, cat)
