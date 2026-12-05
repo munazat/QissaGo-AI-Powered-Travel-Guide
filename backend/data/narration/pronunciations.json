@@ -1,0 +1,9 @@
+{
+  "note": "Pronunciation fixes for narration audio, as misaki/Kokoro phonemes (github.com/hexgrad/misaki). Applied as [word](/phonemes/) before speech. Only add a word after hearing that the default is wrong; set reviewed to true once the fix has been listened to.",
+  "words": {
+    "Jahangir": {"phonemes": "ʤəhˈɑŋɡiɹ", "reviewed": false},
+    "Jahan": {"phonemes": "ʤəhˈɑn", "reviewed": false},
+    "Badshahi": {"phonemes": "bɑdʃˈɑhi", "reviewed": false},
+    "Mohenjo-daro": {"phonemes": "mOhˈɛnʤO dˈɑɹO", "reviewed": false}
+  }
+}

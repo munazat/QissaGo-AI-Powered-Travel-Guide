@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "note": "Narrator voices. Voice ids are used only here and in generated audio records. 'grade' is the voice author's own quality grade from Kokoro's VOICES.md (huggingface.co/hexgrad/Kokoro-82M). 'characteristics' and 'style' are suggestions that have NOT been checked by listening yet: set 'reviewed' to true once someone has listened to the preview and agrees. A voice is offered in the app only when its preview audio has been generated.",
+  "default_voice": "heart",
+  "providers": {
+    "kokoro": {
+      "name": "Kokoro-82M",
+      "runs": "locally (CPU), no account or internet needed after the first download",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "markup": {
+        "ssml": false,
+        "pauses": "silence inserted between sentences by QissaGo",
+        "pronunciation": "inline phonemes from data/narration/pronunciations.json",
+        "speed": "per voice, 0.5 to 2.0",
+        "emphasis": false,
+        "styles": false
+      }
+    }
+  },
+  "preview_text": "Welcome to QissaGo. I will be your narrator as we walk through the old forts, mosques and cities of Pakistan. When you are ready, choose a story, and we will begin.",
+  "voices": [
+    {
+      "id": "heart",
+      "name": "Heart",
+      "provider": "kokoro",
+      "provider_voice": "af_heart",
+      "language": "en-US",
+      "gender": "female",
+      "accent": "American",
+      "grade": "A",
+      "characteristics": ["warm", "intimate"],
+      "style": "Warm, close storytelling",
+      "speed": 0.95,
+      "reviewed": false
+    },
+    {
+      "id": "bella",
+      "name": "Bella",
+      "provider": "kokoro",
+      "provider_voice": "af_bella",
+      "language": "en-US",
+      "gender": "female",
+      "accent": "American",
+      "grade": "A-",
+      "characteristics": ["expressive", "bright"],
+      "style": "Expressive, lively storytelling",
+      "speed": 0.95,
+      "reviewed": false
+    },
+    {
+      "id": "emma",
+      "name": "Emma",
+      "provider": "kokoro",
+      "provider_voice": "bf_emma",
+      "language": "en-GB",
+      "gender": "female",
+      "accent": "British",
+      "grade": "B-",
+      "characteristics": ["clear", "articulate"],
+      "style": "Clear documentary narration",
+      "speed": 0.92,
+      "reviewed": false
+    },
+    {
+      "id": "nicole",
+      "name": "Nicole",
+      "provider": "kokoro",
+      "provider_voice": "af_nicole",
+      "language": "en-US",
+      "gender": "female",
+      "accent": "American",
+      "grade": "B-",
+      "characteristics": ["gentle", "immersive"],
+      "style": "Soft, close-to-the-ear narration",
+      "speed": 0.95,
+      "reviewed": false
+    },
+    {
+      "id": "michael",
+      "name": "Michael",
+      "provider": "kokoro",
+      "provider_voice": "am_michael",
+      "language": "en-US",
+      "gender": "male",
+      "accent": "American",
+      "grade": "C+",
+      "characteristics": ["calm", "reflective"],
+      "style": "Calm, measured narration",
+      "speed": 0.92,
+      "reviewed": false
+    },
+    {
+      "id": "fenrir",
+      "name": "Fenrir",
+      "provider": "kokoro",
+      "provider_voice": "am_fenrir",
+      "language": "en-US",
+      "gender": "male",
+      "accent": "American",
+      "grade": "C+",
+      "characteristics": ["deep", "authoritative"],
+      "style": "Deep, authoritative narration",
+      "speed": 0.9,
+      "reviewed": false
+    },
+    {
+      "id": "puck",
+      "name": "Puck",
+      "provider": "kokoro",
+      "provider_voice": "am_puck",
+      "language": "en-US",
+      "gender": "male",
+      "accent": "American",
+      "grade": "C+",
+      "characteristics": ["expressive", "dramatic"],
+      "style": "Expressive, dramatic delivery",
+      "speed": 0.95,
+      "reviewed": false
+    },
+    {
+      "id": "george",
+      "name": "George",
+      "provider": "kokoro",
+      "provider_voice": "bm_george",
+      "language": "en-GB",
+      "gender": "male",
+      "accent": "British",
+      "grade": "C",
+      "characteristics": ["rich", "documentary"],
+      "style": "British documentary voice",
+      "speed": 0.92,
+      "reviewed": false
+    },
+    {
+      "id": "fable",
+      "name": "Fable",
+      "provider": "kokoro",
+      "provider_voice": "bm_fable",
+      "language": "en-GB",
+      "gender": "male",
+      "accent": "British",
+      "grade": "C",
+      "characteristics": ["warm", "storyteller"],
+      "style": "British storyteller",
+      "speed": 0.95,
+      "reviewed": false
+    }
+  ]
+}
