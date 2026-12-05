@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import time
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
+from sqlalchemy import text
 
 from app.api import replanning
 from app.db.models import Itinerary
-from app.db.session import SessionLocal
+from app.db.session import SessionLocal, engine
 from app.replanning.contracts import ChangeKind, ChangeRequest
 from app.replanning.parser import parse_change, parse_changes
 from app.replanning.service import _reschedule, apply_change, apply_changes
@@ -233,6 +237,43 @@ def test_invalid_second_edit_does_not_persist_first_edit(client, auth):
     assert client.get(url, headers=auth).json()["plan"] == itinerary["plan"]
     assert client.get(f"{url}/versions", headers=auth).json() == []
     assert client.get(f"{url}/replan/history", headers=auth).json() == []
+
+
+def test_concurrent_replans_preserve_both_changes_and_create_unique_versions(client, auth):
+    itinerary = _generated_itinerary(client, auth)
+    itinerary_id = itinerary["id"]
+    url = f"/api/v1/itineraries/{itinerary_id}"
+    stops = [next(item["id"] for item in day["items"] if item["kind"] == "stop") for day in itinerary["plan"]["days"]]
+
+    def remove_stop(stop_id):
+        return client.post(f"{url}/replan", headers=auth, json={"request_text": f"remove {stop_id}"})
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        with SessionLocal.begin() as blocker:
+            blocker.get(Itinerary, itinerary_id, with_for_update=True)
+            futures = [workers.submit(remove_stop, stop_id) for stop_id in stops]
+            # Release the row only after both requests have reached the contested write or lock.
+            with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as connection:
+                deadline = time.monotonic() + 10
+                while time.monotonic() < deadline:
+                    waiting = connection.scalar(
+                        text(
+                            "SELECT count(*) FROM pg_stat_activity "
+                            "WHERE datname = current_database() AND wait_event_type = 'Lock'"
+                        )
+                    )
+                    if waiting == 2:
+                        break
+                    time.sleep(0.025)
+                else:
+                    pytest.fail("Both replanning requests did not reach the contested row.")
+        responses = [future.result(timeout=10) for future in futures]
+
+    assert [response.status_code for response in responses] == [200, 200]
+    assert {response.json()["version"] for response in responses} == {1, 2}
+    plan = client.get(url, headers=auth).json()["plan"]
+    assert not set(stops) & {item.get("id") for day in plan["days"] for item in day["items"]}
+    assert len(client.get(f"{url}/replan/history", headers=auth).json()) == 2
 
 
 def test_successive_replans_cannot_spend_the_same_remaining_budget(monkeypatch):

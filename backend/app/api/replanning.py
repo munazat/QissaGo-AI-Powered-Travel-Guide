@@ -26,9 +26,12 @@ from .deps import catalog, current_user
 router = APIRouter(prefix="/itineraries", tags=["replanning"])
 
 
-def _owned(db: Session, itinerary_id: str, user: User) -> Itinerary:
-    itinerary = db.get(Itinerary, itinerary_id)
-    if not itinerary or itinerary.user_id != user.id:
+def _owned(db: Session, itinerary_id: str, user: User, *, lock: bool = False) -> Itinerary:
+    query = db.query(Itinerary).filter(Itinerary.id == itinerary_id, Itinerary.user_id == user.id)
+    if lock:
+        query = query.with_for_update()
+    itinerary = query.one_or_none()
+    if itinerary is None:
         raise HTTPException(404, "Itinerary not found")
     return itinerary
 
@@ -120,7 +123,7 @@ def replan(
     db: Session = Depends(get_db),
     cat: Catalog = Depends(catalog),
 ) -> ReplanResponse:
-    itinerary = _owned(db, itinerary_id, user)
+    itinerary = _owned(db, itinerary_id, user, lock=True)
     try:
         next_plan, diff, changes = _preview(itinerary, body, cat)
     except ValueError as exc:
@@ -216,7 +219,7 @@ def update_progress(
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ) -> dict:
-    itinerary = _owned(db, itinerary_id, user)
+    itinerary = _owned(db, itinerary_id, user, lock=True)
     if body.day > itinerary.days:
         raise HTTPException(400, "That day is outside this itinerary.")
     known = {
@@ -260,7 +263,7 @@ def restore(
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ) -> ReplanResponse:
-    itinerary = _owned(db, itinerary_id, user)
+    itinerary = _owned(db, itinerary_id, user, lock=True)
     version = (
         db.query(ItineraryVersion)
         .filter(ItineraryVersion.itinerary_id == itinerary_id, ItineraryVersion.version == body.version)
