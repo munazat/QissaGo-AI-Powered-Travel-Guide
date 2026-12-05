@@ -1,0 +1,53 @@
+{
+  "place_id": "bwp_empress_bridge",
+  "chapter_id": "story",
+  "title": "Empress Bridge",
+  "version": 1,
+  "source_hash": "7e523ea90b1cb02bf843e567e9335952195c165666792af688ca9069c291d233",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Empress Bridge, also known as Adamwahan Bridge, is a railway bridge over the Sutlej River.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It provides a rail link between Punjab and Sindh.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is named after Queen Victoria who held the title of Empress of India.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Empress Bridge",
+      "url": "https://en.wikipedia.org/wiki/Empress_Bridge",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "795057d64af9d37e"
+}

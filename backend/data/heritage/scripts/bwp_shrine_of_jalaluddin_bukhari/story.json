@@ -1,0 +1,53 @@
+{
+  "place_id": "bwp_shrine_of_jalaluddin_bukhari",
+  "chapter_id": "story",
+  "title": "shrine of Jalaluddin Bukhari",
+  "version": 1,
+  "source_hash": "5306a2d02bf6f46a0b1ee995892a2e725f12cc3e4391dc23f06fc2bcfb17a168",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is shrine of Jalaluddin Bukhari.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Shrine of Jalaluddin Bukhari is the shrine of Jalaluddin Surkh-Posh Bukhari.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located in Uch Sharif in present-day Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is one of the five monuments in Uch, Pakistan which are on the tentative list of the UNESCO World Heritage Sites.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of shrine of Jalaluddin Bukhari.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: shrine of Jalaluddin Bukhari",
+      "url": "https://en.wikipedia.org/wiki/Shrine_of_Jalaluddin_Bukhari",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "a686fca23bd81852"
+}

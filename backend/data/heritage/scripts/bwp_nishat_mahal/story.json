@@ -1,0 +1,53 @@
+{
+  "place_id": "bwp_nishat_mahal",
+  "chapter_id": "story",
+  "title": "Nishat Mahal",
+  "version": 1,
+  "source_hash": "557a5dc8d5cdc7e5290bf80f0df66e30cc2f5e1ef7233477e15ac92510bef810",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Nishat Mahal.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Nishat Mahal is an early twentieth-century palace in Bahawalpur, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was built between 1905 and 1911 for Nawab Muhammad Bahawal Khan V inside the walled Bahawalgarh Palace Complex.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The residence, together with the adjacent Darbar Mahal and Farrukh Palace, has been under a long-term lease to the Pakistan Army since 1966 and therefore stands within the restricted Bahawalpur Cantonment.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Nishat Mahal",
+      "url": "https://en.wikipedia.org/wiki/Nishat_Mahal",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "5f098e878b6cfdf1"
+}

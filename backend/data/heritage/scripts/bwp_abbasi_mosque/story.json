@@ -1,0 +1,47 @@
+{
+  "place_id": "bwp_abbasi_mosque",
+  "chapter_id": "story",
+  "title": "Abbasi Mosque",
+  "version": 1,
+  "source_hash": "da5b2f6a72d92820b81623139384d1367fa6559a03f9130d2798be28d567c5ef",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Abbasi Mosque.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Abbasi Mosque, or Derawar Mosque, and locally known as Jamia Masjid-e-Abbasi, is a mosque located close to Derawar Fort in Yazman Tehsil, in the Cholistan Desert in Bahawalpur District, in the Punjab, province of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The mosque can accommodate 10,000 worshippers.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Abbasi Mosque.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Abbasi Mosque",
+      "url": "https://en.wikipedia.org/wiki/Abbasi_Mosque",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "9943526139fad23b"
+}

@@ -1,0 +1,53 @@
+{
+  "place_id": "bwp_noor_mahal",
+  "chapter_id": "story",
+  "title": "Noor Mahal",
+  "version": 1,
+  "source_hash": "8c10d9734250ba482f60840328735efedc3f187e7e4a3a10dcd897760775f57d",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Noor Mahal is a historic royal palace located in Bahawalpur, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was constructed in the 1870s by the princely state of Bahawalpur, and served as the residence and workplace of the Nawab.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is currently owned by the Ministry of Defense under the management of the Army Secretariat.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Noor Mahal",
+      "url": "https://en.wikipedia.org/wiki/Noor_Mahal",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "82c88dd47fec33c1"
+}

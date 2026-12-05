@@ -1,0 +1,65 @@
+{
+  "place_id": "bwp_bahawalpur_zoo",
+  "chapter_id": "story",
+  "title": "Bahawalpur Zoo",
+  "version": 1,
+  "source_hash": "f2413c228b2263e230c0ba298d638f744bf1904dab5af04cc0000f80f2c7054d",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Bahawalpur Zoo is a 25-acre zoological garden in Bahawalpur, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was established in 1942.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is managed by the Government of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The zoo has occasionally bred and supplied wild cats, such as Asiatic lions and Bengal tigers, to other zoos in the country.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It also has an aquarium and zoological museum with stuffed birds, reptiles and mammals.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Bahawalpur Zoo",
+      "url": "https://en.wikipedia.org/wiki/Bahawalpur_Zoo",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "c26811604f929ef3"
+}
