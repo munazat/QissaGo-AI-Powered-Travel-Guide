@@ -1,2 +1,5 @@
 test,module,status,duration_s
-test_password_reset_table_exists,test_password_reset,passed,0.008
+test_dev_mode_logs_code_without_smtp,test_email,passed,0.0
+test_prod_without_smtp_does_not_log_code,test_email,passed,0.0
+test_sends_over_smtp,test_email,passed,0.012
+test_smtp_failure_returns_false,test_email,passed,0.001
