@@ -25,14 +25,19 @@ SEED = BACKEND_DIR / "data" / "seed"
 
 
 def poi_texts() -> dict[str, dict]:
-    """QissaGo's own places data, for sub-chapters that cite it."""
+    """QissaGo's own places data, as the app sees it (same rule as scripts/seed_db.py): the place's
+    description from pois.csv, replaced by the Wikipedia summary in media.csv when there is one."""
     with (SEED / "pois.csv").open(encoding="utf-8", newline="") as f:
-        names = {r["id"]: r["name"] for r in csv.DictReader(f)}
-    with (SEED / "media.csv").open(encoding="utf-8", newline="") as f:
-        return {
-            r["id"]: {"name": names.get(r["id"], r["id"]), "description": r["description"], "wiki_url": r["wiki_url"]}
-            for r in csv.DictReader(f)
+        places = {
+            r["id"]: {"name": r["name"], "description": r["description"], "wiki_url": ""} for r in csv.DictReader(f)
         }
+    with (SEED / "media.csv").open(encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            if r["id"] in places:  # media.csv also holds cities ("city:lahore"); only places are narrated
+                if r["description"]:
+                    places[r["id"]]["description"] = r["description"]
+                places[r["id"]]["wiki_url"] = r["wiki_url"]
+    return places
 
 
 def main() -> None:
