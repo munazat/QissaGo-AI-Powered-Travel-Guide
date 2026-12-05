@@ -26,6 +26,15 @@ from app.services.llm import FakeLLM
 
 API = "/api/v1"
 
+
+@pytest.fixture(autouse=True)
+def no_committed_audio(monkeypatch):
+    """API tests decide what audio exists; the committed recordings list is tested on its own."""
+    from app.api import heritage as heritage_api
+
+    monkeypatch.setattr(heritage_api, "_synced", True)
+
+
 # ----------------------------------------------------------------------------- catalogue
 
 
@@ -251,3 +260,29 @@ def test_openings_vary_and_reframing_versions_the_script():
     s.sentences[0] = {"text": "The builder hummed softly.", "origin": "model", "role": "hook", "pause_ms": 900}
     fixed = reframe(s, PLACE, PLACE.chapters[0])
     assert fixed.version == 2 and fixed.sentences[0]["origin"] == "persona"
+
+
+# ----------------------------------------------------------------------------- committed audio
+
+
+def test_committed_recordings_are_registered_once_and_only_if_present(tmp_path, monkeypatch, audio_rows):
+    from app.heritage import audio_manifest as am
+
+    monkeypatch.setattr(am, "BACKEND_DIR", tmp_path)
+    present = tmp_path / "static/audio/narration/x/v1-heart.mp3"
+    present.parent.mkdir(parents=True)
+    present.write_bytes(b"mp3")
+    entry = {"target": "lahore_fort/picture_wall", "script_version": 9, "voice_id": "heart", "provider": "kokoro",
+             "text_hash": "h", "path": "/static/audio/narration/x/v1-heart.mp3", "duration_ms": 5000,
+             "size_bytes": 3, "segments": [{"start_ms": 0, "end_ms": 4000}]}  # fmt: skip
+    missing = {**entry, "voice_id": "george", "path": "/static/audio/narration/x/v1-george.mp3"}
+    manifest = tmp_path / "audio_manifest.json"
+    manifest.write_text(json.dumps({"audio": [entry, missing]}), encoding="utf-8")
+    with SessionLocal() as db:
+        assert am.sync_manifest(db, manifest) == 1  # the george file is not on this machine
+        assert am.sync_manifest(db, manifest) == 0  # already registered
+        row = db.query(AudioAsset).filter_by(target="lahore_fort/picture_wall", script_version=9).one()
+        assert row.status == "ready" and row.segments == entry["segments"]
+        out = tmp_path / "out.json"
+        assert am.export_manifest(db, out) == 1
+        assert json.loads(out.read_text())["audio"][0]["voice_id"] == "heart"
