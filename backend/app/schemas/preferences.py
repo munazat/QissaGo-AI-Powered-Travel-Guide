@@ -22,6 +22,13 @@ MAX_DAYS = 7
 REQUIRED_FIELDS = ["city", "days", "start_date", "group_type", "budget"]
 
 
+class CityDays(BaseModel):
+    """One city of a multi-city trip."""
+
+    city: str
+    days: int | None = Field(default=None, ge=1, le=MAX_DAYS)
+
+
 class TripPreferences(BaseModel):
     """Everything is optional while chatting; the clarification handler asks for what's missing."""
 
@@ -53,6 +60,11 @@ class TripPreferences(BaseModel):
     budget_scope: BudgetScope | None = None
     travel_mode_answered: bool = False
     food_pref: str | None = None  # desi, fast food, vegetarian, chinese, cafe, anything
+    multi: list[CityDays] = []  # two or more cities, in travel order; city = the first one
+
+    def multi_missing(self) -> str | None:
+        """The first city of a multi-city trip whose number of days is still unknown."""
+        return next((c.city for c in self.multi if c.days is None), None)
 
     def missing(self) -> list[str]:
         out = []

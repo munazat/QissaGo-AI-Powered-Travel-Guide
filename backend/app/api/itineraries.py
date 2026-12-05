@@ -8,6 +8,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.agents.multi_city import run_multi
 from app.agents.orchestrator import Orchestrator
 from app.db.models import AgentRun, ChatSession, City, Itinerary, User
 from app.db.session import get_db
@@ -76,13 +77,16 @@ def generate(
         raise HTTPException(400, "The start date has already passed")
 
     try:
-        result = Orchestrator().run(prefs, cat)
+        if len(prefs.multi) >= 2:
+            result = run_multi(prefs, cat)
+        else:
+            result = Orchestrator().run(prefs, cat)
+            add_extras(result["plans"], result["prefs"])
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
-    add_extras(result["plans"], result["prefs"])
 
     batch_id = uuid.uuid4().hex
-    city_name = cat.cities[prefs.city]["name"]
+    city_name = " + ".join(cat.cities[c.city]["name"] for c in prefs.multi) or cat.cities[prefs.city]["name"]
     saved: list[Itinerary] = []
     for p in result["plans"]:
         plan = {**p["plan"], "label": p["label"], "image": p["image"]}
