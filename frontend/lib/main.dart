@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/app_state.dart';
+import 'core/narration_player.dart';
 import 'screens/auth_screen.dart';
 import 'screens/shell.dart';
 import 'theme.dart';
@@ -11,7 +12,11 @@ void main() {
   runApp(
     ChangeNotifierProvider(
       create: (_) => AppState()..init(),
-      child: const QissaGoApp(),
+      child: ChangeNotifierProvider(
+        // One narration player for the whole app, so playback survives moving between screens.
+        create: (context) => NarrationPlayer(context.read<AppState>().api)..restoreVoice(),
+        child: const QissaGoApp(),
+      ),
     ),
   );
 }
