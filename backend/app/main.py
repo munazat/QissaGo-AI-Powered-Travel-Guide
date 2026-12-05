@@ -13,7 +13,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, chat, itineraries, meta, password_reset, replanning
+from app.api import auth, chat, itineraries, meta, password_reset, places, replanning
 from app.core.config import BACKEND_DIR, get_settings
 from app.db.session import create_tables
 
@@ -38,6 +38,7 @@ API = "/api/v1"
 app.include_router(auth.router, prefix=API)
 app.include_router(password_reset.router, prefix=API)
 app.include_router(meta.router, prefix=API)
+app.include_router(places.router, prefix=API)
 app.include_router(chat.router, prefix=API)
 app.include_router(itineraries.router, prefix=API)
 app.include_router(replanning.router, prefix=API)

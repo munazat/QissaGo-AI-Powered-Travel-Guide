@@ -1,19 +1,20 @@
 test,module,status,duration_s
-test_hotels_nearest_first_with_estimates,test_nearby,passed,0.005
-test_hotel_tier_filter[budget-names0],test_nearby,passed,0.001
-test_hotel_tier_filter[mid-names1],test_nearby,passed,0.002
-test_hotel_tier_filter[luxury-names2],test_nearby,passed,0.002
-test_no_hotels_found,test_nearby,passed,0.002
-test_overpass_down_uses_nominatim,test_nearby,passed,1.003
-test_offline_without_cache_raises,test_nearby,passed,0.0
-test_offline_uses_stale_cache,test_nearby,passed,0.018
-test_fresh_cache_skips_network,test_nearby,passed,0.016
-test_live_osm_off_never_calls_network,test_nearby,passed,0.0
-test_food_meal_prices_by_type,test_nearby,passed,0.001
-test_food_preference[desi-Tikka House],test_nearby,passed,0.001
-test_food_preference[fast food-Burger Point],test_nearby,passed,0.002
-test_food_preference[vegetarian-Green Cafe],test_nearby,passed,0.001
-test_food_preference[anything-Tikka House],test_nearby,passed,0.001
-test_food_preference_without_match_returns_all,test_nearby,passed,0.002
-test_geocode,test_nearby,passed,0.001
-test_geocode_empty_or_unknown,test_nearby,passed,0.001
+test_needs_login,test_places_api,passed,0.185
+test_gps_in_islamabad,test_places_api,passed,0.154
+test_gps_between_cities_is_not_in_city,test_places_api,passed,0.104
+test_gps_outside_pakistan_has_no_city,test_places_api,passed,0.095
+test_typed_city_with_typos[Lahore-lahore],test_places_api,passed,0.088
+test_typed_city_with_typos[karachii-karachi],test_places_api,passed,0.118
+test_typed_city_with_typos[isb-islamabad],test_places_api,passed,0.172
+test_typed_address_uses_geocoder,test_places_api,passed,0.12
+test_unknown_place,test_places_api,passed,0.108
+test_location_bad_input[body0],test_places_api,passed,0.113
+test_location_bad_input[body1],test_places_api,passed,0.103
+test_location_bad_input[body2],test_places_api,passed,0.108
+test_location_bad_input[body3],test_places_api,passed,0.121
+test_address_search_offline,test_places_api,passed,0.112
+test_hotels_endpoint,test_places_api,passed,0.141
+test_hotels_bad_tier_or_city,test_places_api,passed,0.224
+test_food_endpoint,test_places_api,passed,0.109
+test_nearby_offline_gives_clear_message,test_places_api,passed,0.208
+test_nearest_city_helper,test_places_api,passed,0.001
