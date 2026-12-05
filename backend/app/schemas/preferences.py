@@ -11,13 +11,22 @@ GroupType = Literal["solo", "couple", "family", "friends"]
 Pace = Literal["relaxed", "balanced", "packed"]
 Need = Literal["kids", "elderly", "indoor", "late_start", "no_stay"]
 TravellerType = Literal["local", "foreign"]
-TravelMode = Literal["bus", "car"]
+TravelMode = Literal["bus", "car", "taxi"]  # bus = public transport
+HotelTier = Literal["budget", "mid", "luxury"]
+BudgetScope = Literal["all", "places_food"]  # what the budget has to pay for
 
 DEFAULT_GROUP_SIZE = {"solo": 1, "couple": 2, "family": 4, "friends": 4}
 MAX_DAYS = 7
 
 # Required before plans can be made, in the order the chatbot asks for them.
 REQUIRED_FIELDS = ["city", "days", "start_date", "group_type", "budget"]
+
+
+class CityDays(BaseModel):
+    """One city of a multi-city trip."""
+
+    city: str
+    days: int | None = Field(default=None, ge=1, le=MAX_DAYS)
 
 
 class TripPreferences(BaseModel):
@@ -38,6 +47,24 @@ class TripPreferences(BaseModel):
     traveller_type: TravellerType = "local"  # foreign visitors pay foreign entry fees
     home_city: str | None = None  # optional: add the road trip from this city
     travel_mode: TravelMode = "bus"
+    # Asked after the main details, one question at a time
+    current_city: str | None = None  # from the device location
+    current_lat: float | None = None
+    current_lon: float | None = None
+    start_answered: bool = False
+    stay_name: str | None = None
+    stay_lat: float | None = None
+    stay_lon: float | None = None
+    stay_answered: bool = False
+    hotel_tier: HotelTier | None = None
+    budget_scope: BudgetScope | None = None
+    travel_mode_answered: bool = False
+    food_pref: str | None = None  # desi, fast food, vegetarian, chinese, cafe, anything
+    multi: list[CityDays] = []  # two or more cities, in travel order; city = the first one
+
+    def multi_missing(self) -> str | None:
+        """The first city of a multi-city trip whose number of days is still unknown."""
+        return next((c.city for c in self.multi if c.days is None), None)
 
     def missing(self) -> list[str]:
         out = []
@@ -70,3 +97,9 @@ class PreferencesPatch(BaseModel):
     traveller_type: TravellerType | None = None
     home_city: str | None = None
     travel_mode: TravelMode | None = None
+    current_city: str | None = None
+    current_lat: float | None = Field(default=None, ge=-90, le=90)
+    current_lon: float | None = Field(default=None, ge=-180, le=180)
+    hotel_tier: HotelTier | None = None
+    budget_scope: BudgetScope | None = None
+    food_pref: str | None = Field(default=None, max_length=30)

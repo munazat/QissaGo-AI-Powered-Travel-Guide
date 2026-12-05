@@ -12,6 +12,7 @@ os.environ["DATABASE_URL"] = os.environ.get(
 )
 os.environ["LLM_PROVIDER"] = "none"
 os.environ["LIVE_WEATHER"] = "false"
+os.environ["LIVE_OSM"] = "false"  # tests never call OpenStreetMap
 
 import datetime as dt  # noqa: E402
 
@@ -24,6 +25,15 @@ from app.main import app  # noqa: E402
 from app.services.catalog import load_catalog  # noqa: E402
 from app.services.llm import NoLLM  # noqa: E402
 from scripts.seed_db import seed  # noqa: E402
+
+pytest_plugins = ["tests.results_csv"]
+
+import tempfile  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from app.services import osm  # noqa: E402
+
+osm.CACHE_DIR = Path(tempfile.mkdtemp()) / "osm"  # never read the developer's cache
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -66,7 +76,7 @@ def auth(client) -> dict:
     _counter["n"] += 1
     r = client.post(
         "/api/v1/auth/register",
-        json={"name": "Test User", "email": f"user{_counter['n']}@example.com", "password": "secret123"},
+        json={"name": "Test User", "email": f"user{_counter['n']}@example.com", "password": "Secret@123"},
     )
     assert r.status_code == 201, r.text
     return {"Authorization": f"Bearer {r.json()['token']}"}

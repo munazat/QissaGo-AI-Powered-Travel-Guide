@@ -32,6 +32,13 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Test
-        run: flutter test --coverage
+        shell: bash  # pipefail: a failing test fails the job
+        run: flutter test --coverage --machine | dart run tool/results_csv.dart
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-test-results
+          path: test_results/frontend_*.csv
       - name: Build web
         run: flutter build web --release

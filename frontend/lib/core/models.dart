@@ -249,6 +249,9 @@ class PlanDay {
   final double km;
   final int travelMinutes;
   final int cost;
+  final String directions;
+  final String city;
+  final List<NearbyPlace> food;
 
   const PlanDay({
     required this.day,
@@ -260,6 +263,9 @@ class PlanDay {
     required this.km,
     required this.travelMinutes,
     required this.cost,
+    this.directions = '',
+    this.city = '',
+    this.food = const [],
   });
 
   List<PlanItem> get stops => items.where((i) => i.isStop).toList();
@@ -270,6 +276,9 @@ class PlanDay {
         weekday: _str(j['weekday']),
         weather: Weather.fromJson((j['weather'] as Map? ?? {}).cast<String, dynamic>()),
         items: (j['items'] as List? ?? []).map((e) => PlanItem.fromJson((e as Map).cast<String, dynamic>())).toList(),
+        directions: _str(j['directions']),
+        city: _str(j['city']),
+        food: NearbyPlace.list(j['food']),
         routeUrl: _str(j['route_url']),
         km: _double(j['km']),
         travelMinutes: _int(j['travel_minutes']),
@@ -293,6 +302,8 @@ class Totals {
   final String homeCity;
   final String travelMode;
   final String travellerType;
+  final String budgetScope;
+  final List<DayCost> perDay;
 
   const Totals({
     required this.entries,
@@ -310,6 +321,8 @@ class Totals {
     this.homeCity = '',
     this.travelMode = 'bus',
     this.travellerType = 'local',
+    this.budgetScope = 'all',
+    this.perDay = const [],
   });
 
   factory Totals.fromJson(Map<String, dynamic> j) => Totals(
@@ -326,9 +339,51 @@ class Totals {
         jeepDays: _int(j['jeep_days']),
         travelToCity: _int(j['travel_to_city']),
         homeCity: _str(j['home_city']),
-        travelMode: j['travel_mode'] == 'car' ? 'car' : 'bus',
+        travelMode: const ['car', 'taxi'].contains(j['travel_mode']) ? j['travel_mode'] as String : 'bus',
         travellerType: j['traveller_type'] == 'foreign' ? 'foreign' : 'local',
+        budgetScope: j['budget_scope'] == 'places_food' ? 'places_food' : 'all',
+        perDay: (j['per_day'] as List? ?? []).map((e) => DayCost(_int((e as Map)['day']), _int(e['total']))).toList(),
       );
+}
+
+class DayCost {
+  final int day;
+  final int total;
+
+  const DayCost(this.day, this.total);
+}
+
+/// A hotel or food place from OpenStreetMap. Prices are estimates.
+class NearbyPlace {
+  final String name;
+  final String kind;
+  final double km;
+  final int price;
+  final String tier;
+  final String mapUrl;
+
+  const NearbyPlace({
+    required this.name,
+    required this.kind,
+    required this.km,
+    required this.price,
+    this.tier = '',
+    this.mapUrl = '',
+  });
+
+  bool get isHotel => tier.isNotEmpty;
+
+  factory NearbyPlace.fromJson(Map<String, dynamic> j) => NearbyPlace(
+        name: _str(j['name']),
+        kind: _str(j['kind']),
+        km: _double(j['km']),
+        price: _int(j['price_per_night'] ?? j['meal_pp']),
+        tier: _str(j['tier']),
+        mapUrl: _str(j['map']),
+      );
+
+  static List<NearbyPlace> list(Object? raw) =>
+      (raw as List? ?? []).map((e) => NearbyPlace.fromJson((e as Map).cast<String, dynamic>())).toList();
 }
 
 class Itinerary {
@@ -403,6 +458,14 @@ class Itinerary {
   }
 
   String get weatherSource => _str(plan['weather_source']);
+
+  String get overview => _str(plan['overview']);
+
+  List<NearbyPlace> get hotels => NearbyPlace.list(plan['hotels']);
+
+  List<NearbyPlace> get onTheWay => NearbyPlace.list(plan['on_the_way']);
+
+  String get extrasNote => _str(plan['extras_note']);
 }
 
 class ReplanResult {
