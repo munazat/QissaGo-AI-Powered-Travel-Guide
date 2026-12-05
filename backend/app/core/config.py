@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     # Live weather from Open-Meteo (free, no key). Set false to always use seasonal estimates.
     live_weather: bool = True
 
+    # OpenStreetMap (free): hotels, food and addresses. Results are cached on disk.
+    live_osm: bool = True
+    osm_timeout_seconds: float = 20.0
+
     # "dev" prints reset codes in the log when SMTP is not set; use "prod" on a server
     app_env: str = "dev"
 

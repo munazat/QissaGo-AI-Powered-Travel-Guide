@@ -31,3 +31,5 @@ frontend/android/app/release/
 .vscode/
 .DS_Store
 Thumbs.db
+# OpenStreetMap API cache
+backend/data/cache/
