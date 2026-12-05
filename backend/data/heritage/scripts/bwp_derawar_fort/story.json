@@ -1,0 +1,53 @@
+{
+  "place_id": "bwp_derawar_fort",
+  "chapter_id": "story",
+  "title": "Derawar Fort",
+  "version": 1,
+  "source_hash": "b5a89702165933d9284c9641abc48a6f6d47ecab0f9689dfd8d8d6878f50b75f",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Derawar Fort is a fortress located in the Cholistan Desert of Punjab, Pakistan, specifically within the Yazman Tehsil of the Bahawalpur District.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Forty bastions of Derawar are visible from many miles in the Cholistan, approximately 20 km south of the city of Ahmedpur East.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The walls have a perimeter of 1500 metres and stand up to thirty metres high.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Derawar Fort",
+      "url": "https://en.wikipedia.org/wiki/Derawar_Fort",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "e1b2d2fd18c18f1e"
+}

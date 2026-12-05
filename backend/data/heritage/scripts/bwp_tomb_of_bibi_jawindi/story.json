@@ -1,0 +1,41 @@
+{
+  "place_id": "bwp_tomb_of_bibi_jawindi",
+  "chapter_id": "story",
+  "title": "tomb of Bibi Jawindi",
+  "version": 1,
+  "source_hash": "d963a80263bca31ebb2b22d76fc770edd0af0e55f3cd7d37bb88bd76bbaa6f97",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The tomb of Bibi Jawindi is one of the five monuments in Uch Sharif, Punjab, Pakistan, that are on the tentative list of the UNESCO World Heritage Sites.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: tomb of Bibi Jawindi",
+      "url": "https://en.wikipedia.org/wiki/Tomb_of_Bibi_Jawindi",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "c5ffe8a367eb0c9e"
+}

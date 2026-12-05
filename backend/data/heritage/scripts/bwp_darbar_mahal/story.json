@@ -1,0 +1,65 @@
+{
+  "place_id": "bwp_darbar_mahal",
+  "chapter_id": "story",
+  "title": "Darbar Mahal",
+  "version": 1,
+  "source_hash": "4e4aa94c56eda88ac45462d02c759b8d26e1c74ee685cd0ecd45e3b4315421b4",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Darbar Mahal is a palace in Bahawalpur, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was built to hold courtly events and government offices of the former princely state of Bahawalpur.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The palace sits in a 75-acre garden.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The entire palace complex was leased to the armed forces beginning in 1966.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It currently serves as the Headquarters of 35 Infantry Division of Pakistan Army and is not open to the general public.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Darbar Mahal",
+      "url": "https://en.wikipedia.org/wiki/Darbar_Mahal",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "5ddd4aa8d20775e8"
+}

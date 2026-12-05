@@ -1,0 +1,53 @@
+{
+  "place_id": "bwp_shrine_of_nuriya",
+  "chapter_id": "story",
+  "title": "Shrine of Nuriya",
+  "version": 1,
+  "source_hash": "5d9c315b54bc3b79dff30ea094814caf257885a0c1bf0ae9f39dafae25cb0964",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Shrine of Nuriya is the shrine of Ustad Nuriya, an Islamic saint.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located in Uch in present-day Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is one of the five monuments in Uch Sharif, Pakistan which are on the tentative list of the UNESCO World Heritage Sites.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Shrine of Nuriya",
+      "url": "https://en.wikipedia.org/wiki/Shrine_of_Nuriya",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "fe79163dc4eaf078"
+}
