@@ -16,12 +16,25 @@ from sqlalchemy.orm import Session
 from app.db.models import User
 from app.db.session import get_db
 from app.heritage import service
+from app.heritage.audio_manifest import sync_manifest
 from app.heritage.catalog import MIN_POI_SOURCE, covered_pois, load_catalog, poi_place
 from app.heritage.voices import Voice, load_voices
 
 from .deps import current_user
 
 router = APIRouter(tags=["heritage"])
+
+_synced = False
+
+
+def audio_db(db: Session = Depends(get_db)) -> Session:
+    """The database session, with committed recordings (audio_manifest.json) registered once per
+    server process - so audio pulled from GitHub plays without running the generator."""
+    global _synced
+    if not _synced:
+        sync_manifest(db)
+        _synced = True
+    return db
 
 
 def _voice(voice_id: str | None) -> Voice:
@@ -42,12 +55,12 @@ def _place(db: Session, place_id: str):
 
 
 @router.get("/narration/voices")
-def voices(_: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+def voices(_: User = Depends(current_user), db: Session = Depends(audio_db)) -> dict:
     return service.voices_out(db, load_voices())
 
 
 @router.get("/heritage/trails")
-def trails(_: User = Depends(current_user), db: Session = Depends(get_db)) -> list[dict]:
+def trails(_: User = Depends(current_user), db: Session = Depends(audio_db)) -> list[dict]:
     catalog = load_catalog()
     pois = service.poi_index(db)
     return [
@@ -64,7 +77,7 @@ def trails(_: User = Depends(current_user), db: Session = Depends(get_db)) -> li
 
 @router.get("/heritage/places")
 def places(
-    city: str | None = Query(None, max_length=40), _: User = Depends(current_user), db: Session = Depends(get_db)
+    city: str | None = Query(None, max_length=40), _: User = Depends(current_user), db: Session = Depends(audio_db)
 ) -> list[dict]:
     """QissaGo places not covered by a trail, each narrated as a one-chapter story."""
     catalog = load_catalog()
@@ -81,7 +94,7 @@ def places(
 
 @router.get("/heritage/places/{place_id}")
 def place(
-    place_id: str, voice: str | None = None, _: User = Depends(current_user), db: Session = Depends(get_db)
+    place_id: str, voice: str | None = None, _: User = Depends(current_user), db: Session = Depends(audio_db)
 ) -> dict:
     catalog, p, pois = _place(db, place_id)
     return service.place_detail(db, catalog, p, pois, _voice(voice))
@@ -93,7 +106,7 @@ def chapter(
     chapter_id: str,
     voice: str | None = None,
     _: User = Depends(current_user),
-    db: Session = Depends(get_db),
+    db: Session = Depends(audio_db),
 ) -> dict:
     _, p, _ = _place(db, place_id)
     out = service.chapter_detail(db, p, chapter_id, _voice(voice))
@@ -108,7 +121,7 @@ def request_audio(
     chapter_id: str,
     voice: str | None = None,
     _: User = Depends(current_user),
-    db: Session = Depends(get_db),
+    db: Session = Depends(audio_db),
 ) -> dict:
     _, p, _ = _place(db, place_id)
     out = service.request_audio(db, p, chapter_id, _voice(voice))

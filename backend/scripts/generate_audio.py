@@ -6,9 +6,9 @@ Run from the backend folder with the TTS environment (see requirements-tts.txt):
     .venv-tts\\Scripts\\python -m scripts.generate_audio --voices heart --places   # every QissaGo place
     .venv-tts\\Scripts\\python -m scripts.generate_audio --pending              # what users asked for
 
-Audio goes to static/audio/ (not committed; run this again to rebuild it) and every file is
-recorded in the audio_assets table with its script version, voice, duration, size and the
-start/end of each sentence. Existing audio for the same script text and voice is kept.
+Audio goes to static/audio/ and every file is recorded in the audio_assets table with its script version, voice, duration, size and the
+start/end of each sentence. Existing audio for the same script text and voice is kept. The list of
+recordings is written to data/narration/audio_manifest.json, so committed audio plays on any machine.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ from sqlalchemy import select
 from app.core.config import BACKEND_DIR
 from app.db.models import AudioAsset, Poi
 from app.db.session import SessionLocal, create_tables
+from app.heritage.audio_manifest import export_manifest
 from app.heritage.catalog import MIN_POI_SOURCE, load_catalog, poi_place
 from app.heritage.scripts import Script, load_script
 from app.heritage.voices import Voice, load_voices, provider_for, spoken_text
@@ -167,6 +168,9 @@ def main() -> None:
             done += 1
             print(f"  [{done}/{len(jobs)}] {target} v{script.version} {voice.id}: {row.status} "
                   f"{row.duration_ms / 1000:.0f} s audio ({time.perf_counter() - started:.0f} s) {row.error}")  # fmt: skip
+
+        # Keep the committed list of recordings in step, so the audio works after a git pull.
+        print(f"  {export_manifest(db)} recordings listed in data/narration/audio_manifest.json")
 
 
 if __name__ == "__main__":
