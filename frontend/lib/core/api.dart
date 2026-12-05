@@ -82,6 +82,10 @@ class ApiClient {
   // ---------------------------------------------------------------- data
   Future<Meta> meta() async => Meta.fromJson(await get('/meta'));
 
+  // ---------------------------------------------------------------- places
+  Future<Map<String, dynamic>> resolveLocation(double lat, double lon) async =>
+      (await post('/location/resolve', {'lat': lat, 'lon': lon}) as Map).cast<String, dynamic>();
+
   // ---------------------------------------------------------------- chat
   Future<ChatTurn> startChat() async => ChatTurn.fromJson(await post('/chat/sessions'));
 

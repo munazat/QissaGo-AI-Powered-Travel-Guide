@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/app_state.dart';
 import '../core/format.dart';
+import '../core/location.dart';
 import '../core/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -26,6 +27,7 @@ class _ChatScreenState extends State<ChatScreen> {
   ChatTurn? _turn;
   bool _waiting = false;
   String? _error;
+  Map<String, dynamic>? _location; // sent with the first answer
 
   @override
   void initState() {
@@ -57,6 +59,22 @@ class _ChatScreenState extends State<ChatScreen> {
     } finally {
       if (mounted) setState(() => _waiting = false);
     }
+    _findLocation();
+  }
+
+  /// Where the user is now; without it the chat asks for the starting city.
+  Future<void> _findLocation() async {
+    final api = context.read<AppState>().api;
+    final point = await locate();
+    if (point == null) return;
+    try {
+      final place = await api.resolveLocation(point.lat, point.lon);
+      _location = {
+        'current_lat': point.lat,
+        'current_lon': point.lon,
+        if (place['city_id'] != null && place['in_city'] == true) 'current_city': place['city_id'],
+      };
+    } catch (_) {}
   }
 
   void _toBottom() {
@@ -83,7 +101,10 @@ class _ChatScreenState extends State<ChatScreen> {
     _input.clear();
     _toBottom();
     try {
-      final next = await context.read<AppState>().api.sendChat(turn.sessionId, text: text, patch: patch);
+      final send = {...?_location, ...?patch};
+      _location = null;
+      final next =
+          await context.read<AppState>().api.sendChat(turn.sessionId, text: text, patch: send.isEmpty ? null : send);
       if (!mounted) return;
       setState(() {
         _turn = next;
