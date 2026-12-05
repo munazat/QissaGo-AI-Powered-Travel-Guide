@@ -6,9 +6,10 @@ import '../core/models.dart';
 import '../widgets/common.dart';
 
 class ReplanScreen extends StatefulWidget {
-  const ReplanScreen({super.key, required this.itinerary});
+  const ReplanScreen({super.key, required this.itinerary, this.onApplied});
 
   final Itinerary itinerary;
+  final VoidCallback? onApplied;
 
   @override
   State<ReplanScreen> createState() => _ReplanScreenState();
@@ -88,11 +89,23 @@ class _ReplanScreenState extends State<ReplanScreen> {
       final preview = await api.previewReplan(widget.itinerary.id, text);
       if (!mounted) return;
       final affected = (preview.diff['affected_days'] as List? ?? []).join(', ');
+      final changes = [
+        if (affected.isNotEmpty) 'Days to update: $affected',
+        for (final (key, label) in [
+          ('removed', 'Remove'),
+          ('added', 'Add'),
+          ('moved', 'Move'),
+          ('visited', 'Mark visited')
+        ])
+          if (preview.diff[key] case final List names when names.isNotEmpty) '$label: ${names.join(', ')}',
+        if (preview.diff['budget_amount'] case final int budget) 'Remaining budget: Rs $budget',
+        'Completed stops stay locked.',
+      ];
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Apply this change?'),
-          content: Text('This will rebuild the remaining schedule for day(s) $affected. Completed stops stay locked.'),
+          content: Text(changes.join('\n')),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
             FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Apply')),
@@ -101,6 +114,7 @@ class _ReplanScreenState extends State<ReplanScreen> {
       );
       if (confirmed != true) return;
       final result = await api.replan(widget.itinerary.id, text);
+      widget.onApplied?.call();
       if (mounted) {
         final affected = (result.diff['affected_days'] as List? ?? []).join(', ');
         setState(() {
@@ -223,8 +237,11 @@ class _ReplanScreenState extends State<ReplanScreen> {
                           : IconButton(
                               tooltip: 'Use suggestion',
                               icon: const Icon(Icons.arrow_forward),
-                              onPressed: () =>
-                                  _input.text = 'remove stop ${suggestion['stop_id']} on day ${suggestion['day']}',
+                              onPressed: () {
+                                final day = suggestion['day'];
+                                _input.text = 'remove stop ${suggestion['stop_id']} on day $day; '
+                                    'then add ${suggestion['suggested_place_id']} on day $day';
+                              },
                             ),
                     ),
                   ),
