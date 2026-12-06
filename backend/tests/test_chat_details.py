@@ -23,6 +23,7 @@ def base(**kw):
         group_size=2,
         budget=150_000,
         interests_answered=True,
+        more_answered=True,
     )
     return TripPreferences(**{**p, **kw})
 

@@ -10,7 +10,9 @@ from app.services.llm import NoLLM
 
 TODAY = dt.date(2026, 10, 13)
 # answers to the trip-detail questions asked before confirming
-DETAILS = ["Already there", "Recommend for me", "Budget", "Everything", "Public transport", "Anything"]
+START = ["Already there", "Only this city"]  # asked right after the city
+STAY = ["Recommend for me", "Budget", "Everything", "Public transport"]  # asked before the budget
+DETAILS = [*START, *STAY, "Anything"]
 
 
 def chat(catalog, messages, prefs=None, awaiting="city"):
@@ -30,21 +32,28 @@ def test_greeting_offers_cities(catalog):
 
 
 def test_asks_for_missing_fields_in_order(catalog):
-    t = chat(catalog, ["Lahore"])
-    assert t.awaiting == "days"
-    t = chat(catalog, ["Lahore", "3 days"])
-    assert t.awaiting == "start_date"
-    t = chat(catalog, ["Lahore", "3 days", "tomorrow"])
-    assert t.awaiting == "group_type"
-    t = chat(catalog, ["Lahore", "3 days", "tomorrow", "Family"])
-    assert t.awaiting == "group_size"
-    t = chat(catalog, ["Lahore", "3 days", "tomorrow", "Family", "5 people"])
-    assert t.awaiting == "budget" and len(t.suggestions) == 3
-    t = chat(catalog, ["Lahore", "3 days", "tomorrow", "Family", "5 people", "100k"])
-    assert t.awaiting == "interests"
-    t = chat(catalog, ["Lahore", "3 days", "tomorrow", "Family", "5 people", "100k", "Anything"])
-    assert t.awaiting == "start"
-    t = chat(catalog, ["Lahore", "3 days", "tomorrow", "Family", "5 people", "100k", "Anything", *DETAILS])
+    steps = [
+        ("Lahore", "start"),  # where the trip starts comes right after the city
+        ("Already there", "more_cities"),
+        ("Only Lahore", "days"),
+        ("3 days", "start_date"),
+        ("tomorrow", "group_type"),
+        ("Family", "group_size"),
+        ("5 people", "stay"),  # hotel and what the budget covers come before the budget
+        ("Recommend for me", "hotel_tier"),
+        ("Budget", "budget_scope"),
+        ("Everything", "travel_mode"),
+        ("Public transport", "budget"),
+        ("100k", "interests"),
+        ("Anything", "food_pref"),
+    ]
+    sent = []
+    for text, expected in steps:
+        sent.append(text)
+        t = chat(catalog, sent)
+        assert t.awaiting == expected, (text, t.reply)
+    assert len(chat(catalog, sent[:11]).suggestions) == 3  # budget suggestions
+    t = chat(catalog, [*sent, "Anything"])
     assert t.ready and t.awaiting == "confirm"
 
 
@@ -111,7 +120,7 @@ def test_button_patch_and_text_share_one_state(catalog):
     t = handle_turn(prefs, "city", catalog, TODAY, NoLLM(), patch={"city": "islamabad", "days": 2})
     t = handle_turn(t.preferences, t.awaiting, catalog, TODAY, NoLLM(), text="next saturday, solo, 30k")
     assert t.preferences.city == "islamabad" and t.preferences.group_type == "solo"
-    assert t.awaiting == "interests"
+    assert t.awaiting == "start"
 
 
 def test_change_request(catalog):
@@ -120,5 +129,5 @@ def test_change_request(catalog):
 
 
 def test_gibberish_gets_the_question_again(catalog):
-    t = chat(catalog, ["Lahore", "asdfgh"])
+    t = chat(catalog, ["Lahore", "Already there", "Only Lahore", "asdfgh"])
     assert t.reply.startswith("Sorry") and t.awaiting == "days"

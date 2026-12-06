@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass, field
 
 from app.schemas.preferences import MAX_DAYS, TripPreferences
-from app.services import osm
+from app.services import location, osm
 from app.services.catalog import Catalog
 from app.services.llm import LLM
 
@@ -34,11 +34,22 @@ class Turn:
     extracted: dict = field(default_factory=dict)
 
 
-def greeting(name: str, cat: Catalog) -> Turn:
+def greeting(name: str, cat: Catalog, lat: float | None = None, lon: float | None = None) -> Turn:
+    """First message. With the device location it says where the user is and lists the nearest cities first."""
     first = (name or "").split(" ")[0]
-    q = ask("city", TripPreferences(), cat)
+    prefs = TripPreferences()
     hello = f"Hi {first}. " if first else "Hi. "
-    return Turn(TripPreferences(), hello + "Tell me about your trip, or start with the city.", q.suggestions, "city")
+    text = "Tell me about your trip, or start with the city."
+    if lat is not None and lon is not None:
+        prefs.current_lat, prefs.current_lon = lat, lon
+        here = location.describe(cat, lat, lon)
+        if here["in_city"]:
+            prefs.current_city = here["city_id"]
+            text = f"You are in {here['city_name']}. Plan a trip here, or somewhere else?"
+        elif here["city_id"]:
+            text = f"You are near {here['city_name']}. Where would you like to go?"
+    q = ask("city", prefs, cat)
+    return Turn(prefs, hello + text, q.suggestions, "city")
 
 
 def apply_patch(prefs: TripPreferences, patch: dict) -> list[str]:
@@ -66,7 +77,7 @@ def reset_place(prefs: TripPreferences) -> None:
     """A new destination: places, hotel and start answers belonged to the old one."""
     prefs.excluded_places = []
     prefs.stay_name = prefs.stay_lat = prefs.stay_lon = None
-    prefs.stay_answered = prefs.start_answered = False
+    prefs.stay_answered = prefs.start_answered = prefs.more_answered = False
 
 
 def merge(prefs: TripPreferences, found: dict) -> list[str]:

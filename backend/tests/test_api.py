@@ -60,7 +60,7 @@ def test_chat_to_saved_plan(client, auth):
         json={"text": f"3 days in Lahore from {FUTURE}, family of 4, 90k, history"},
     ).json()
     assert t["awaiting"] == "start"
-    details = ["Already in Lahore", "Recommend for me", "Mid-range", "Everything", "Taxi", "Desi"]
+    details = ["Already in Lahore", "Only Lahore", "Recommend for me", "Mid-range", "Everything", "Taxi", "Desi"]
     for text in details:
         t = client.post(f"{API}/chat/sessions/{sid}/messages", headers=auth, json={"text": text}).json()
     assert t["ready"] and t["awaiting"] == "confirm"
@@ -118,7 +118,7 @@ def test_button_patch(client, auth):
         headers=auth,
         json={"patch": {"city": "karachi", "days": 2, "group_type": "couple"}},
     ).json()
-    assert t["preferences"]["city"] == "karachi" and t["awaiting"] == "start_date"
+    assert t["preferences"]["city"] == "karachi" and t["awaiting"] == "start"
 
 
 def test_generate_from_quick_form(client, auth):

@@ -136,3 +136,10 @@ class GenerateOut(BaseModel):
     itineraries: list[ItineraryOut]
     trace: list[dict]
     weather_source: str
+
+
+class ChatStartIn(BaseModel):
+    """Optional device location sent when a chat starts."""
+
+    current_lat: float | None = Field(None, ge=-90, le=90)
+    current_lon: float | None = Field(None, ge=-180, le=180)

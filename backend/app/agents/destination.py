@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from app.services.geo import haversine_km
+
 from . import costs
 from .base import Agent
 
@@ -86,6 +88,19 @@ def allowed(poi: dict, prefs: dict) -> bool:
     return True
 
 
+NEAR_KM = 15  # places closer than this to the hotel (or the traveller) get a bonus
+NEAR_BONUS = 0.15
+
+
+def near_bonus(poi: dict, prefs: dict) -> float:
+    """Up to NEAR_BONUS for places near where the day starts: the hotel, or the traveller's location."""
+    base = prefs.get("stay") or prefs.get("start_point")
+    if not base:
+        return 0.0
+    km = haversine_km(base["lat"], base["lon"], poi["lat"], poi["lon"])
+    return NEAR_BONUS * max(0.0, 1 - km / NEAR_KM)
+
+
 def score(poi: dict, v: dict, prefs: dict, wet_trip: bool, hot_trip: bool) -> float:
     s = (
         v["w_interest"] * interest_match(poi, prefs["interests"])
@@ -105,6 +120,7 @@ def score(poi: dict, v: dict, prefs: dict, wet_trip: bool, hot_trip: bool) -> fl
         s *= 0.85
     if hot_trip and poi["outdoor"] and poi["best_time"] == "midday":
         s *= 0.9
+    s += near_bonus(poi, prefs)
     return round(s, 4)
 
 

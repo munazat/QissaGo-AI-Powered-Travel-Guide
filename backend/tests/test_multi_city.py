@@ -53,22 +53,24 @@ def test_find_cities(catalog, text, expected):
 
 def test_chat_asks_days_per_city(catalog):
     t = chat(catalog, "I want to see Lahore and Islamabad")
+    assert t.awaiting == "start"  # where the trip starts comes first
+    t = chat(catalog, "I want to see Lahore and Islamabad", "Already there")
     assert t.awaiting == "multi_days" and t.reply.endswith("How many days in Lahore?")
-    t = chat(catalog, "I want to see Lahore and Islamabad", "2")
+    t = chat(catalog, "I want to see Lahore and Islamabad", "Already there", "2")
     assert t.reply.endswith("How many days in Islamabad?")
-    t = chat(catalog, "I want to see Lahore and Islamabad", "2", "three")
+    t = chat(catalog, "I want to see Lahore and Islamabad", "Already there", "2", "three")
     p = t.preferences
     assert [(c.city, c.days) for c in p.multi] == [("lahore", 2), ("islamabad", 3)]
     assert p.days == 5 and p.city == "lahore" and t.awaiting == "start_date"
 
 
 def test_days_given_in_one_message(catalog):
-    t = chat(catalog, "3 days in Lahore and 2 in Islamabad")
+    t = chat(catalog, "3 days in Lahore and 2 in Islamabad", "Already there")
     assert t.preferences.days == 5 and t.awaiting == "start_date"
 
 
 def test_too_many_days_in_total(catalog):
-    t = chat(catalog, "Lahore and Islamabad", "5", "4")
+    t = chat(catalog, "Lahore and Islamabad", "Already there", "5", "4")
     assert "longest trip" in t.reply and t.awaiting == "multi_days"
     assert t.preferences.days is None
 

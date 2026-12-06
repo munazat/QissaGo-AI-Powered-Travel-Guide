@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.agents.intake.conversation import Turn, greeting, handle_turn
 from app.db.models import ChatMessage, ChatSession, User
 from app.db.session import get_db
-from app.schemas.api import ChatIn, ChatMessageOut, ChatSessionOut, ChatTurnOut
+from app.schemas.api import ChatIn, ChatMessageOut, ChatSessionOut, ChatStartIn, ChatTurnOut
 from app.schemas.preferences import TripPreferences
 from app.services.catalog import Catalog
 from app.services.llm import LLM
@@ -42,9 +42,14 @@ def _turn_out(s: ChatSession, turn: Turn) -> ChatTurnOut:
 
 @router.post("/sessions", response_model=ChatTurnOut, status_code=201)
 def start(
-    user: User = Depends(current_user), db: Session = Depends(get_db), cat: Catalog = Depends(catalog)
+    body: ChatStartIn | None = None,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+    cat: Catalog = Depends(catalog),
 ) -> ChatTurnOut:
-    turn = greeting(user.name, cat)
+    """Starts a chat. The app sends the device location, when it has one, so the first message can use it."""
+    body = body or ChatStartIn()
+    turn = greeting(user.name, cat, body.current_lat, body.current_lon)
     s = ChatSession(user_id=user.id, preferences=turn.preferences.model_dump(mode="json"), awaiting=turn.awaiting)
     s.messages.append(ChatMessage(role="bot", content=turn.reply))
     db.add(s)

@@ -10,7 +10,7 @@ from app.agents import costs
 from app.schemas.preferences import TripPreferences
 from app.services.catalog import Catalog
 
-from .details import DETAIL_FIELDS, next_detail
+from .details import BEFORE_BUDGET, DETAIL_FIELDS, EARLY, LATE, detail, nearest_cities, next_detail
 
 
 @dataclass
@@ -27,6 +27,8 @@ def money(v: int) -> str:
 def ask(field_name: str, prefs: TripPreferences, cat: Catalog) -> Question:
     if field_name == "city":
         names = [c["name"] for c in cat.cities.values()]
+        if prefs.current_lat is not None and prefs.current_lon is not None:  # nearest first
+            names = [c["name"] for c in nearest_cities(cat, prefs.current_lat, prefs.current_lon)]
         return Question("city", "Which city would you like to visit?", names)
     if field_name == "days":
         return Question("days", "How many days is the trip?", ["1 day", "2 days", "3 days", "4 days", "5 days"])
@@ -61,9 +63,9 @@ def ask(field_name: str, prefs: TripPreferences, cat: Catalog) -> Question:
     if field_name == "home_city":
         others = [c["name"] for cid, c in cat.cities.items() if cid != prefs.city][:4]
         return Question("home_city", "Which city are you starting from?", others)
-    if field_name in DETAIL_FIELDS:
-        found = next_detail(prefs, cat)
-        if found and found[0] == field_name:
+    if field_name in DETAIL_FIELDS and prefs.city in cat.cities:
+        found = detail(field_name, prefs, cat)
+        if found:
             return Question(*found)
     if field_name == "pace":
         return Question("pace", "What pace do you prefer?", ["Relaxed", "Balanced", "Packed"])
@@ -117,15 +119,28 @@ def next_question(prefs: TripPreferences, cat: Catalog, today: dt.date) -> Quest
     conflict = check_conflicts(prefs, cat, today)
     if conflict:
         return conflict
+    missing = prefs.missing()
+    if "city" in missing:
+        return ask("city", prefs, cat)
+    # Order: city, where the trip starts and more cities, days per city, dates and group,
+    # hotel and what the budget covers, budget, interests, food.
+    found = next_detail(prefs, cat, EARLY)
+    if found:
+        return Question(*found)
     if prefs.multi and prefs.multi_missing():
         return ask("multi_days", prefs, cat)
-    missing = prefs.missing()
+    before = [f for f in missing if f != "budget"]
+    if before:
+        return ask(before[0], prefs, cat)
+    found = next_detail(prefs, cat, BEFORE_BUDGET)
+    if found:
+        return Question(*found)
     if missing:
         return ask(missing[0], prefs, cat)
     if not prefs.interests_answered:
         return ask("interests", prefs, cat)
-    detail = next_detail(prefs, cat)
-    return Question(*detail) if detail else None
+    found = next_detail(prefs, cat, LATE)
+    return Question(*found) if found else None
 
 
 def summary(prefs: TripPreferences, cat: Catalog) -> str:

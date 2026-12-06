@@ -13,11 +13,17 @@ from app.services.geo import haversine_km
 
 from .extractor import Text, find_city, normalise
 
-DETAIL_FIELDS = ("multi_days", "start", "home_city", "stay", "hotel_tier", "budget_scope", "travel_mode", "food_pref")
+# Asked in three groups: where the trip starts (right after the city), what the money covers
+# (before the budget, because it changes the minimum), and food (at the end).
+EARLY = ("start", "more_cities")
+BEFORE_BUDGET = ("stay", "hotel_tier", "budget_scope", "travel_mode")
+LATE = ("food_pref",)
+DETAIL_FIELDS = ("multi_days", "home_city", *EARLY, *BEFORE_BUDGET, *LATE)
 IN_CITY_KM = 40
 
 YES = re.compile(r"^(yes|yeah|yep|yup|ya|haan|han|ji|correct|right|sure|ok|okay)\b")
 NO = re.compile(r"^(no|nope|nah|nahi|not really)\b")
+ONLY = re.compile(r"\b(only|just|single|one city|no more)\b")
 ALREADY = re.compile(r"\b(already|i am in|i'm in|we are in|we're in|here|live in|living in|same city|local)\b")
 OTHER = re.compile(r"\b(another|different|other) (city|place)\b|\bsomewhere else\b")
 RECOMMEND = re.compile(r"\b(recommend|suggest|you choose|you pick|anything|any hotel|not sure|don't know|dont know)\b")
@@ -102,37 +108,58 @@ def needs_hotel(prefs: TripPreferences) -> bool:
     return (prefs.days or 1) >= 2 and "no_stay" not in prefs.needs
 
 
-def next_detail(prefs: TripPreferences, cat: Catalog) -> tuple[str, str, list[str]] | None:
-    """The next detail to ask: (field, question, suggestions), or None when all are answered."""
+def nearest_cities(cat: Catalog, lat: float, lon: float, skip: set[str] = frozenset()) -> list[dict]:
+    """Cities ordered by distance from a point."""
+    rest = [c for cid, c in cat.cities.items() if cid not in skip]
+    return sorted(rest, key=lambda c: haversine_km(lat, lon, c["lat"], c["lon"]))
+
+
+def detail(field: str, prefs: TripPreferences, cat: Catalog) -> tuple[str, str, list[str]] | None:
+    """The question for one detail, or None when it is answered or not needed."""
     dest = cat.cities[prefs.city]["name"]
-    if not prefs.start_answered:
+    if field == "start" and not prefs.start_answered:
         cur = prefs.current_city
         if cur == prefs.city:  # already in the trip city: nothing to ask
             prefs.start_answered, prefs.home_city = True, None
-        elif cur in cat.cities:
+            return None
+        if cur in cat.cities:
             name = cat.cities[cur]["name"]
             return (
                 "start",
                 f"Your location shows you are in {name}. Are you travelling from {name} to {dest}?",
                 ["Yes", f"I am already in {dest}", "From another city"],
             )
-        else:
-            others = [c["name"] for cid, c in cat.cities.items() if cid != prefs.city][:3]
-            return "start", "Where are you starting from?", [f"Already in {dest}", *others]
-    if needs_hotel(prefs) and not prefs.stay_answered:
+        others = [c["name"] for cid, c in cat.cities.items() if cid != prefs.city][:3]
+        return "start", "Where are you starting from?", [f"Already in {dest}", *others]
+    if field == "more_cities" and not prefs.more_answered and not prefs.multi:
+        c = cat.cities[prefs.city]
+        near = nearest_cities(cat, c["lat"], c["lon"], {prefs.city, prefs.home_city or ""})[:2]
+        return "more_cities", f"Only {dest}, or more cities too?", [f"Only {dest}", *(f"Add {n['name']}" for n in near)]
+    if field == "stay" and needs_hotel(prefs) and not prefs.stay_answered:
         return "stay", "Where will you stay? Hotel name, area or address.", ["Recommend for me", "No hotel needed"]
-    if needs_hotel(prefs) and not prefs.hotel_tier:
+    if field == "hotel_tier" and needs_hotel(prefs) and not prefs.hotel_tier:
         return "hotel_tier", "Which kind of hotel?", ["Budget", "Mid-range", "Luxury"]
-    if not prefs.budget_scope:
+    if field == "budget_scope" and not prefs.budget_scope:
         return (
             "budget_scope",
             "Does your budget cover hotel, food and travel, or only places and food?",
             ["Everything", "Places and food only"],
         )
-    if not prefs.travel_mode_answered:
+    if field == "travel_mode" and not prefs.travel_mode_answered:
         return "travel_mode", "How will you get around?", ["Own car", "Public transport", "Taxi"]
-    if not prefs.food_pref:
+    if field == "food_pref" and not prefs.food_pref:
         return "food_pref", "Any food preference?", ["Desi", "Fast food", "Vegetarian", "Anything"]
+    return None
+
+
+def next_detail(
+    prefs: TripPreferences, cat: Catalog, fields: tuple[str, ...] = (*EARLY, *BEFORE_BUDGET, *LATE)
+) -> tuple[str, str, list[str]] | None:
+    """The next detail to ask from `fields`: (field, question, suggestions), or None when all are answered."""
+    for f in fields:
+        q = detail(f, prefs, cat)
+        if q:
+            return q
     return None
 
 
@@ -177,6 +204,17 @@ def answer(field: str, text: str, prefs: TripPreferences, cat: Catalog, geocode:
             # a town without road data: plan from the destination only
             _set_home(prefs, None)
             return True, "I do not have road data for that city, so travel to the city is not counted. ", ""
+        return False, "", ""
+
+    if field == "more_cities":
+        added = [(c, d) for c, d in find_cities(text, cat) if c != prefs.city]
+        if added:
+            set_multi(prefs, [(prefs.city, prefs.days), *added])
+            prefs.more_answered = True
+            return True, total_days(prefs), ""
+        if ONLY.search(t) or NO.search(t):
+            prefs.more_answered = True
+            return True, "", ""
         return False, "", ""
 
     if field == "stay":

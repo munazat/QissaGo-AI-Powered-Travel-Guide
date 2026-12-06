@@ -59,6 +59,7 @@ class TripPreferences(BaseModel):
     hotel_tier: HotelTier | None = None
     budget_scope: BudgetScope | None = None
     travel_mode_answered: bool = False
+    more_answered: bool = False  # asked whether the trip covers more cities
     food_pref: str | None = None  # desi, fast food, vegetarian, chinese, cafe, anything
     multi: list[CityDays] = []  # two or more cities, in travel order; city = the first one
 
