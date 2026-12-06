@@ -20,16 +20,19 @@ class NarratorButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final voice = context.watch<NarrationPlayer>().voice;
+    // Small phones: just the narrator's name, so it fits beside other buttons.
+    final narrow = MediaQuery.sizeOf(context).width < 380;
+    final name = voice?.name ?? 'Narrator';
     return OutlinedButton.icon(
       style: OutlinedButton.styleFrom(
         foregroundColor: Heritage.ivory,
         side: const BorderSide(color: Heritage.bronze),
         minimumSize: const Size(0, 40),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: EdgeInsets.symmetric(horizontal: narrow ? 10 : 14),
       ),
       onPressed: () => showVoicePicker(context),
       icon: const Icon(Icons.record_voice_over_outlined, size: 18, color: Heritage.gold),
-      label: Text(voice == null ? 'Narrator' : 'Narrator: ${voice.name}'),
+      label: Text(narrow || voice == null ? name : 'Narrator: $name'),
     );
   }
 }
@@ -290,53 +293,57 @@ class _Controls extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                tooltip: 'Previous chapter',
-                iconSize: 32,
-                color: Heritage.parchment,
-                onPressed: player.active ? player.previous : null,
-                icon: const Icon(Icons.skip_previous),
-              ),
-              IconButton(
-                tooltip: 'Replay this chapter',
-                iconSize: 28,
-                color: Heritage.parchment,
-                onPressed: ready ? player.replay : null,
-                icon: const Icon(Icons.replay),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 76,
-                height: 76,
-                child: player.loading
-                    ? const Padding(
-                        padding: EdgeInsets.all(22),
-                        child: CircularProgressIndicator(color: Heritage.gold, strokeWidth: 2.5))
-                    : IconButton.filled(
-                        tooltip: player.playing ? 'Pause' : 'Play',
-                        style: IconButton.styleFrom(
-                          backgroundColor: Heritage.gold,
-                          foregroundColor: Heritage.night,
-                          disabledBackgroundColor: Heritage.umber,
+          // Scales down a little on the smallest phones instead of overflowing.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'Previous chapter',
+                  iconSize: 32,
+                  color: Heritage.parchment,
+                  onPressed: player.active ? player.previous : null,
+                  icon: const Icon(Icons.skip_previous),
+                ),
+                IconButton(
+                  tooltip: 'Replay this chapter',
+                  iconSize: 28,
+                  color: Heritage.parchment,
+                  onPressed: ready ? player.replay : null,
+                  icon: const Icon(Icons.replay),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 76,
+                  height: 76,
+                  child: player.loading
+                      ? const Padding(
+                          padding: EdgeInsets.all(22),
+                          child: CircularProgressIndicator(color: Heritage.gold, strokeWidth: 2.5))
+                      : IconButton.filled(
+                          tooltip: player.playing ? 'Pause' : 'Play',
+                          style: IconButton.styleFrom(
+                            backgroundColor: Heritage.gold,
+                            foregroundColor: Heritage.night,
+                            disabledBackgroundColor: Heritage.umber,
+                          ),
+                          iconSize: 40,
+                          onPressed: ready ? player.togglePlay : null,
+                          icon: Icon(player.playing ? Icons.pause : Icons.play_arrow),
                         ),
-                        iconSize: 40,
-                        onPressed: ready ? player.togglePlay : null,
-                        icon: Icon(player.playing ? Icons.pause : Icons.play_arrow),
-                      ),
-              ),
-              const SizedBox(width: 8),
-              const SizedBox(width: 48),
-              IconButton(
-                tooltip: 'Next chapter',
-                iconSize: 32,
-                color: Heritage.parchment,
-                onPressed: player.hasNext ? player.next : null,
-                icon: const Icon(Icons.skip_next),
-              ),
-            ],
+                ),
+                const SizedBox(width: 8),
+                const SizedBox(width: 48),
+                IconButton(
+                  tooltip: 'Next chapter',
+                  iconSize: 32,
+                  color: Heritage.parchment,
+                  onPressed: player.hasNext ? player.next : null,
+                  icon: const Icon(Icons.skip_next),
+                ),
+              ],
+            ),
           ),
         ],
       ),
