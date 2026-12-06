@@ -182,6 +182,13 @@ class PlanItem {
   final String close;
   final Leg? leg;
 
+  /// The named restaurant for a lunch break or road trip, or the suggested hotel.
+  final NearbyPlace? place;
+
+  /// Estimated meal cost for the group; near = the place visited just before it.
+  final int mealCost;
+  final String near;
+
   const PlanItem({
     required this.kind,
     required this.type,
@@ -207,9 +214,14 @@ class PlanItem {
     required this.open,
     required this.close,
     this.leg,
+    this.place,
+    this.mealCost = 0,
+    this.near = '',
   });
 
   bool get isStop => kind == 'stop';
+
+  bool get isHotel => place?.isHotel ?? false;
 
   factory PlanItem.fromJson(Map<String, dynamic> j) => PlanItem(
         kind: _str(j['kind']),
@@ -236,6 +248,9 @@ class PlanItem {
         open: _str(j['open']),
         close: _str(j['close']),
         leg: j['leg'] is Map ? Leg.fromJson((j['leg'] as Map).cast<String, dynamic>()) : null,
+        place: j['place'] is Map ? NearbyPlace.fromJson((j['place'] as Map).cast<String, dynamic>()) : null,
+        mealCost: _int(j['meal_cost']),
+        near: _str(j['near']),
       );
 }
 
@@ -464,6 +479,10 @@ class Itinerary {
   List<NearbyPlace> get hotels => NearbyPlace.list(plan['hotels']);
 
   List<NearbyPlace> get onTheWay => NearbyPlace.list(plan['on_the_way']);
+
+  /// The suggested hotel each day starts from, when the user did not name one.
+  NearbyPlace? get hotelPick =>
+      plan['hotel_pick'] is Map ? NearbyPlace.fromJson((plan['hotel_pick'] as Map).cast<String, dynamic>()) : null;
 
   String get extrasNote => _str(plan['extras_note']);
 }

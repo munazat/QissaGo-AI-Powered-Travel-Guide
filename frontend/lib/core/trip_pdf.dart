@@ -369,13 +369,29 @@ pw.Widget _dayTable(PlanDay day, PdfAssets a) {
   var n = 0;
   for (final item in day.items) {
     if (!item.isStop) {
+      final p = item.place;
+      final named = p != null;
+      final note = [
+        if (named && item.kind == 'travel') 'Meal stop: ${p.name} ${item.near}'.trim(),
+        if (named && item.kind != 'travel' && item.near.isNotEmpty) '${p.km.toStringAsFixed(1)} km from ${item.near}',
+      ].join('  ·  ');
+      final price = item.mealCost > 0
+          ? '${rupees(item.mealCost)} est.'
+          : (named && p.isHotel && p.price > 0 ? '${rupees(p.price)} / night est.' : '');
       rows.add(pw.TableRow(children: [
         pad(pw.SizedBox()),
-        pad(pw.Text('${item.start} – ${item.end}', style: const pw.TextStyle(fontSize: 9, color: PdfPalette.muted))),
-        pad(pw.Text(item.name, style: const pw.TextStyle(fontSize: 9, color: PdfPalette.muted))),
+        pad(pw.Text(item.start.isEmpty ? '' : (item.start == item.end ? item.start : '${item.start} – ${item.end}'),
+            style: const pw.TextStyle(fontSize: 9, color: PdfPalette.muted))),
+        pad(pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.Text(item.name,
+              style: named
+                  ? pw.TextStyle(font: a.bold, fontSize: 9.5)
+                  : const pw.TextStyle(fontSize: 9, color: PdfPalette.muted)),
+          if (note.isNotEmpty) pw.Text(note, style: const pw.TextStyle(fontSize: 8, color: PdfPalette.muted)),
+        ])),
         pad(pw.SizedBox()),
         pad(pw.SizedBox()),
-        pad(pw.SizedBox()),
+        pad(pw.Text(price, style: const pw.TextStyle(fontSize: 9, color: PdfPalette.slate))),
       ]));
       continue;
     }

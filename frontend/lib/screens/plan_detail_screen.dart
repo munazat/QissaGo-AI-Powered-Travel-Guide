@@ -905,19 +905,39 @@ class _Timeline extends StatelessWidget {
                         ].join('  ·  '),
                         style: const TextStyle(color: Palette.primaryDeep, fontWeight: FontWeight.w700, fontSize: 13),
                       ),
+                      if (item.place != null) _PlaceLine(item: item, show: show),
                     ],
                   )
-                : Row(
-                    children: [
-                      Expanded(
-                        child:
-                            Text(item.name, style: const TextStyle(color: Palette.muted, fontWeight: FontWeight.w700)),
+                : item.place != null
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(children: [
+                            Expanded(
+                              child: Text(item.name,
+                                  style: const TextStyle(color: Palette.slate, fontWeight: FontWeight.w800)),
+                            ),
+                            if ((show['time'] ?? true) && item.start.isNotEmpty)
+                              Text(
+                                  item.kind == 'start' || item.start == item.end
+                                      ? item.start
+                                      : '${item.start} – ${item.end}',
+                                  style: const TextStyle(color: Palette.muted)),
+                          ]),
+                          _PlaceLine(item: item, show: show),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(
+                            child: Text(item.name,
+                                style: const TextStyle(color: Palette.muted, fontWeight: FontWeight.w700)),
+                          ),
+                          if ((show['time'] ?? true) && item.start.isNotEmpty)
+                            Text(item.kind == 'start' ? item.start : '${item.start} – ${item.end}',
+                                style: const TextStyle(color: Palette.muted)),
+                        ],
                       ),
-                      if ((show['time'] ?? true) && item.start.isNotEmpty)
-                        Text(item.kind == 'start' ? item.start : '${item.start} – ${item.end}',
-                            style: const TextStyle(color: Palette.muted)),
-                    ],
-                  ),
           ),
         ));
       }
@@ -926,11 +946,48 @@ class _Timeline extends StatelessWidget {
   }
 }
 
+/// Price and distance under a named restaurant or hotel; tap opens the map.
+class _PlaceLine extends StatelessWidget {
+  const _PlaceLine({required this.item, required this.show});
+
+  final PlanItem item;
+  final Map<String, bool> show;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = item.place!;
+    final price = show['price'] ?? true;
+    final road = item.kind == 'travel'; // meal stop on the way: near says where ("in Multan")
+    final parts = [
+      if (road) p.name,
+      if (price && item.mealCost > 0) '${rupees(item.mealCost)} · est.',
+      if (price && p.isHotel && p.price > 0) '${rupees(p.price)} / night · est.',
+      if (item.near.isNotEmpty) road ? item.near : '${p.km.toStringAsFixed(1)} km from ${item.near}',
+    ];
+    return InkWell(
+      onTap: p.mapUrl.isEmpty ? null : () => launchUrl(Uri.parse(p.mapUrl), mode: LaunchMode.externalApplication),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Row(children: [
+          Icon(item.kind == 'travel' ? Icons.restaurant_outlined : Icons.place_outlined,
+              size: 14, color: Palette.primaryDeep),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(parts.join('  ·  '),
+                style: const TextStyle(color: Palette.primaryDeep, fontWeight: FontWeight.w700, fontSize: 13)),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
 IconData _itemIcon(PlanItem item) => switch (item.kind) {
+      'start' when item.isHotel => Icons.hotel_outlined,
       'start' => Icons.trip_origin,
       'return' => Icons.hotel_outlined,
       'travel' => Icons.directions_bus_outlined,
-      _ => item.type == 'lunch' ? Icons.restaurant_outlined : Icons.self_improvement,
+      _ => item.type == 'lunch' || item.type == 'dinner' ? Icons.restaurant_outlined : Icons.self_improvement,
     };
 
 /// One row of the timeline: the line and its marker on the left, content on the right.
