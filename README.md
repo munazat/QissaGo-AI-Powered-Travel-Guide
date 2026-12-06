@@ -175,24 +175,32 @@ Open `.env` and set the database connection, JWT secret and Ollama endpoint.
 ### 3. Prepare the language model
 
 ```bash
-ollama pull qwen2.5
+ollama pull qwen2.5:3b      # the model named in .env.example (OLLAMA_MODEL)
 ```
 
 ### 4. Start the backend
 
+Start PostgreSQL. Docker Compose provides it (with the `qissago` user and databases); a local
+PostgreSQL 16 with the same user, password and databases works too.
+
 ```bash
 # from the repository root
-docker-compose up --build
+docker compose up -d db
 ```
 
-To run without Docker:
+Then run the API (Python 3.11 or later):
 
 ```bash
 cd backend
+python -m venv .venv
+.venv\Scripts\activate            # Windows  (macOS / Linux: source .venv/bin/activate)
 pip install -r requirements.txt
-python scripts/seed_db.py
+python -m scripts.seed_db         # loads cities and places; run it as a module
 uvicorn app.main:app --reload
 ```
+
+Narration works straight away: the stories, recordings and photos are in the repository, and the
+API registers the recordings on first use. Generating new audio is optional (section 6).
 
 Interactive API documentation is available at `http://localhost:8000/docs`.
 
