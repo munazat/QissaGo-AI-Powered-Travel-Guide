@@ -19,8 +19,16 @@ FOOD_PREFS = {
     "chinese": ("chinese", "asian"),
     "cafe": ("coffee_shop", "cafe", "tea", "bakery"),
 }
+GENERIC = {"hotel", "restaurant", "cafe", "guest house", "hostel", "motel", "fast food", "dhaba"}  # not real names
 HOTEL_TYPES = "hotel|guest_house|hostel|motel"
 FOOD_TYPES = "restaurant|fast_food|cafe|food_court"
+# Each city's hotels and food places are fetched once from Nominatim (quick and reliable here)
+# and kept for a week; plans then take the nearest ones from this list.
+CITY_RADIUS_M = 15_000
+POOL_TERMS = {
+    HOTEL_TYPES: ["hotel", "guest house", "hostel"],
+    FOOD_TYPES: ["restaurant", "fast food", "cafe", "bbq", "karahi", "biryani"],
+}
 
 
 def _place(el: dict) -> dict | None:
@@ -29,7 +37,7 @@ def _place(el: dict) -> dict | None:
     name = tags.get("name:en") or tags.get("name") or el.get("name")
     lat = el.get("lat") or (el.get("center") or {}).get("lat")
     lon = el.get("lon") or (el.get("center") or {}).get("lon")
-    if not name or lat is None or lon is None:
+    if not name or name.strip().lower() in GENERIC or lat is None or lon is None:
         return None
     kind = tags.get("tourism") or tags.get("amenity") or el.get("type") or ""
     return {
@@ -45,7 +53,56 @@ def _place(el: dict) -> dict | None:
     }
 
 
-def _search(kinds: str, terms: list[str], lat: float, lon: float, radius_m: int, limit: int) -> list[dict]:
+def city_pool(kinds: str, city: dict) -> list[dict]:
+    """Every hotel (or food place) Nominatim lists around the city centre. Cached for a week."""
+
+    def fetch() -> list[dict]:
+        view = osm.box(city["lat"], city["lon"], CITY_RADIUS_M)
+        rows = []
+        for term in POOL_TERMS[kinds]:
+            rows += osm.nominatim({"q": term, "limit": 50, "viewbox": view, "bounded": 1})
+        return rows
+
+    return osm.cached(f"pool|{kinds}|{city['id']}", fetch)
+
+
+def _nearest(raw: list[dict], lat: float, lon: float) -> list[dict]:
+    """Raw rows -> named places, nearest to (lat, lon) first, without repeated names."""
+    seen, out = set(), []
+    for el in raw:
+        p = _place(el)
+        if p and p["name"].lower() not in seen:
+            seen.add(p["name"].lower())
+            p["km"] = round(haversine_km(lat, lon, p["lat"], p["lon"]), 1)
+            p["map"] = osm_link(p["lat"], p["lon"])
+            out.append(p)
+    return sorted(out, key=lambda p: p["km"])
+
+
+def _search(
+    kinds: str, terms: list[str], lat: float, lon: float, radius_m: int, limit: int, city: dict | None = None
+) -> list[dict]:
+    """Places within radius_m: from the city list when it has some, else a search around the point."""
+    pool = []
+    if city and {"id", "lat", "lon"} <= city.keys():
+        try:
+            wanted = set(kinds.split("|"))
+            pool = [p for p in _nearest(city_pool(kinds, city), lat, lon) if p["kind"] in wanted]
+        except osm.OsmUnavailable:
+            pool = []
+    close = [p for p in pool if p["km"] <= radius_m / 1000]
+    if close:
+        return close
+    wider = [p for p in pool if p["km"] <= 3 * radius_m / 1000]  # a little further away
+    try:
+        return _around(kinds, terms, lat, lon, radius_m, limit) or wider
+    except osm.OsmUnavailable:
+        if wider:
+            return wider
+        raise
+
+
+def _around(kinds: str, terms: list[str], lat: float, lon: float, radius_m: int, limit: int) -> list[dict]:
     key_tag = "tourism" if "hotel" in kinds else "amenity"
     query = f'[out:json][timeout:20];nwr["{key_tag}"~"^({kinds})$"](around:{radius_m},{lat:.4f},{lon:.4f});out center tags {limit};'
 
@@ -58,16 +115,17 @@ def _search(kinds: str, terms: list[str], lat: float, lon: float, radius_m: int,
                 rows += osm.nominatim({"q": term, "limit": 20, "viewbox": osm.box(lat, lon, radius_m), "bounded": 1})
             return rows
 
-    raw = osm.cached(f"{kinds}|{lat:.3f}|{lon:.3f}|{radius_m}", fetch)
-    seen, out = set(), []
-    for el in raw:
-        p = _place(el)
-        if p and p["name"].lower() not in seen:
-            seen.add(p["name"].lower())
-            p["km"] = round(haversine_km(lat, lon, p["lat"], p["lon"]), 1)
-            p["map"] = osm_link(p["lat"], p["lon"])
-            out.append(p)
-    return sorted(out, key=lambda p: p["km"])
+    return _nearest(osm.cached(f"{kinds}|{lat:.3f}|{lon:.3f}|{radius_m}", fetch), lat, lon)
+
+
+def warm(cities: list[dict]) -> None:
+    """Fills the city lists ahead of time (run in the background at start-up)."""
+    for c in cities:
+        for kinds in (HOTEL_TYPES, FOOD_TYPES):
+            try:
+                city_pool(kinds, c)
+            except osm.OsmUnavailable:
+                pass
 
 
 def hotel_tier(p: dict) -> str:
@@ -83,7 +141,7 @@ def hotels(
     city: dict, lat: float, lon: float, tier: str | None = None, radius_m: int = 3000, limit: int = 8
 ) -> list[dict]:
     """Hotels and guest houses nearest first. tier=None keeps every tier."""
-    found = _search(HOTEL_TYPES, ["hotel", "guest house"], lat, lon, radius_m, 60)
+    found = _search(HOTEL_TYPES, ["hotel", "guest house"], lat, lon, radius_m, 60, city)
     out = []
     for p in found:
         p["tier"] = hotel_tier(p)
@@ -114,7 +172,7 @@ def food(
     city: dict, lat: float, lon: float, pref: str | None = None, radius_m: int = 1500, limit: int = 5
 ) -> list[dict]:
     """Food places nearest first, matching the food preference when any match."""
-    found = _search(FOOD_TYPES, ["restaurant", "fast food"], lat, lon, radius_m, 80)
+    found = _search(FOOD_TYPES, ["restaurant", "fast food"], lat, lon, radius_m, 80, city)
     liked = [p for p in found if matches(p, pref)] or found
     for p in liked:
         p["meal_pp"] = meal_price(city, p["kind"])

@@ -7,6 +7,7 @@ Interactive API docs: http://localhost:8000/docs
 
 from __future__ import annotations
 
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -15,12 +16,26 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api import auth, chat, heritage, itineraries, meta, narration, password_reset, places, replanning
 from app.core.config import BACKEND_DIR, get_settings
-from app.db.session import create_tables
+from app.db.session import SessionLocal, create_tables
+from app.services import nearby
+from app.services.catalog import load_catalog
+
+
+def warm_osm() -> None:
+    """Fetches each city's hotel and food list once, so the first plans already have names."""
+    try:
+        with SessionLocal() as db:
+            cities = list(load_catalog(db).cities.values())
+        nearby.warm(cities)
+    except Exception:  # never stop the API over this
+        pass
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     create_tables()  # creates any missing tables; data comes from scripts/seed_db.py
+    if get_settings().live_osm:
+        threading.Thread(target=warm_osm, daemon=True).start()
     yield
 
 

@@ -77,7 +77,7 @@ def overpass(query: str) -> list[dict]:
     timeout = get_settings().osm_timeout_seconds
     for url in OVERPASS:
         try:
-            r = requests.post(url, data={"data": query}, headers=HEADERS, timeout=timeout)
+            r = requests.post(url, data={"data": query}, headers=HEADERS, timeout=(4, timeout))
             if r.ok and r.headers.get("content-type", "").startswith("application/json"):
                 return r.json()["elements"]
         except (requests.RequestException, ValueError, KeyError):
