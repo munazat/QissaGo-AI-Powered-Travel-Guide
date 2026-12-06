@@ -63,14 +63,16 @@ def test_hotels_and_food_added(catalog, fake_osm):
 def test_lookups_are_shared_between_plans(catalog, fake_osm):
     r = plans(catalog)
     plan_extras.add_extras(r["plans"], r["prefs"])
-    # 3 plans x (1 hotel + 3 days of food) would be 12; shared areas need fewer calls
-    assert len(fake_osm) < 12
+    # 3 plans x (1 hotel + 3 days x lunch and dinner) would be 21; shared areas need fewer calls
+    assert len(fake_osm) < 21
 
 
-def test_one_day_trip_has_no_hotels_or_daily_food(catalog, fake_osm):
+def test_one_day_trip_has_food_but_no_hotels(catalog, fake_osm):
     r = plans(catalog, days=1)
     plan_extras.add_extras(r["plans"], r["prefs"])
-    assert all("hotels" not in p["plan"] and "food" not in p["plan"]["days"][0] for p in r["plans"])
+    for p in r["plans"]:
+        assert "hotels" not in p["plan"] and "hotel_pick" not in p["plan"]
+        assert len(p["plan"]["days"][0]["food"]) == 3  # lunch suggestions even on a day trip
 
 
 def test_no_hotels_when_staying_somewhere(catalog, fake_osm):
@@ -103,7 +105,7 @@ def test_food_on_the_way_for_long_road_trips(catalog, fake_osm):
     r = plans(catalog, home_city="karachi", food_pref="desi")
     plan_extras.add_extras(r["plans"], r["prefs"])
     way = r["plans"][0]["plan"]["on_the_way"]
-    assert len(way) == 3 and way[0]["where"] == "halfway"
+    assert len(way) == 3 and way[0]["where"] == "in Bahawalpur"  # a city on the road from Karachi
 
 
 def test_no_food_on_the_way_without_road_trip(catalog, fake_osm):

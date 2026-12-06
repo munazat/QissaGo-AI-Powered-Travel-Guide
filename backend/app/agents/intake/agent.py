@@ -41,6 +41,23 @@ def start_point(prefs: TripPreferences, cat) -> dict | None:
     return {"name": "Your location", "lat": prefs.current_lat, "lon": prefs.current_lon}
 
 
+def way_city(cat, home: str, dest: str) -> dict | None:
+    """A city roughly on the road between home and the destination, closest to halfway (for a meal stop)."""
+    a, b = cat.cities[home], cat.cities[dest]
+    direct = haversine_km(a["lat"], a["lon"], b["lat"], b["lon"])
+    best, best_gap = None, None
+    for cid, c in cat.cities.items():
+        if cid in (home, dest):
+            continue
+        d1 = haversine_km(a["lat"], a["lon"], c["lat"], c["lon"])
+        d2 = haversine_km(c["lat"], c["lon"], b["lat"], b["lon"])
+        if d1 + d2 <= 1.3 * direct and min(d1, d2) >= 0.2 * direct:  # on the way, not at either end
+            gap = abs(d1 - d2)
+            if best_gap is None or gap < best_gap:
+                best, best_gap = c, gap
+    return best
+
+
 class IntakeAgent(Agent):
     name = "Intake Agent"
     role = "Checks the trip details and sets the daily rhythm"
@@ -90,6 +107,7 @@ class IntakeAgent(Agent):
         home = state["prefs"]["home_city"]
         if home:
             state["prefs"]["home_coords"] = (cat.cities[home]["lat"], cat.cities[home]["lon"])
+            state["prefs"]["way_city"] = way_city(cat, home, prefs.city)
         p = state["prefs"]
         return (
             f"{p['city']['name']}, {p['days']} days, {p['size']} travellers, Rs {p['budget']:,}, "
