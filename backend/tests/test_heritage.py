@@ -241,21 +241,21 @@ def test_place_chapter_and_audio_status(client, auth, audio_rows):
 
     version = load_script("lahore_fort", "picture_wall").version
     audio_rows(target="lahore_fort/picture_wall", script_version=version, voice_id="heart", status="ready",
-               path="/static/audio/narration/x.mp3", duration_ms=40000, segments=[{"start_ms": 400, "end_ms": 5000}])  # fmt: skip
+               path="/static/audio/previews/heart.mp3", duration_ms=40000, segments=[{"start_ms": 400, "end_ms": 5000}])  # fmt: skip
     ch = client.get(f"{API}/heritage/places/lahore_fort/chapters/picture_wall?voice=heart", headers=auth).json()
-    assert ch["audio"] == {"status": "ready", "url": "/static/audio/narration/x.mp3", "duration_ms": 40000,
+    assert ch["audio"] == {"status": "ready", "url": "/static/audio/previews/heart.mp3", "duration_ms": 40000,
                            "segments": [{"start_ms": 400, "end_ms": 5000}]}  # fmt: skip
     assert ch["script"]["version"] == version and ch["script"]["references"][0]["revision"]
-    other = client.get(f"{API}/heritage/places/lahore_fort/chapters/picture_wall?voice=george", headers=auth).json()
+    other = client.get(f"{API}/heritage/places/lahore_fort/chapters/picture_wall?voice=michael", headers=auth).json()
     assert other["audio"]["status"] == "not_generated" and other["audio"]["url"] == ""
 
 
 def test_requesting_missing_audio_marks_it_pending_once(client, auth, audio_rows):
-    url = f"{API}/heritage/places/lahore_fort/chapters/picture_wall/audio?voice=fable"
+    url = f"{API}/heritage/places/lahore_fort/chapters/picture_wall/audio?voice=emma"
     assert client.post(url, headers=auth).json()["status"] == "pending"
     assert client.post(url, headers=auth).json()["status"] == "pending"
     with SessionLocal() as db:
-        assert db.query(AudioAsset).filter_by(target="lahore_fort/picture_wall", voice_id="fable").count() == 1
+        assert db.query(AudioAsset).filter_by(target="lahore_fort/picture_wall", voice_id="emma").count() == 1
 
 
 def test_heritage_errors(client, auth):

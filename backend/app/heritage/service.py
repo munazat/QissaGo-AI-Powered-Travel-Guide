@@ -8,6 +8,7 @@ from functools import lru_cache
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import BACKEND_DIR
 from app.db.models import AudioAsset, City, Poi
 from app.narration.grounding import split_sentences, spoken_source
 
@@ -103,6 +104,8 @@ def audio_out(row: AudioAsset | None) -> dict:
     """Status of one audio file. Only "ready" audio has a URL; nothing is pretended."""
     if row is None:
         return {"status": "not_generated", "url": "", "duration_ms": 0, "segments": []}
+    if row.status == "ready" and not (BACKEND_DIR / row.path.lstrip("/")).is_file():
+        return {"status": "not_generated", "url": "", "duration_ms": 0, "segments": []}  # file deleted
     ready = row.status == "ready"
     return {
         "status": row.status,
