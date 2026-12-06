@@ -9,6 +9,7 @@ from app.agents.intake.agent import IN_CITY_KM
 from app.agents.scheduling import DAY_LIMIT, add_ends, layout_day, order_day
 from app.services.catalog import Catalog
 from app.services.geo import directions_link, google_maps_link, haversine_km, osm_link
+from app.services.plan_extras import add_dinner, lunch_from_free_time
 from app.services.plan_text import directions
 
 from .contracts import ChangeKind, ChangeRequest, ReplanChoice, ReplanClarification, ReplanDiff
@@ -335,9 +336,9 @@ def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None
 
     def endpoint(kind: str) -> dict | None:
         item = next((item for item in day["items"] if item["kind"] == kind), None)
-        if item is None:
+        if item is None or item.get("lat") is None or item.get("lon") is None:
             return None
-        return {"name": item["title"].removeprefix("Back to "), "lat": item["lat"], "lon": item["lon"]}
+        return {**item, "name": item["title"].removeprefix("Back to ")}
 
     shared = _current_location(execution) if execution.get("day") == day.get("day") else None
     origin = shared or endpoint("start")
@@ -348,7 +349,8 @@ def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None
         day_start = max(day_start, execution["current_time"])
     if execution.get("fatigue") == "high":
         day_start = min_to_hm(min(hm_to_min(day_start) + 60, DAY_LIMIT - 60))
-    vehicles = cars(prefs.get("group_size") or prefs.get("size") or 1)
+    size = prefs.get("group_size") or prefs.get("size") or 1
+    vehicles = cars(size)
     items, dropped = layout_day(
         ordered,
         weather,
@@ -372,6 +374,21 @@ def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None
     travel = [item for item in day.get("items", []) if item.get("kind") == "travel"]
     if origin:
         items = add_ends(items, origin, back, city["transport_per_km"], vehicles, city, day_start)
+    for item in items:
+        source = origin if item["kind"] == "start" else back if item["kind"] == "return" else None
+        if source:
+            item.update({key: source[key] for key in ("hotel", "place") if key in source})
+    scheduled = {"items": items}
+    meals = {
+        item["type"]: item for item in day["items"] if item.get("type") in ("lunch", "dinner") and item.get("place")
+    }
+    if lunch := meals.get("lunch"):
+        lunch_from_free_time(scheduled)
+        slot = next((item for item in items if item.get("type") == "lunch"), None)
+        if slot is not None:
+            slot.update({key: lunch[key] for key in ("title", "place", "near", "meal_cost") if key in lunch})
+    if dinner := meals.get("dinner"):
+        add_dinner(scheduled, dinner["place"], size)
     day["items"] = travel + locked + items
     points = [(item["lat"], item["lon"]) for item in items if item["kind"] in ("start", "stop", "return")]
     day["route_url"] = directions_link(points)

@@ -19,6 +19,7 @@ from app.replanning.service import _reschedule, apply_change, apply_changes
 from app.schemas.replanning import ReplanBody
 from app.services.catalog import Catalog, load_catalog
 from app.services.llm import FakeLLM
+from app.services.plan_extras import add_dinner
 
 
 def _generated_itinerary(client, auth) -> dict:
@@ -1031,6 +1032,13 @@ def test_shorten_trip_preserves_days_with_progress(client, auth):
 def test_share_location_reroutes_and_saves_only_the_selected_day(client, auth):
     trip = _generated_itinerary(client, auth)
     url = f"/api/v1/itineraries/{trip['id']}"
+    with SessionLocal.begin() as db:
+        itinerary = db.get(Itinerary, trip["id"])
+        plan = copy.deepcopy(itinerary.plan)
+        day = plan["days"][1]
+        day["items"] = [item for item in day["items"] if item.get("type") != "dinner"]
+        add_dinner(day, {"name": "Test restaurant", "meal_pp": 500}, 1)
+        itinerary.plan = plan
     body = {"day": 2, "reroute": True, "current_lat": 31.52, "current_lon": 74.36, "current_time": "23:45"}
     response = client.put(url + "/progress", headers=auth, json=body)
     assert response.status_code == 200, response.text
@@ -1039,6 +1047,9 @@ def test_share_location_reroutes_and_saves_only_the_selected_day(client, auth):
     assert days[1]["items"][0]["title"] == "Your location"
     assert "origin=31.520000,74.360000" in days[1]["route_url"]
     assert days[1]["directions"].startswith("Start at Your location")
+    dinner = next(item for item in days[1]["items"] if item.get("type") == "dinner")
+    assert dinner["place"]["name"] == "Test restaurant"
+    assert dinner["meal_cost"] == 500
     assert client.get(url, headers=auth).json()["plan"]["days"] == days
 
     outside = client.put(url + "/progress", headers=auth, json={**body, "current_lat": 24.86, "current_lon": 67.01})
