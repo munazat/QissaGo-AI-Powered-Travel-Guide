@@ -529,8 +529,10 @@ def test_remove_paraphrases_keep_the_entire_stop_name(wording):
 
 
 def test_remove_day_requests_clarify_the_effect():
-    with pytest.raises(ValueError, match="clear stops on day 2"):
-        parse_change("remove day 2")
+    named_day = parse_change("remove day 2")
+    assert (named_day.kind, named_day.day) == (ChangeKind.SHORTEN_TRIP, 2)
+    shorter = parse_change("Shorten the trip to one day")
+    assert (shorter.kind, shorter.days_to_keep) == (ChangeKind.SHORTEN_TRIP, 1)
 
 
 def test_negated_removal_does_not_remove_a_stop():
@@ -989,3 +991,88 @@ def test_replan_chat_grounds_model_follow_ups(client, auth, monkeypatch, valid_p
         assert response.json()["preview"] is None
         assert response.json()["message"]
     assert client.get(f"{url}/history", headers=auth).json() == []
+
+
+def test_shorten_trip_preview_apply_and_restore_update_day_counts(client, auth):
+    trip = _generated_itinerary(client, auth)
+    url = f"/api/v1/itineraries/{trip['id']}"
+    body = {"request_text": "Remove day 2"}
+    preview = client.post(f"{url}/replan/preview", headers=auth, json=body)
+    assert preview.status_code == 200, preview.text
+    assert preview.json()["diff"]["removed_days"] == [2]
+    assert [d["day"] for d in preview.json()["plan"]["days"]] == [1]
+    assert client.get(url, headers=auth).json()["days"] == 2
+
+    applied = client.post(url + "/replan", headers=auth, json={**body, "changes": preview.json()["resolved_changes"]})
+    assert applied.status_code == 200, applied.text
+    saved = client.get(url, headers=auth).json()
+    assert saved["days"] == saved["preferences"]["days"] == 1
+    assert len(saved["plan"]["totals"]["per_day"]) == 1
+    assert saved["plan"]["totals"]["stay"] == 0
+
+    restored = client.post(url + "/versions/restore", headers=auth, json={"version": 1})
+    assert restored.status_code == 200, restored.text
+    saved = client.get(url, headers=auth).json()
+    assert saved["days"] == saved["preferences"]["days"] == 2
+
+
+def test_shorten_trip_preserves_days_with_progress(client, auth):
+    trip = _generated_itinerary(client, auth)
+    url = f"/api/v1/itineraries/{trip['id']}"
+    stop = _first_stop({"days": [trip["plan"]["days"][1]]})
+    progress = client.put(url + "/progress", headers=auth, json={"day": 2, "completed_stop_ids": [stop["id"]]})
+    assert progress.status_code == 200, progress.text
+    preview = client.post(url + "/replan/preview", headers=auth, json={"request_text": "Remove day 2"})
+    assert preview.status_code == 400
+    assert "recorded progress" in preview.json()["detail"]
+    assert client.get(url, headers=auth).json()["days"] == 2
+
+
+def test_share_location_reroutes_and_saves_only_the_selected_day(client, auth):
+    trip = _generated_itinerary(client, auth)
+    url = f"/api/v1/itineraries/{trip['id']}"
+    body = {"day": 2, "reroute": True, "current_lat": 31.52, "current_lon": 74.36, "current_time": "23:45"}
+    response = client.put(url + "/progress", headers=auth, json=body)
+    assert response.status_code == 200, response.text
+    days = response.json()["plan"]["days"]
+    assert days[0] == trip["plan"]["days"][0]
+    assert days[1]["items"][0]["title"] == "Your location"
+    assert "origin=31.520000,74.360000" in days[1]["route_url"]
+    assert days[1]["directions"].startswith("Start at Your location")
+    assert client.get(url, headers=auth).json()["plan"]["days"] == days
+
+    outside = client.put(url + "/progress", headers=auth, json={**body, "current_lat": 24.86, "current_lon": 67.01})
+    assert outside.status_code == 400
+    assert client.get(url, headers=auth).json()["plan"]["days"] == days
+
+    shortened = client.post(url + "/replan", headers=auth, json={"request_text": "Remove day 2"})
+    assert shortened.status_code == 200, shortened.text
+    assert "current_lat" not in shortened.json()["plan"]["execution"]
+
+
+def test_new_trip_starts_from_shared_location_even_with_a_hotel(client, auth):
+    response = client.post(
+        "/api/v1/itineraries/generate",
+        headers=auth,
+        json={
+            "preferences": {
+                "city": "lahore",
+                "start_date": "2099-01-10",
+                "days": 2,
+                "budget": 500000,
+                "group_type": "solo",
+                "group_size": 1,
+                "interests": ["history"],
+                "current_lat": 31.52,
+                "current_lon": 74.36,
+                "stay_name": "My hotel",
+                "stay_lat": 31.50,
+                "stay_lon": 74.33,
+            }
+        },
+    )
+    assert response.status_code == 200, response.text
+    day1, day2 = response.json()["itineraries"][0]["plan"]["days"]
+    assert day1["items"][0]["title"] == "Your location"
+    assert "origin=31.520000,74.360000" in day1["route_url"]
+    assert day2["items"][0]["title"] == "My hotel"

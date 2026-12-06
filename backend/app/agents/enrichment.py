@@ -44,7 +44,9 @@ class EnrichmentAgent(Agent):
                     s["osm_url"] = osm_link(s["lat"], s["lon"])
                     s.pop("score", None)
                     count += 1
-                day["route_url"] = directions_link([(s["lat"], s["lon"]) for s in stops])
+                day["route_url"] = directions_link(
+                    [(item["lat"], item["lon"]) for item in day["items"] if item["kind"] in ("start", "stop", "return")]
+                )
                 day["km"] = round(sum((s.get("leg") or {}).get("km", 0) for s in stops), 1)
                 day["travel_minutes"] = sum((s.get("leg") or {}).get("minutes", 0) for s in stops)
                 day["jeep"] = jeep_day

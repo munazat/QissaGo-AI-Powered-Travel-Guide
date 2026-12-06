@@ -22,6 +22,7 @@ class ProgressBody(BaseModel):
     current_time: str | None = Field(default=None, pattern=r"^\d{2}:\d{2}$")
     current_lat: float | None = Field(default=None, ge=-90, le=90)
     current_lon: float | None = Field(default=None, ge=-180, le=180)
+    reroute: bool = False
 
 
 class ReplanResponse(BaseModel):

@@ -9,6 +9,7 @@ class ChangeKind(StrEnum):
     ADD = "add"
     REMOVE = "remove"
     CLEAR_STOPS = "clear_stops"
+    SHORTEN_TRIP = "shorten_trip"
     MARK_VISITED = "mark_visited"
     UPDATE_BUDGET = "update_budget"
     UPDATE_CONTEXT = "update_context"
@@ -22,6 +23,7 @@ class ChangeRequest(BaseModel):
     place_id: str | None = None
     day: int | None = Field(default=None, ge=1, le=31)
     target_day: int | None = Field(default=None, ge=1, le=31)
+    days_to_keep: int | None = Field(default=None, ge=1, le=31)
     minutes: int = Field(default=60, ge=15, le=240)
     budget_amount: int | None = Field(default=None, ge=0)
     context: dict[str, str | int | float | bool] = Field(default_factory=dict)
@@ -76,6 +78,7 @@ class ReplanIn(BaseModel):
 class ReplanDiff(BaseModel):
     affected_days: list[int]
     cleared_days: list[int] = Field(default_factory=list)
+    removed_days: list[int] = Field(default_factory=list)
     added: list[str] = Field(default_factory=list)
     removed: list[str] = Field(default_factory=list)
     visited: list[str] = Field(default_factory=list)

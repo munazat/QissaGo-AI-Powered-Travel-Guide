@@ -10,7 +10,7 @@ class UnsupportedReplanWording(ValueError):
 
 
 _NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "first": 1, "second": 2, "third": 3}
-_ACTION_WORDS = r"add|include|visit|find|recommend|remove|delete|skip|clear|visited|move|shift|relocate|start|delay"
+_ACTION_WORDS = r"add|include|visit|find|recommend|remove|delete|skip|clear|visited|move|shift|relocate|start|delay|shorten|reduce|make"
 
 
 def parse_change(text: str) -> ChangeRequest:
@@ -42,7 +42,7 @@ def _parse_part(value: str) -> list[ChangeRequest]:
     target = _day(value, r"\b(?:to|into|for)\s*day\s*(-?\d+)\b")
     context = _context(value)
     has_action = re.search(
-        r"\b(?:add|include|visit|find|recommend|replace|remove|delete|skip|move|shift|relocate|start|visited)\b"
+        r"\b(?:add|include|visit|find|recommend|replace|remove|delete|skip|move|shift|relocate|start|visited|shorten|reduce|make)\b"
         r"|\bclear\s+(?:(?:all|the|remaining|upcoming)\s+)*(?:day|stops|places)\b",
         value,
     )
@@ -53,8 +53,14 @@ def _parse_part(value: str) -> list[ChangeRequest]:
     ]
     if len(chunks) > 1:
         return [change for chunk in chunks for change in _parse_part(chunk)]
-    if re.search(r"\b(?:do not|don'?t|never|rather not)\s+(?:remove|delete|skip|clear|add|move)\b", value):
+    if re.search(
+        r"\b(?:do not|don'?t|never|rather not)\s+(?:remove|delete|skip|clear|add|move|shorten|reduce)\b", value
+    ):
         raise ValueError("I’ll keep those stops as scheduled. Tell me which change you do want to make.")
+    if match := re.search(r"\b(?:shorten|reduce|remove|make)\b[^.;]*?\b(?:to|just|only)\s+(\d+)\s+days?\b", value):
+        return [ChangeRequest(kind=ChangeKind.SHORTEN_TRIP, days_to_keep=int(match[1]))]
+    if re.search(r"\b(?:remove|delete|skip)\s+(?:the\s+)?(?:last|final)\s+day\b", value):
+        return [ChangeRequest(kind=ChangeKind.SHORTEN_TRIP)]
     if re.search(r"\b(?:budget|money|funds|cash|left)\b", value) and re.search(
         r"\b(?:have|remaining|reduce|lower|increase|raise|set)\b", value
     ):
@@ -80,10 +86,7 @@ def _parse_part(value: str) -> list[ChangeRequest]:
     if match := re.search(r"\b(?:remove|delete|skip|clear)\s+(?:the\s+)?day\s+-?\d+\s*[.!]?$", value):
         if match.group().startswith("clear"):
             return [ChangeRequest(kind=ChangeKind.CLEAR_STOPS, day=day)]
-        raise ValueError(
-            f"Do you want to clear the upcoming stops on Day {day}? "
-            f"Say 'clear stops on day {day}' to keep the trip dates. Shortening the trip is unavailable here."
-        )
+        return [ChangeRequest(kind=ChangeKind.SHORTEN_TRIP, day=day)]
     if re.search(r"\b(?:remove|delete|skip|clear)\s+(?:(?:all|the|remaining|upcoming)\s+)*(?:places|stops)\b", value):
         return [ChangeRequest(kind=ChangeKind.CLEAR_STOPS, day=day)]
     if re.search(r"\b(?:remove|delete|skip)\b", value):
@@ -209,5 +212,6 @@ def _normalise(text: str) -> str:
     words = "|".join(_NUMBER_WORDS)
     value = re.sub(rf"\bday\s+({words})\b", lambda m: f"day {_NUMBER_WORDS[m[1]]}", value)
     value = re.sub(r"\b(first|second|third)\s+day\b", lambda m: f"day {_NUMBER_WORDS[m[1]]}", value)
+    value = re.sub(rf"\b({words})(?=\s+days?\b)", lambda m: str(_NUMBER_WORDS[m[1]]), value)
     value = re.sub(r"\s+", " ", value).strip()
     return value

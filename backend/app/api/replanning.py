@@ -1,19 +1,22 @@
 from __future__ import annotations
 
 import copy
+import datetime as dt
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.agents.budget import jeep_days, per_day, trip_totals
+from app.agents.intake.agent import PACE
 from app.agents.multi_city import SUM_KEYS
+from app.agents.orchestrator import plan_stats
 from app.db.models import Itinerary, ItineraryVersion, ReplanRequest, User
 from app.db.session import get_db
-from app.replanning.contracts import ReplanClarification
+from app.replanning.contracts import ReplanClarification, ReplanDiff
 from app.replanning.conversation import follow_up, lighten_day
 from app.replanning.interpretation import interpret_changes
 from app.replanning.parser import UnsupportedReplanWording, parse_changes
-from app.replanning.service import apply_changes, city_for_day
+from app.replanning.service import apply_changes, city_for_day, reroute_from_current_location
 from app.schemas.replanning import (
     ProgressBody,
     ReplanBody,
@@ -26,6 +29,7 @@ from app.schemas.replanning import (
 )
 from app.services.catalog import Catalog
 from app.services.llm import LLM
+from app.services.plan_text import template
 
 from .deps import catalog, current_user, llm
 
@@ -48,7 +52,9 @@ def _prefs(itinerary: Itinerary) -> dict:
     prefs["city"] = itinerary.city_id
     prefs["size"] = prefs.get("group_size") or 1
     prefs["days"] = itinerary.days
-    prefs["day_start"] = "11:00" if "late_start" in prefs.get("needs", []) else "09:00"
+    prefs["day_start"] = (
+        "11:00" if "late_start" in prefs.get("needs", []) else PACE.get(prefs.get("pace"), PACE["balanced"])["start"]
+    )
     return prefs
 
 
@@ -65,10 +71,13 @@ def _invalid_replan(exc: ValueError) -> HTTPException:
     return HTTPException(400, str(exc))
 
 
-def _multi_city_totals(plan: dict, prefs: dict, cat: Catalog, affected_days: list[int]) -> dict:
+def _multi_city_totals(plan: dict, prefs: dict, cat: Catalog, diff: ReplanDiff) -> dict:
     old = plan["totals"]
     original_rows = {row["day"]: row for row in old["per_day"]}
-    affected = set(affected_days)
+    affected = set(diff.affected_days)
+    new_last_day = prefs["days"] if diff.removed_days else None
+    if new_last_day is not None:
+        affected.add(new_last_day)
     rebuilt = []
     jeep = jeep_days(plan["days"])
     for day in plan["days"]:
@@ -80,7 +89,7 @@ def _multi_city_totals(plan: dict, prefs: dict, cat: Catalog, affected_days: lis
         city = cat.cities[city_for_day(prefs, number)]
         row = per_day([day], {**prefs, "city": city}, old["hotel"], jeep)[0]
         # Accommodation and meals are already priced for each leg of the trip.
-        row["meals"], row["stay"] = previous["meals"], previous["stay"]
+        row["meals"], row["stay"] = previous["meals"], 0 if number == new_last_day else previous["stay"]
         row["total"] = sum(row[k] for k in ("entries", "transport", "jeep", "meals", "stay"))
         rebuilt.append(row)
     sums = {key: sum(row[key] for row in rebuilt) for key in SUM_KEYS if key != "jeep_days"}
@@ -113,11 +122,19 @@ def _preview(
     else:
         changes = parse_changes(body.request_text)
     next_plan, diff = apply_changes(itinerary.plan, _prefs(itinerary), changes, cat, _execution(itinerary))
+    _refresh_totals(itinerary, next_plan, diff, cat)
+    if diff.removed_days or diff.removed or diff.added:
+        next_plan["overview"] = template(cat.cities[itinerary.city_id]["name"], next_plan["days"])
+    return next_plan, diff, changes
+
+
+def _refresh_totals(itinerary: Itinerary, next_plan: dict, diff: ReplanDiff, cat: Catalog) -> None:
     p = _prefs(itinerary)
+    p["days"] = len(next_plan["days"])
     p["city"] = cat.cities[itinerary.city_id]
     p["budget"] = p.get("budget") or next_plan.get("totals", {}).get("budget", 0)
     if len(p.get("multi") or []) > 1:
-        totals = _multi_city_totals(next_plan, p, cat, diff.affected_days)
+        totals = _multi_city_totals(next_plan, p, cat, diff)
     else:
         totals = trip_totals(next_plan["days"], p, next_plan.get("totals", {}).get("hotel", "budget"))
     remaining_budget = next_plan.get("execution", {}).get("remaining_budget")
@@ -136,7 +153,27 @@ def _preview(
         totals["within"] = additional_cost <= remaining_budget
         next_plan["execution"]["remaining_budget"] = totals["left"]
     next_plan["totals"] = totals
-    return next_plan, diff, changes
+    stops_per_day = PACE.get(p.get("pace"), PACE["balanced"])["stops"]
+    if {"elderly", "kids"}.intersection(p.get("needs", [])):
+        stops_per_day = min(stops_per_day, 3)
+    p["stops_per_day"] = stops_per_day
+    p.setdefault("interests", [])
+    cities = {city_for_day(p, day["day"]) for day in next_plan["days"]}
+    stats, _ = plan_stats(next_plan["days"], p, totals, [poi for city in cities for poi in cat.pois(city)])
+    next_plan["stats"] = {**next_plan.get("stats", {}), **stats}
+
+
+def _store_plan(itinerary: Itinerary, plan: dict) -> None:
+    itinerary.plan = plan
+    itinerary.total_cost = plan.get("totals", {}).get("total", itinerary.total_cost)
+    day_count = len(plan["days"])
+    if day_count != itinerary.days:
+        itinerary.days = day_count
+        preferences = copy.deepcopy(itinerary.preferences)
+        preferences["days"] = day_count
+        if legs := preferences.get("multi"):
+            legs[-1]["days"] = day_count - sum(leg["days"] for leg in legs[:-1])
+        itinerary.preferences = preferences
 
 
 @router.post("/{itinerary_id}/replan", response_model=ReplanResponse)
@@ -176,8 +213,7 @@ def replan(
             reason=body.request_text,
         )
     )
-    itinerary.plan = next_plan
-    itinerary.total_cost = next_plan["totals"]["total"]
+    _store_plan(itinerary, next_plan)
     db.commit()
     return ReplanResponse(
         itinerary_id=itinerary.id,
@@ -282,6 +318,7 @@ def update_progress(
     body: ProgressBody,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
+    cat: Catalog = Depends(catalog),
 ) -> dict:
     itinerary = _owned(db, itinerary_id, user, lock=True)
     if body.day > itinerary.days:
@@ -297,10 +334,26 @@ def update_progress(
     if unknown:
         raise HTTPException(400, f"Unknown stop(s) for day {body.day}: {', '.join(sorted(unknown))}")
     execution = _execution(itinerary)
-    execution.update(body.model_dump(exclude_none=True))
-    itinerary.plan = copy.deepcopy(itinerary.plan)
-    itinerary.plan["execution"] = execution
+    if execution.get("day") != body.day:
+        for key in ("current_lat", "current_lon", "current_time"):
+            execution.pop(key, None)
+    execution.update(body.model_dump(exclude_none=True, exclude={"reroute"}))
+    plan = {**itinerary.plan, "execution": execution}
+    if body.reroute:
+        if body.current_lat is None or body.current_lon is None:
+            raise HTTPException(400, "Share both location coordinates to update the route.")
+        plan = copy.deepcopy(plan)
+        if plan["days"][body.day - 1]["date"] != dt.date.today().isoformat():
+            plan["execution"].pop("current_time", None)
+        try:
+            reroute_from_current_location(plan, body.day, _prefs(itinerary), cat)
+            _refresh_totals(itinerary, plan, ReplanDiff(affected_days=[body.day], reason="reroute"), cat)
+        except ValueError as exc:
+            raise _invalid_replan(exc) from exc
+    _store_plan(itinerary, plan)
     db.commit()
+    if body.reroute:
+        return {**plan["execution"], "plan": plan}
     return execution
 
 
@@ -350,8 +403,7 @@ def restore(
             reason=f"Restored version {body.version}",
         )
     )
-    itinerary.plan = copy.deepcopy(version.plan)
-    itinerary.total_cost = itinerary.plan.get("totals", {}).get("total", itinerary.total_cost)
+    _store_plan(itinerary, copy.deepcopy(version.plan))
     db.commit()
     return ReplanResponse(
         itinerary_id=itinerary.id,

@@ -121,28 +121,36 @@ def layout_day(
     return items, dropped
 
 
-def add_ends(items: list[dict], origin: dict, back: bool, rate: int, cars: int, city: dict | None) -> list[dict]:
+def add_ends(
+    items: list[dict],
+    origin: dict,
+    back: dict | None,
+    rate: int,
+    cars: int,
+    city: dict | None,
+    start_time: str | None = None,
+) -> list[dict]:
     """Adds "start here" before the first stop and, for a hotel, the trip back at the end of the day."""
     stops = [i for i in items if i["kind"] == "stop"]
     if not stops:
         return items
-    first = stops[0]["start"]
+    first = start_time or stops[0]["start"]
     start = {"kind": "start", "type": "start", "title": origin["name"], "lat": origin["lat"], "lon": origin["lon"]}
     out = [{**start, "start": first, "end": first}, *items]
     if back:
         speed = (
             {"speed_kmh": city["speed_kmh"], "road_factor": city["road_factor"]} if city and "speed_kmh" in city else {}
         )
-        travel = leg(stops[-1], origin, rate, cars, **speed)
+        travel = leg(stops[-1], back, rate, cars, **speed)
         t = hm_to_min(items[-1]["end"])
         if t + travel["minutes"] <= DAY_LIMIT:
             out.append(
                 {
                     "kind": "return",
                     "type": "return",
-                    "title": f"Back to {origin['name']}",
-                    "lat": origin["lat"],
-                    "lon": origin["lon"],
+                    "title": f"Back to {back['name']}",
+                    "lat": back["lat"],
+                    "lon": back["lon"],
                     "start": min_to_hm(t),
                     "end": min_to_hm(t + travel["minutes"]),
                     "leg": travel,
@@ -161,12 +169,11 @@ class SchedulingAgent(Agent):
         days_out, dropped = [], []
         stay = p.get("stay")
         for i, group in enumerate(groups):
-            # nearest stop first from the hotel, or from the user's location on day 1
-            origin = stay or (p.get("start_point") if i == 0 else None)
+            origin = (p.get("start_point") if i == 0 else None) or stay
             ordered = order_day(group, wdays[i], origin)
             items, drop = layout_day(ordered, wdays[i], p["day_start"], rate, cars, p["city"], origin)
             if origin:
-                items = add_ends(items, origin, bool(stay), rate, cars, p["city"])
+                items = add_ends(items, origin, stay, rate, cars, p["city"], p["day_start"])
             dropped += drop
             date = p["start_date"] + dt.timedelta(days=i)
             days_out.append(

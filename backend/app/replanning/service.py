@@ -5,9 +5,11 @@ import datetime as dt
 
 from app.agents.base import hm_to_min, min_to_hm
 from app.agents.costs import cars
-from app.agents.scheduling import DAY_LIMIT, layout_day, order_day
+from app.agents.intake.agent import IN_CITY_KM
+from app.agents.scheduling import DAY_LIMIT, add_ends, layout_day, order_day
 from app.services.catalog import Catalog
-from app.services.geo import directions_link, google_maps_link, osm_link
+from app.services.geo import directions_link, google_maps_link, haversine_km, osm_link
+from app.services.plan_text import directions
 
 from .contracts import ChangeKind, ChangeRequest, ReplanChoice, ReplanClarification, ReplanDiff
 
@@ -23,6 +25,7 @@ def apply_change(
     affected: set[int] = set()
     added: list[str] = []
     removed: list[str] = []
+    removed_days: list[int] = []
     visited: list[str] = []
     moved: list[str] = []
     budget_amount: int | None = None
@@ -64,6 +67,25 @@ def apply_change(
         execution["completed_stop_ids"] = sorted(completed_ids)
         affected.add(source_index + 1)
         visited.append(item["name"])
+    elif change.kind == ChangeKind.SHORTEN_TRIP:
+        if change.day is not None and change.day != len(days):
+            raise ValueError(
+                f"Only the last day can be removed individually. Use 'shorten the trip to N days' to keep the first N days, or clear stops on Day {change.day}."
+            )
+        keep = change.days_to_keep if change.days_to_keep is not None else len(days) - 1
+        if not 1 <= keep < len(days):
+            raise ValueError(f"Choose a shorter trip with at least one day. This trip has {len(days)} day(s).")
+        earlier_legs = sum(leg["days"] for leg in (prefs.get("multi") or [])[:-1])
+        if keep <= earlier_legs:
+            raise ValueError("Keep at least one day in the final city when shortening a multi-city trip.")
+        if any(item["id"] in completed for day in days[keep:] for item in day["items"] if item["kind"] == "stop"):
+            raise ValueError("A day with recorded progress cannot be removed.")
+        removed_days = [day["day"] for day in days[keep:]]
+        del days[keep:]
+        if (execution.get("day") or 0) > keep:
+            for key in ("day", "current_lat", "current_lon", "current_time"):
+                execution.pop(key, None)
+            updated["execution"] = execution
     elif change.kind == ChangeKind.CLEAR_STOPS:
         day_index = _index(change.day or 1, days)
         day = days[day_index]
@@ -116,6 +138,7 @@ def apply_change(
     diff = ReplanDiff(
         affected_days=sorted(affected),
         cleared_days=sorted(affected) if change.kind == ChangeKind.CLEAR_STOPS else [],
+        removed_days=removed_days,
         added=added,
         removed=removed,
         visited=visited,
@@ -148,6 +171,7 @@ def apply_changes(
             raise ReplanClarification(str(exc), choices) from exc
         combined.affected_days = sorted(set(combined.affected_days) | set(diff.affected_days))
         combined.cleared_days = sorted(set(combined.cleared_days) | set(diff.cleared_days))
+        combined.removed_days.extend(diff.removed_days)
         combined.added.extend(diff.added)
         combined.removed.extend(diff.removed)
         combined.visited.extend(diff.visited)
@@ -158,6 +182,9 @@ def apply_changes(
         if current.get("execution"):
             combined_context = current["execution"].get("context", {})
             combined.context.update(combined_context)
+    remaining_days = {day["day"] for day in current["days"]}
+    combined.affected_days = [day for day in combined.affected_days if day in remaining_days]
+    combined.removed_days.sort()
     return current, combined
 
 
@@ -278,6 +305,22 @@ def _shift_day(day: dict, minutes: int, completed: set[str]) -> None:
         previous_end = end
 
 
+def reroute_from_current_location(plan: dict, day_number: int, prefs: dict, catalog: Catalog) -> None:
+    days = plan["days"]
+    day = days[_index(day_number, days)]
+    execution = plan["execution"]
+    origin = _current_location(execution)
+    if origin is None:
+        raise ValueError("Share your location to update the route.")
+    city = catalog.cities[city_for_day(prefs, day_number)]
+    if haversine_km(origin["lat"], origin["lon"], city["lat"], city["lon"]) > IN_CITY_KM:
+        raise ValueError(f"To start this day's route from your location, be within {IN_CITY_KM} km of {city['name']}.")
+    locked = set(execution.get("completed_stop_ids", [])) | set(execution.get("skipped_stop_ids", []))
+    if not any(item["kind"] == "stop" and item["id"] not in locked for item in day["items"]):
+        raise ValueError("This day has no upcoming stops to route to.")
+    _reschedule(day, prefs, catalog, execution)
+
+
 def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None = None) -> None:
     execution = execution or {}
     completed = set(execution.get("completed_stop_ids", [])) | set(execution.get("skipped_stop_ids", []))
@@ -289,19 +332,29 @@ def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None
     weather = day.get("weather", {})
     city = catalog.cities[city_for_day(prefs, day["day"])]
     remaining = [stop for stop in stops if stop.get("id") not in completed]
-    origin = _current_location(execution) if execution.get("day") == day.get("day") else None
+
+    def endpoint(kind: str) -> dict | None:
+        item = next((item for item in day["items"] if item["kind"] == kind), None)
+        if item is None:
+            return None
+        return {"name": item["title"].removeprefix("Back to "), "lat": item["lat"], "lon": item["lon"]}
+
+    shared = _current_location(execution) if execution.get("day") == day.get("day") else None
+    origin = shared or endpoint("start")
+    back = endpoint("return")
     ordered = order_day(remaining, weather, origin)
     day_start = prefs.get("day_start", "09:00")
     if execution.get("day") == day.get("day") and execution.get("current_time"):
         day_start = max(day_start, execution["current_time"])
     if execution.get("fatigue") == "high":
         day_start = min_to_hm(min(hm_to_min(day_start) + 60, DAY_LIMIT - 60))
+    vehicles = cars(prefs.get("group_size") or prefs.get("size") or 1)
     items, dropped = layout_day(
         ordered,
         weather,
         day_start,
         city["transport_per_km"],
-        cars(prefs.get("group_size") or prefs.get("size") or 1),
+        vehicles,
         city,
         origin,
     )
@@ -317,13 +370,15 @@ def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None
         item["map_url"] = google_maps_link(item["lat"], item["lon"])
         item["osm_url"] = osm_link(item["lat"], item["lon"])
     travel = [item for item in day.get("items", []) if item.get("kind") == "travel"]
+    if origin:
+        items = add_ends(items, origin, back, city["transport_per_km"], vehicles, city, day_start)
     day["items"] = travel + locked + items
-    points = [(item["lat"], item["lon"]) for item in items if item.get("kind") == "stop"]
-    route_points = ([(origin["lat"], origin["lon"])] if origin else []) + points
-    day["route_url"] = directions_link(route_points)
+    points = [(item["lat"], item["lon"]) for item in items if item["kind"] in ("start", "stop", "return")]
+    day["route_url"] = directions_link(points)
+    day["directions"] = directions({"items": travel + items})
     day["km"] = round(sum((item.get("leg") or {}).get("km", 0) for item in items), 1)
     day["travel_minutes"] = sum((item.get("leg") or {}).get("minutes", 0) for item in items)
-    day["stops"] = len(locked) + len(points)
+    day["stops"] = len(locked) + sum(item["kind"] == "stop" for item in items)
     date = dt.date.fromisoformat(day["date"])
     day["weekday"] = date.strftime("%a")
 
@@ -333,4 +388,4 @@ def _current_location(execution: dict) -> dict | None:
     longitude = execution.get("current_lon")
     if latitude is None or longitude is None:
         return None
-    return {"lat": float(latitude), "lon": float(longitude)}
+    return {"name": "Your location", "lat": float(latitude), "lon": float(longitude)}

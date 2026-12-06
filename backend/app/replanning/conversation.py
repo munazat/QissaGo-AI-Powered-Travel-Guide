@@ -120,7 +120,7 @@ def follow_up(
         "they did not ask to change. A draft is pending and has not been saved. "
         'For a request to do fewer stops, include "lighter_day":{"day":2} instead of changes. '
         "Set its day to null if unsure. Do not choose which stops to remove for a general request to do less. "
-        "If unclear, unsupported, or asking to shorten a trip, return empty changes and a short question. "
+        "If unclear, unsupported, return empty changes and a short question. For trip duration, ask how many days to keep. "
         "Never claim an edit was applied or promise external information.\n"
         + json.dumps(
             {
