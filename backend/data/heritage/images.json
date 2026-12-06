@@ -279,6 +279,117 @@
       "file": "Manora_-_P11008351.jpg",
       "credit": "Waqas.usman",
       "licence": "CC BY-SA 2.5"
+    },
+    "bwp_bahawalpur_museum": {
+      "image": "/static/images/heritage/places/bwp_bahawalpur_museum.jpg",
+      "file": "Bahawalpur museum galleryfull.jpg",
+      "credit": "Wikimedia Commons",
+      "licence": "CC BY-SA 1.0",
+      "wikidata": "Q4842507"
+    },
+    "bwp_shrine_of_jahaniyan_jahangas": {
+      "image": "/static/images/heritage/places/bwp_shrine_of_jahaniyan_jahangas.jpg",
+      "file": "Shrine of Makhdoom Jahaniyan Jahangasht.jpg",
+      "credit": "M.Zafar Shah",
+      "licence": "CC BY-SA 4.0",
+      "wikidata": "Q100287102"
+    },
+    "hun_sacred_rock_of_hunza": {
+      "image": "/static/images/heritage/places/hun_sacred_rock_of_hunza.jpg",
+      "file": "Sacred Rock of Hunza 1.jpg",
+      "credit": "Baniashirjeel",
+      "licence": "CC BY-SA 3.0",
+      "wikidata": "Q18353187"
+    },
+    "khi_clifton_beach": {
+      "image": "/static/images/heritage/places/khi_clifton_beach.jpg",
+      "file": "PK Karachi asv2020-02 img13 Clifton Beach.jpg",
+      "credit": "A.Savin",
+      "licence": "FAL",
+      "wikidata": "Q5133180"
+    },
+    "khi_flagstaff": {
+      "image": "/static/images/heritage/places/khi_flagstaff.jpg",
+      "file": "PK Karachi asv2020-02 img55 Jinnah Museum.jpg",
+      "credit": "A.Savin",
+      "licence": "FAL",
+      "wikidata": "Q7268481"
+    },
+    "khi_sandspit": {
+      "image": "/static/images/heritage/places/khi_sandspit.jpg",
+      "file": "Sandspit beach.jpg",
+      "credit": "Alvinferns",
+      "licence": "CC BY-SA 4.0",
+      "wikidata": "Q7416942"
+    },
+    "lhr_gawalmandi": {
+      "image": "/static/images/heritage/places/lhr_gawalmandi.jpg",
+      "file": "Food street lahore by kamran.jpg",
+      "credit": "en:User:Mahak library (Kamran Ali)",
+      "licence": "CC BY-SA 3.0",
+      "wikidata": "Q5528427"
+    },
+    "mur_ayubia_chairlift": {
+      "image": "/static/images/heritage/places/mur_ayubia_chairlift.jpg",
+      "file": "Ayyubia, Abbotabad....JPG",
+      "credit": "Farah Chemist",
+      "licence": "CC BY-SA 3.0",
+      "wikidata": "Q109456414"
+    },
+    "mur_patriata_chairlift": {
+      "image": "/static/images/heritage/places/mur_patriata_chairlift.jpg",
+      "file": "Chair-lift at Patriata.JPG",
+      "credit": "Nahgamra.roosnam",
+      "licence": "CC BY-SA 3.0",
+      "wikidata": "Q109465797"
+    },
+    "mux_prahladpuri_temple_multan": {
+      "image": "/static/images/heritage/places/mux_prahladpuri_temple_multan.jpg",
+      "file": "Prahladpuri Temple View.jpg",
+      "credit": "Mubashirtaqi147",
+      "licence": "CC BY-SA 3.0",
+      "wikidata": "Q7237726"
+    },
+    "pew_cunningham_clock_tower": {
+      "image": "/static/images/heritage/places/pew_cunningham_clock_tower.jpg",
+      "file": "Cunningham clock tower.jpg",
+      "credit": "Wisalahmad523",
+      "licence": "CC BY-SA 4.0",
+      "wikidata": "Q4674037"
+    },
+    "skd_shangrila_resort_skardu": {
+      "image": "/static/images/heritage/places/skd_shangrila_resort_skardu.jpg",
+      "file": "Shangrila Resort, Lower Kachura Lake, Pakistan.jpg",
+      "credit": "Ayesha.great",
+      "licence": "CC BY-SA 4.0",
+      "wikidata": "Q98961926"
+    },
+    "swt_fort_of_raja_gera": {
+      "image": "/static/images/heritage/places/swt_fort_of_raja_gera.jpg",
+      "file": "Raja Gira castle 2.jpg",
+      "credit": "Fazal.Khaliq",
+      "licence": "CC BY-SA 4.0",
+      "wikidata": "Q105811384"
+    },
+    "swt_shingardara_stupa": {
+      "image": "/static/images/heritage/places/swt_shingardara_stupa.jpg",
+      "file": "Stupa at Shingardar , SWAT,Khyber Pukhtunkhwa, Pakistan.JPG",
+      "credit": "Ghalib khattak",
+      "licence": "CC BY-SA 3.0",
+      "wikidata": "Q25379338"
+    },
+    "lhr_food_street": {
+      "image": "/static/images/heritage/chapters/walled_city__food_streets.jpg",
+      "file": "Night View of Lahore Fort Food Street.JPG",
+      "credit": "Muhammad Ashar",
+      "licence": "CC BY-SA 3.0"
+    },
+    "swt_amlukdara_stupa": {
+      "image": "/static/images/heritage/places/swt_amlukdara_stupa.jpg",
+      "file": "The Amluk Dara stupa (3).jpg",
+      "credit": "TANK RAIDER",
+      "licence": "CC BY-SA 3.0",
+      "wikidata": "Q104880747"
     }
   }
 }
