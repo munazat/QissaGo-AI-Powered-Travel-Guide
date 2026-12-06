@@ -19,7 +19,7 @@ import re
 import time
 
 from app.core.config import BACKEND_DIR
-from app.heritage.catalog import MIN_POI_SOURCE, covered_pois, load_catalog
+from app.heritage.catalog import MIN_POI_SOURCE, covered_pois, load_catalog, place_sources
 from scripts.fetch_wikipedia import API, IMG_DIR, get, image_credit, page_info, save_image
 from scripts.write_heritage_scripts import poi_texts
 
@@ -81,7 +81,7 @@ def main() -> None:
         rel = f"/static/images/heritage/places/{pid}.jpg"
         if pid in records and (BACKEND_DIR / rel.lstrip("/")).exists():
             continue
-        title = titles.get(pid, "")
+        title = place_sources().get(pid) or titles.get(pid, "")
         page = page_info(title) if title else None
         thumb = ((page or {}).get("thumbnail") or {}).get("source")
         file_name = (page or {}).get("pageimage", "")

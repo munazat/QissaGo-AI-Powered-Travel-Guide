@@ -595,5 +595,9 @@
         }
       ]
     }
-  ]
+  ],
+  "place_sources": {
+    "_note": "QissaGo places whose stored description is not about the place (e.g. a Wikipedia disambiguation page): narrate them from this Wikipedia article instead.",
+    "khi_manora": "Manora Island"
+  }
 }

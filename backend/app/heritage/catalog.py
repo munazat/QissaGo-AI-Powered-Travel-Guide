@@ -112,10 +112,20 @@ STORY_CHAPTER = "story"
 MIN_POI_SOURCE = 40  # characters of stored description needed to narrate a place at all
 
 
+@lru_cache(maxsize=1)
+def place_sources(path: Path = CATALOG_FILE) -> dict[str, str]:
+    """QissaGo place id -> Wikipedia article to narrate it from, where its stored description is
+    not about the place (catalog.json "place_sources")."""
+    data = json.loads(path.read_text(encoding="utf-8")).get("place_sources", {})
+    return {k: v for k, v in data.items() if not k.startswith("_")}
+
+
 def poi_place(poi_id: str, name: str, location: str) -> Place:
     """Every QissaGo place with a stored description is narrated as a one-chapter story,
     from its own places data, with the same script and audio pipeline as the trails."""
-    return Place(poi_id, name, location, "", poi_id, (Chapter(STORY_CHAPTER, name, (SourceRef(poi=poi_id),)),))
+    page = place_sources().get(poi_id)
+    source = SourceRef(page=page, sections=("",)) if page else SourceRef(poi=poi_id)
+    return Place(poi_id, name, location, page or "", poi_id, (Chapter(STORY_CHAPTER, name, (source,)),))
 
 
 def covered_pois(catalog: Catalog) -> dict[str, str]:

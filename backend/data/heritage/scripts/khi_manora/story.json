@@ -1,0 +1,53 @@
+{
+  "place_id": "khi_manora",
+  "chapter_id": "story",
+  "title": "Manora Island",
+  "version": 1,
+  "source_hash": "f4b16eb090a19ae9fd6ac4747f29c19fa7bc79a971557df27b96db2d56593a39",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Manora Island.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Manora is a peninsula that forms a protective barrier between Karachi Harbour to the north and the Arabian Sea to the south.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Manora, having a total population of 4,273 local residents, was formerly an island, but due to silting is now connected to the mainland by a 12 kilometre long natural sand bridge known as Sandspit.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The entrance to Karachi was once guarded by the Manora Fort, built in the 1790s, which was later upgraded by the British and then by the Pakistan Navy.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "Manora, Karachi",
+      "url": "https://en.wikipedia.org/wiki/Manora,_Karachi",
+      "revision": 1376407657,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "be0474acb37fe87c"
+}
