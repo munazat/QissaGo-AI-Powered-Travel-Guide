@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:3b"
     llm_timeout_seconds: float = 25.0
+    llm_plan_overviews: bool = True
     # Writing a narration takes longer than reading a chat message.
     narration_timeout_seconds: float = 90.0
 

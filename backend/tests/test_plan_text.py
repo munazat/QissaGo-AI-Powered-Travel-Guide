@@ -2,6 +2,9 @@
 
 import datetime as dt
 
+from app.api.deps import llm
+from app.core.config import get_settings
+from app.main import app
 from app.services import plan_text
 from app.services.llm import FakeLLM, NoLLM
 
@@ -77,3 +80,17 @@ def test_generate_has_directions_and_overview(client, auth):
     ]["plan"]
     assert plan["overview"].startswith("Lahore:")
     assert all(d["directions"].startswith("Start at") for d in plan["days"])
+
+
+def test_generate_can_skip_model_overviews(client, auth, monkeypatch):
+    model = FakeLLM(text="Explore Lahore Fort and the old city.")
+    monkeypatch.setitem(app.dependency_overrides, llm, lambda: model)
+    monkeypatch.setattr(get_settings(), "llm_plan_overviews", False)
+    prefs = {"city": "lahore", "days": 2, "start_date": START.isoformat(), "group_type": "couple", "budget": 120000}
+
+    response = client.post(f"{API}/itineraries/generate", headers=auth, json={"preferences": prefs})
+
+    assert response.status_code == 200, response.text
+    assert len(response.json()["itineraries"]) == 3
+    assert all(row["plan"]["overview"].startswith("Lahore:") for row in response.json()["itineraries"])
+    assert not model.calls

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.agents.multi_city import add_journey, run_multi
 from app.agents.orchestrator import Orchestrator
+from app.core.config import get_settings
 from app.db.models import AgentRun, ChatSession, City, Itinerary, User
 from app.db.session import get_db
 from app.schemas.api import GenerateIn, GenerateOut, ItineraryOut, ItinerarySummary
@@ -83,17 +84,19 @@ def generate(
     if prefs.start_date and prefs.start_date < dt.date.today():
         raise HTTPException(400, "The start date has already passed")
 
+    overview_model = model if get_settings().llm_plan_overviews else None
+
     city_name = " + ".join(cat.cities[c.city]["name"] for c in prefs.multi) or cat.cities[prefs.city]["name"]
     try:
         if len(prefs.multi) >= 2:
             result = run_multi(prefs, cat)
-            add_text(result["plans"], city_name, model)
+            add_text(result["plans"], city_name, overview_model)
         else:
             result = Orchestrator().run(prefs, cat)
             add_journey(result["plans"], prefs, cat)
             # the model writes the overviews while hotels and food are looked up
             with ThreadPoolExecutor(max_workers=1) as pool:
-                text = pool.submit(add_text, result["plans"], city_name, model)
+                text = pool.submit(add_text, result["plans"], city_name, overview_model)
                 add_extras(result["plans"], result["prefs"])
                 text.result()
     except ValueError as exc:
