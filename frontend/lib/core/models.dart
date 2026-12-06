@@ -454,6 +454,27 @@ class Itinerary {
         plan: (j['plan'] as Map?)?.cast<String, dynamic>() ?? {},
       );
 
+  Itinerary withPlan(Map<String, dynamic> updated) {
+    final dayCount = (updated['days'] as List?)?.length ?? days;
+    return Itinerary(
+      id: id,
+      batchId: batchId,
+      cityId: cityId,
+      cityName: cityName,
+      variant: variant,
+      title: title,
+      label: label,
+      matchScore: matchScore,
+      totalCost: (updated['totals'] as Map?)?['total'] as int? ?? totalCost,
+      startDate: startDate,
+      days: dayCount,
+      saved: saved,
+      image: image,
+      preferences: {...preferences, 'days': dayCount},
+      plan: updated,
+    );
+  }
+
   bool get hasPlan => plan.isNotEmpty;
 
   List<PlanDay> get dayPlans =>

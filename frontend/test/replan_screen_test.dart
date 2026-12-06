@@ -260,7 +260,7 @@ void main() {
     expect(find.text('Lahore Fort'), findsOneWidget);
   });
 
-  testWidgets('apply creates one update and refreshes the itinerary on return', (tester) async {
+  testWidgets('apply updates the itinerary on return without refetching', (tester) async {
     final backend = ReplanBackend();
     await openReplanning(tester, backend);
     await preview(tester);
@@ -273,7 +273,7 @@ void main() {
     expect(backend.submittedChanges, [
       {'kind': 'remove', 'day': 1, 'place_id': 'lhr_fort'},
     ]);
-    expect(backend.detailLoads, 1);
+    expect(backend.detailLoads, 0);
     expect(find.text('Lahore Fort'), findsNothing);
   });
 

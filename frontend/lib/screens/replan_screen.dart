@@ -11,7 +11,7 @@ class ReplanScreen extends StatefulWidget {
 
   final Itinerary itinerary;
   final int initialDay;
-  final VoidCallback? onApplied;
+  final ValueChanged<ReplanResult>? onApplied;
 
   @override
   State<ReplanScreen> createState() => _ReplanScreenState();
@@ -141,6 +141,8 @@ class _ReplanScreenState extends State<ReplanScreen> {
       final affected = (preview.diff['affected_days'] as List? ?? []).join(', ');
       final changes = [
         if (affected.isNotEmpty) 'Days to update: $affected',
+        if (preview.diff['removed_days'] case final List days when days.isNotEmpty)
+          'Remove trip days ${days.join(', ')}. The trip will be ${(preview.plan['days'] as List).length} day(s).',
         if (preview.diff['cleared_days'] case final List days when days.isNotEmpty)
           'Trip dates stay the same. Only upcoming stops will be cleared.',
         for (final (key, label) in [
@@ -178,20 +180,29 @@ class _ReplanScreenState extends State<ReplanScreen> {
         return;
       }
       final result = await api.replan(itineraryId, text, changes: preview.resolvedChanges);
-      onApplied?.call();
+      onApplied?.call(result);
       if (mounted) {
         final affected = (result.diff['affected_days'] as List? ?? []).join(', ');
+        final removedDays = result.diff['removed_days'] as List? ?? [];
         setState(() {
           _result = result;
           _draft = [];
           _lighterDay = null;
           _thread.clear();
           _input.clear();
-          if (result.plan.isNotEmpty) _plan = result.plan;
+          if (result.plan.isNotEmpty) {
+            _plan = result.plan;
+            final dayCount = (_plan['days'] as List?)?.length ?? _day;
+            _day = _day.clamp(1, dayCount > 0 ? dayCount : 1);
+          }
           _messages.add(
             ChatMessage(
               fromUser: false,
-              text: 'Updated day(s) $affected.',
+              text: removedDays.isNotEmpty
+                  ? 'Trip shortened to ${(result.plan['days'] as List).length} day(s).'
+                  : affected.isEmpty
+                      ? 'Trip updated.'
+                      : 'Updated day(s) $affected.',
             ),
           );
         });
@@ -221,8 +232,11 @@ class _ReplanScreenState extends State<ReplanScreen> {
 
   Future<void> _restore(int version) async {
     try {
-      await context.read<AppState>().api.restoreVersion(widget.itinerary.id, version);
-      if (mounted) Navigator.of(context).pop(true);
+      final result = await context.read<AppState>().api.restoreVersion(widget.itinerary.id, version);
+      if (mounted) {
+        widget.onApplied?.call(result);
+        Navigator.of(context).pop();
+      }
     } catch (e) {
       if (mounted) showError(context, e);
     }
@@ -273,6 +287,11 @@ class _ReplanScreenState extends State<ReplanScreen> {
                     ActionChip(
                       label: Text('Remove ${stop.name}'),
                       onPressed: _busy ? null : () => _input.text = 'Remove stop ${stop.id} on day $_day',
+                    ),
+                  if (days.length > 1 && _day == days.last.day)
+                    ActionChip(
+                      label: Text('Remove Day $_day'),
+                      onPressed: _busy ? null : () => _input.text = 'Remove day $_day',
                     ),
                   if (upcoming.isNotEmpty)
                     ActionChip(
@@ -338,7 +357,11 @@ class _ReplanScreenState extends State<ReplanScreen> {
                   child: ListTile(
                     leading: const Icon(Icons.check_circle_outline),
                     title: Text('Version ${_result!.version} created'),
-                    subtitle: Text('Affected days: ${(_result!.diff['affected_days'] as List? ?? []).join(', ')}'),
+                    subtitle: Text(
+                      (_result!.diff['removed_days'] as List? ?? []).isNotEmpty
+                          ? 'Trip days: ${(_result!.plan['days'] as List).length}'
+                          : 'Affected days: ${(_result!.diff['affected_days'] as List? ?? []).join(', ')}',
+                    ),
                   ),
                 ),
               ],

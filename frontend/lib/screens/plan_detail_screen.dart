@@ -43,7 +43,6 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
   bool _saving = false;
   bool _exporting = false;
   bool _locationBusy = false;
-  Position? _currentPosition;
   final Set<String> _completedStops = {};
   final Set<String> _skippedStops = {};
 
@@ -75,17 +74,30 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
 
   Future<void> _loadProgress() async {
     try {
+      final trip = _trip;
       final progress = await context.read<AppState>().api.progress(_id);
-      if (!mounted) return;
-      setState(() {
-        _completedStops
-          ..clear()
-          ..addAll((progress['completed_stop_ids'] as List? ?? []).cast<String>());
-        _skippedStops
-          ..clear()
-          ..addAll((progress['skipped_stop_ids'] as List? ?? []).cast<String>());
-      });
+      if (!mounted || _trip != trip) return;
+      setState(() => _showProgress(progress));
     } catch (_) {}
+  }
+
+  void _showProgress(Map<String, dynamic> progress) {
+    _completedStops
+      ..clear()
+      ..addAll((progress['completed_stop_ids'] as List? ?? []).cast<String>());
+    _skippedStops
+      ..clear()
+      ..addAll((progress['skipped_stop_ids'] as List? ?? []).cast<String>());
+  }
+
+  void _showUpdatedPlan(Map<String, dynamic> plan) {
+    if (!mounted || plan.isEmpty) return;
+    setState(() {
+      final trip = _trip!.withPlan(plan);
+      _trip = trip;
+      _day = _day.clamp(0, trip.days > 0 ? trip.days - 1 : 0);
+      if (plan['execution'] case final Map<String, dynamic> progress) _showProgress(progress);
+    });
   }
 
   Future<void> _setStopStatus(PlanItem item, bool completed) async {
@@ -104,8 +116,6 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
         'completed_stop_ids': nextCompleted.toList(),
         'skipped_stop_ids': nextSkipped.toList(),
         'current_time': _nowHm(),
-        if (_currentPosition != null) 'current_lat': _currentPosition!.latitude,
-        if (_currentPosition != null) 'current_lon': _currentPosition!.longitude,
       });
       if (mounted) {
         setState(() {
@@ -124,6 +134,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
 
   Future<void> _shareCurrentLocation() async {
     if (_locationBusy) return;
+    final dayNumber = _day + 1;
     setState(() => _locationBusy = true);
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
@@ -136,20 +147,26 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
       if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
         throw Exception('Location permission was not granted.');
       }
-      final position = await Geolocator.getCurrentPosition();
+      final position = await Geolocator.getCurrentPosition().timeout(const Duration(seconds: 12));
       if (!mounted) return;
-      await context.read<AppState>().api.updateProgress(_id, {
-        'day': _day + 1,
+      final progress = await context.read<AppState>().api.updateProgress(_id, {
+        'day': dayNumber,
         'current_time': _nowHm(),
+        'reroute': true,
         'current_lat': position.latitude,
         'current_lon': position.longitude,
         'completed_stop_ids': _completedStops.toList(),
         'skipped_stop_ids': _skippedStops.toList(),
       });
       if (!mounted) return;
-      setState(() => _currentPosition = position);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Current location shared with your plan.')));
+      if (progress['plan'] case final Map<String, dynamic> plan) {
+        _showUpdatedPlan(plan);
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('This day now starts at your location.')));
+      } else {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Current location shared with your plan.')));
+      }
     } catch (e) {
       if (mounted) showError(context, e);
     } finally {
@@ -270,7 +287,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
             ],
           );
     final mapCard = day != null && (show['map'] ?? true) && day.stops.isNotEmpty
-        ? _MapCard(key: ValueKey('map-${trip.id}-$_day'), day: day, height: twoColumns ? 420 : 280)
+        ? _MapCard(key: ValueKey('map-${trip.id}-$_day-${day.routeUrl}'), day: day, height: twoColumns ? 420 : 280)
         : null;
 
     return Scaffold(
@@ -390,18 +407,15 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                   children: [
                     OutlinedButton.icon(
                       onPressed: () async {
-                        final changed = await Navigator.of(context).push<bool>(
+                        await Navigator.of(context).push<void>(
                           MaterialPageRoute(
                             builder: (_) => ReplanScreen(
                               itinerary: trip,
                               initialDay: _day + 1,
-                              onApplied: () {
-                                if (mounted) _load();
-                              },
+                              onApplied: (result) => _showUpdatedPlan(result.plan),
                             ),
                           ),
                         );
-                        if (changed == true && mounted) _load();
                       },
                       icon: const Icon(Icons.edit_calendar_outlined),
                       label: const Text('Update plan'),
@@ -717,7 +731,11 @@ class _MapCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final points = [for (final s in day.stops) LatLng(s.lat, s.lon)];
+    final startIndex = day.items.indexWhere((item) => item.kind == 'start');
+    final route = day.items
+        .skip(startIndex < 0 ? 0 : startIndex)
+        .where((item) => item.isStop || item.kind == 'start' || item.kind == 'return');
+    final points = [for (final item in route) LatLng(item.lat, item.lon)];
     return Container(
       height: height,
       clipBehavior: Clip.antiAlias,
@@ -756,8 +774,12 @@ class _MapCard extends StatelessWidget {
               ),
               MarkerLayer(
                 markers: [
-                  for (var i = 0; i < points.length; i++)
-                    Marker(point: points[i], width: 32, height: 32, child: _StopNumber(i + 1, size: 32)),
+                  for (final (i, stop) in day.stops.indexed)
+                    Marker(
+                        point: LatLng(stop.lat, stop.lon), width: 32, height: 32, child: _StopNumber(i + 1, size: 32)),
+                  for (final item in route.where((item) => item.kind == 'start'))
+                    Marker(
+                        point: LatLng(item.lat, item.lon), width: 32, height: 32, child: const Icon(Icons.my_location)),
                 ],
               ),
             ],
