@@ -176,6 +176,7 @@ http.Client fakeBackend({
   String chatAwaiting = 'city',
   List<Map<String, dynamic>>? generated,
   List<Map<String, dynamic>>? chatSent,
+  List<Map<String, dynamic>>? chatStarted,
 }) {
   return MockClient((req) async {
     final path = req.url.path.replaceFirst('/api/v1', '');
@@ -239,6 +240,7 @@ http.Client fakeBackend({
         body = testChapter(parts[5], voice);
       }
     } else if (path == '/chat/sessions') {
+      chatStarted?.add(jsonDecode(req.body) as Map<String, dynamic>);
       body = {
         'session_id': 's1',
         'reply': 'Where would you like to go?',

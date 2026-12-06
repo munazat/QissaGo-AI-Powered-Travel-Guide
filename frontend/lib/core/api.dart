@@ -42,6 +42,7 @@ class ApiClient {
   final String? Function() tokenProvider;
   final http.Client _http;
   static const _timeout = Duration(seconds: 60);
+  static const _planTimeout = Duration(seconds: 120); // plans look up hotels and food, and write text
 
   Uri _uri(String path) => Uri.parse('${AppConfig.apiBase}/api/v1$path');
 
@@ -53,10 +54,10 @@ class ApiClient {
     };
   }
 
-  Future<dynamic> _send(Future<http.Response> Function() request) async {
+  Future<dynamic> _send(Future<http.Response> Function() request, [Duration timeout = _timeout]) async {
     http.Response r;
     try {
-      r = await request().timeout(_timeout);
+      r = await request().timeout(timeout);
     } catch (_) {
       throw ApiException('Cannot reach the server');
     }
@@ -82,8 +83,8 @@ class ApiClient {
 
   Future<dynamic> get(String path) => _send(() => _http.get(_uri(path), headers: _headers));
 
-  Future<dynamic> post(String path, [Object? body]) =>
-      _send(() => _http.post(_uri(path), headers: _headers, body: jsonEncode(body ?? {})));
+  Future<dynamic> post(String path, [Object? body, Duration timeout = _timeout]) =>
+      _send(() => _http.post(_uri(path), headers: _headers, body: jsonEncode(body ?? {})), timeout);
 
   Future<dynamic> delete(String path) => _send(() => _http.delete(_uri(path), headers: _headers));
 
@@ -113,7 +114,10 @@ class ApiClient {
       (await post('/location/resolve', {'lat': lat, 'lon': lon}) as Map).cast<String, dynamic>();
 
   // ---------------------------------------------------------------- chat
-  Future<ChatTurn> startChat() async => ChatTurn.fromJson(await post('/chat/sessions'));
+  /// Starts a chat. With the device location the first message says where the user is.
+  Future<ChatTurn> startChat({double? lat, double? lon}) async => ChatTurn.fromJson(await post('/chat/sessions', {
+        if (lat != null && lon != null) ...{'current_lat': lat, 'current_lon': lon}
+      }));
 
   Future<ChatTurn> sendChat(String sessionId, {String? text, Map<String, dynamic>? patch}) async {
     final j = await post('/chat/sessions/$sessionId/messages', {
@@ -125,10 +129,13 @@ class ApiClient {
 
   // ---------------------------------------------------------------- itineraries
   Future<List<Itinerary>> generate({String? sessionId, Map<String, dynamic>? preferences}) async {
-    final j = await post('/itineraries/generate', {
-      if (sessionId != null) 'session_id': sessionId,
-      if (preferences != null) 'preferences': preferences,
-    });
+    final j = await post(
+        '/itineraries/generate',
+        {
+          if (sessionId != null) 'session_id': sessionId,
+          if (preferences != null) 'preferences': preferences,
+        },
+        _planTimeout);
     return (j['itineraries'] as List).map((e) => Itinerary.fromJson(e as Map<String, dynamic>)).toList();
   }
 

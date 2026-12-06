@@ -47,8 +47,12 @@ class _ChatScreenState extends State<ChatScreen> {
       _error = null;
       _waiting = true;
     });
+    // Wait briefly for the location so the greeting can use it; a later answer goes with the next message.
+    final where = locate().then<Point?>((p) => p); // typed as nullable so the timeout can give null
+    final point = await where.timeout(const Duration(seconds: 6), onTimeout: () => null);
+    if (!mounted) return;
     try {
-      final turn = await context.read<AppState>().api.startChat();
+      final turn = await context.read<AppState>().api.startChat(lat: point?.lat, lon: point?.lon);
       if (!mounted) return;
       setState(() {
         _turn = turn;
@@ -59,14 +63,14 @@ class _ChatScreenState extends State<ChatScreen> {
     } finally {
       if (mounted) setState(() => _waiting = false);
     }
-    _findLocation();
+    if (point == null) _findLocation(where);
   }
 
-  /// Where the user is now; without it the chat asks for the starting city.
-  Future<void> _findLocation() async {
+  /// A location that came after the greeting; without one the chat asks for the starting city.
+  Future<void> _findLocation(Future<Point?> where) async {
     final api = context.read<AppState>().api;
-    final point = await locate();
-    if (point == null) return;
+    final point = await where;
+    if (point == null || !mounted) return;
     try {
       final place = await api.resolveLocation(point.lat, point.lon);
       _location = {
