@@ -155,3 +155,19 @@ def run_multi(prefs: TripPreferences, cat: Catalog, extras: bool = True) -> dict
         "trace": trace,
         "weather_source": results[0][1]["weather_source"],
     }
+
+
+def add_journey(plans: list[dict], prefs: TripPreferences, cat: Catalog) -> None:
+    """Single-city trip from another city: show the road trip there on day 1 and home on the last day.
+    The cost is already in totals["travel_to_city"], so these items only show distance and time."""
+    home, city = prefs.home_city, prefs.city
+    if not home or home == city or home not in cat.cities or distances.road_km(home, city) is None:
+        return
+    there, back = hop_info(home, city, cat, prefs), hop_info(city, home, cat, prefs)
+    for p in plans:
+        days = p["plan"]["days"]
+        if not days:
+            continue
+        days[0]["items"] = [travel_item(there), *days[0]["items"]]
+        days[-1]["items"] = [*days[-1]["items"], travel_item(back)]
+        p["plan"]["route"] = [there, back]

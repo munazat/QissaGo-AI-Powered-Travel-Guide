@@ -8,7 +8,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.agents.multi_city import run_multi
+from app.agents.multi_city import add_journey, run_multi
 from app.agents.orchestrator import Orchestrator
 from app.db.models import AgentRun, ChatSession, City, Itinerary, User
 from app.db.session import get_db
@@ -88,6 +88,7 @@ def generate(
         else:
             result = Orchestrator().run(prefs, cat)
             add_extras(result["plans"], result["prefs"])
+            add_journey(result["plans"], prefs, cat)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     city_name = " + ".join(cat.cities[c.city]["name"] for c in prefs.multi) or cat.cities[prefs.city]["name"]
