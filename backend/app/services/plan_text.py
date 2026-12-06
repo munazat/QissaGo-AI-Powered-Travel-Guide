@@ -7,10 +7,12 @@ names and must not write numbers; if it does, the plain template is used instead
 from __future__ import annotations
 
 import re
+from concurrent.futures import ThreadPoolExecutor, wait
 
 from app.services.llm import LLM
 
 MAX_OVERVIEW = 400
+TEXT_SECONDS = 15  # longest wait for the model to write the overviews
 PROMPT = (
     "Write a friendly two-sentence overview of this {days}-day trip to {city}. "
     "Mention a few of these places by name: {places}. "
@@ -59,8 +61,19 @@ def overview(city: str, days: list[dict], llm: LLM | None) -> str:
     return " ".join(text.split())
 
 
-def add_text(plans: list[dict], city: str, llm: LLM | None) -> None:
+def add_text(plans: list[dict], city: str, llm: LLM | None, seconds: float = TEXT_SECONDS) -> None:
+    """Directions for every day, and an overview per plan. The overviews are written side by side;
+    one that takes longer than `seconds` gets the short template instead."""
     for p in plans:
         for d in p["plan"]["days"]:
             d["directions"] = directions(d)
-        p["plan"]["overview"] = overview(city, p["plan"]["days"], llm)
+        p["plan"]["overview"] = template(city, p["plan"]["days"])
+    pool = ThreadPoolExecutor(max_workers=max(1, len(plans)))
+    futures = {pool.submit(overview, city, p["plan"]["days"], llm): p for p in plans}
+    done, _ = wait(futures, timeout=seconds)
+    pool.shutdown(wait=False)
+    for f in done:
+        try:
+            futures[f]["plan"]["overview"] = f.result()
+        except Exception:  # the model failed: keep the template
+            pass

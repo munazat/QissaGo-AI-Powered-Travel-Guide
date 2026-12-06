@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -82,17 +83,21 @@ def generate(
     if prefs.start_date and prefs.start_date < dt.date.today():
         raise HTTPException(400, "The start date has already passed")
 
+    city_name = " + ".join(cat.cities[c.city]["name"] for c in prefs.multi) or cat.cities[prefs.city]["name"]
     try:
         if len(prefs.multi) >= 2:
             result = run_multi(prefs, cat)
+            add_text(result["plans"], city_name, model)
         else:
             result = Orchestrator().run(prefs, cat)
-            add_extras(result["plans"], result["prefs"])
             add_journey(result["plans"], prefs, cat)
+            # the model writes the overviews while hotels and food are looked up
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                text = pool.submit(add_text, result["plans"], city_name, model)
+                add_extras(result["plans"], result["prefs"])
+                text.result()
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
-    city_name = " + ".join(cat.cities[c.city]["name"] for c in prefs.multi) or cat.cities[prefs.city]["name"]
-    add_text(result["plans"], city_name, model)
 
     batch_id = uuid.uuid4().hex
     saved: list[Itinerary] = []

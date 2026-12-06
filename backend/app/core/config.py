@@ -36,7 +36,7 @@ class Settings(BaseSettings):
 
     # OpenStreetMap (free): hotels, food and addresses. Results are cached on disk.
     live_osm: bool = True
-    osm_timeout_seconds: float = 20.0
+    osm_timeout_seconds: float = 8.0
 
     # "dev" prints reset codes in the log when SMTP is not set; use "prod" on a server
     app_env: str = "dev"

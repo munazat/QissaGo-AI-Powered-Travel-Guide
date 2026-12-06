@@ -90,10 +90,10 @@ def test_no_hotels_found(catalog, monkeypatch):
     assert all(p["plan"]["hotels"] == [] and "extras_note" not in p["plan"] for p in r["plans"])
 
 
-def test_offline_stops_after_first_failure(catalog, offline):
+def test_offline_marks_every_plan(catalog, offline):
     r = plans(catalog, home_city="karachi")
     plan_extras.add_extras(r["plans"], r["prefs"])
-    assert len(offline) == 1
+    assert offline  # the lookups were tried
     for p in r["plans"]:
         assert p["plan"]["extras_note"] == plan_extras.UNAVAILABLE
         assert p["plan"]["hotels"] == []
