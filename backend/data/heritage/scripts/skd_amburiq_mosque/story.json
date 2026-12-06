@@ -1,0 +1,53 @@
+{
+  "place_id": "skd_amburiq_mosque",
+  "chapter_id": "story",
+  "title": "Amburiq Mosque",
+  "version": 1,
+  "source_hash": "e5229f506242b54734b68877e022a4092ce1b3447e2899c54ca570122a161797",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Amburiq Masjid is a mosque located in Shigar, in the Gilgit-Baltistan region of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is one of the oldest mosques in Baltistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The mosque was built by Sayed Ali Hamdani and is among the famous landmarks in Baltistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Amburiq Mosque",
+      "url": "https://en.wikipedia.org/wiki/Amburiq_Mosque",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "ef78e782e50c0141"
+}

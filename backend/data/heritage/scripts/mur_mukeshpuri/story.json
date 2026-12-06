@@ -1,0 +1,58 @@
+{
+  "place_id": "mur_mukeshpuri",
+  "chapter_id": "story",
+  "title": "Mukeshpuri",
+  "version": 1,
+  "source_hash": "e23aad875ddc58024480ff56d9d9ac3334098914ca8e1174907d5ae97a427d1d",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Mushkpuri Top is a 2,800-metre-high mountain in the Nathia Gali Hills, in the Circle Bakote Region of Abbottabad District of the Khyber Pakhtunkhwa province in northern Pakistan.",
+      "origin": "source",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is 90 kilometres north of Islamabad, just above Dunga Gali.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located in the Nathia Gali area of Ayubia National Park.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Mukeshpuri",
+      "url": "https://en.wikipedia.org/wiki/Mushkpuri_Top",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Mushkpuri Top is a 2,800-metre-high mountain in the Nathia Gali Hills. It is located in the Bakote Region of the Abbottabad District in the Khyber Pakhtunkhwa province in northern Pakistan.",
+      "reason": "lost facts: Circle"
+    }
+  ],
+  "status": "draft",
+  "history": [],
+  "text_hash": "3728b82f4e4aa6ab"
+}

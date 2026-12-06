@@ -1,0 +1,65 @@
+{
+  "place_id": "lhr_cathedral",
+  "chapter_id": "story",
+  "title": "Cathedral Church of the Resurrection",
+  "version": 1,
+  "source_hash": "d2a109f774da0bf398a700719941664be9c74327358dbe0634f60c015430aafb",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Cathedral Church of the Resurrection, also known as Lahore Cathedral, is a United Protestant cathedral located in Lahore, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was built on The Mall road in Lahore, opposite the Lahore High Court.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was built in 1887.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The cathedral is the seat of the Diocese of Lahore, of the Church of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The building is in the Neo-Gothic style of architecture and was completed in 1887; it was consecrated on 25 January 1887.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Cathedral Church of the Resurrection",
+      "url": "https://en.wikipedia.org/wiki/Cathedral_Church_of_the_Resurrection",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "6b8f22c6e5679baf"
+}

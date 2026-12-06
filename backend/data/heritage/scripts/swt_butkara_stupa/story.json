@@ -1,0 +1,59 @@
+{
+  "place_id": "swt_butkara_stupa",
+  "chapter_id": "story",
+  "title": "Butkara Stupa",
+  "version": 1,
+  "source_hash": "92551674abc3c081da2734bff14cbaa0627005c789b91ca3ececb5ba78491dc7",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is Butkara Stupa.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Butkara Stupa is an important Buddhist stupa near Mingora.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located in the area of Swat, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It may have been built by the Mauryan emperor Ashoka, but it is generally dated to the 2nd century BCE.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The stupa was enlarged on five occasions during the following centuries, every time by building over and encapsulating the previous structure.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Butkara Stupa",
+      "url": "https://en.wikipedia.org/wiki/Butkara_Stupa",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "b59a08570f601508"
+}

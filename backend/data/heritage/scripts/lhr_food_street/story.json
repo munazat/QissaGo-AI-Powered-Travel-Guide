@@ -1,0 +1,41 @@
+{
+  "place_id": "lhr_food_street",
+  "chapter_id": "story",
+  "title": "Fort Road Food Street",
+  "version": 1,
+  "source_hash": "6948c794078675ca5152c75d467327257dd2cf45e41db42214dd02668eaf0c02",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Fort Road Food Street.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Rooftop restaurants face the Badshahi Mosque and Lahore Fort.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Fort Road Food Street",
+      "url": "",
+      "revision": null,
+      "licence": ""
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "d4b74e6a1b4b8cbf"
+}

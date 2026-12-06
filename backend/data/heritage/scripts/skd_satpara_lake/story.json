@@ -1,0 +1,53 @@
+{
+  "place_id": "skd_satpara_lake",
+  "chapter_id": "story",
+  "title": "Satpara Lake",
+  "version": 1,
+  "source_hash": "970fdc34ebe38cd62cf6a4d5d1b02e2506eeaffe0c5613c0473a00d284a314ca",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Satpara Lake, also spelled Sadpara, is a natural lake near Skardu in the Gilgit-Baltistan region of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The lake supplies water to Skardu Valley through the Satpara Stream.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is fed by the melting glacial ice from the surrounding mountains, while the Satpara Stream is the lake's only outlet, which drains into the Indus River.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Satpara Lake",
+      "url": "https://en.wikipedia.org/wiki/Satpara_Lake",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "d049a3336b742a3d"
+}

@@ -1,0 +1,53 @@
+{
+  "place_id": "lhr_mm_alam",
+  "chapter_id": "story",
+  "title": "MM Alam Road",
+  "version": 1,
+  "source_hash": "ff48336cd024de5faa9078d62d6ab168482915620e0ba38195268ae5621bd6fd",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Come closer. There is a story here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Muhammad Mahmood Alam Road, or more popularly known as M., runs through MM Alam Road.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Alam Road is a major road in Lahore, Punjab, Pakistan, named in honour of the Pakistan Air Force flying ace, Air Commodore Muhammad Mahmood Alam.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The road extends from Gulberg Main Market to Firdous Market in Gulberg, and runs parallel to Gulberg Boulevard, thus providing an alternate route.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "And so the story moves on.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: MM Alam Road",
+      "url": "https://en.wikipedia.org/wiki/M._M._Alam_Road",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "eae7dc1fa7a490da"
+}

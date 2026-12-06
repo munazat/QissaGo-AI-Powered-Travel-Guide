@@ -1,0 +1,53 @@
+{
+  "place_id": "khi_port_grand",
+  "chapter_id": "story",
+  "title": "Port Grand",
+  "version": 1,
+  "source_hash": "c5140d07e14e2e236269c14ebf7dbb08cb39b2b15f8aca7b966cb74bbba62b9f",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Port Grand.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Port Grand Food and Drink and Entertainment Complex is a recreational area built in Karachi, Sindh, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located along the waterfront of the 19th century Native Jetty Bridge that connects the Karachi Port Trust to Keamari and spans the western end of China Creek to the Harbour.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The project was a result of joint efforts by the Karachi Port Trust and a private company, Grand Leisure Corporation.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Port Grand.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Port Grand",
+      "url": "https://en.wikipedia.org/wiki/Port_Grand",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "c545872be213ec87"
+}

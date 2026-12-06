@@ -1,0 +1,47 @@
+{
+  "place_id": "skd_deosai_national_park",
+  "chapter_id": "story",
+  "title": "Deosai National Park",
+  "version": 1,
+  "source_hash": "17c7a18c2e39ae6191496032cb58c7d0096e88ab6daa7eb2575c8d994db2fbb9",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Deosai National Park is a high-elevation national park located on an alpine plain between the Skardu District and Astore District in Gilgit-Baltistan, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Lying to the east of Nanga Parbat in the western Himalayas close to the central Karakoram Range and surrounded by Deosai Mountains, the national park is in the tentative list under World Heritage Site of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Deosai National Park",
+      "url": "https://en.wikipedia.org/wiki/Deosai_National_Park",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "981ab2227e608610"
+}

@@ -1,0 +1,41 @@
+{
+  "place_id": "pew_wazir_bagh",
+  "chapter_id": "story",
+  "title": "Wazir Bagh",
+  "version": 1,
+  "source_hash": "e38cdbb4d6f5dd9d89ad343bf07b39d3433fab05ee2cda20755301db3f784a09",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Come closer. There is a story here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Wazir Bagh is an 18th-century garden in Peshawar, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "And so the story moves on.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Wazir Bagh",
+      "url": "https://en.wikipedia.org/wiki/Wazir_Bagh",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "a13ef1957c0f0d63"
+}

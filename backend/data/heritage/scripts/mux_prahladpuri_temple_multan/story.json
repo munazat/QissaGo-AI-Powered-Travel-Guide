@@ -1,0 +1,53 @@
+{
+  "place_id": "mux_prahladpuri_temple_multan",
+  "chapter_id": "story",
+  "title": "Prahladpuri Temple, Multan",
+  "version": 1,
+  "source_hash": "c6373e884b701636dd9fc40cb22bb9add956f0d15a28cb05851f02aa655053f9",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Prahladpuri Temple was a Hindu temple located in Multan city of Punjab province in Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The temple was located on top of a raised platform at the southern tip of the Multan Fort, adjacent to the Shrine of Bahauddin Zakariya.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Named after Prahlada, it was dedicated to the Hindu deity Narasimha.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Prahladpuri Temple, Multan",
+      "url": "https://en.wikipedia.org/wiki/Prahladpuri_Temple",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "ce0aaabec960288d"
+}

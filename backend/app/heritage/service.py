@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+import json
+from functools import lru_cache
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import AudioAsset, City, Poi
 from app.narration.grounding import split_sentences, spoken_source
 
-from .catalog import Catalog, Place, covered_pois, load_snapshot, resolve_place
+from .catalog import HERITAGE_DIR, Catalog, Place, covered_pois, load_snapshot, resolve_place
 from .scripts import current_versions, load_script
 from .voices import Voice, VoiceCatalog, offered
+
+IMAGES_FILE = HERITAGE_DIR / "images.json"
 
 
 def poi_index(db: Session) -> dict[str, dict]:
@@ -36,8 +41,26 @@ def find_place(catalog: Catalog, place_id: str, pois: dict[str, dict]) -> Place 
     return resolve_place(catalog, trail_place or place_id, pois)
 
 
+@lru_cache(maxsize=1)
+def photo_records() -> dict[str, dict]:
+    """Narration photos (data/heritage/images.json): "<place>/<chapter>" or a place id ->
+    {image, credit, licence}. Written by scripts/fetch_heritage_images.py."""
+    if not IMAGES_FILE.exists():
+        return {}
+    return json.loads(IMAGES_FILE.read_text(encoding="utf-8")).get("records", {})
+
+
+def chapter_photo(place: Place, chapter_id: str, media: dict) -> tuple[str, str]:
+    """A sub-chapter's own photo and credit, or its place's when it has none."""
+    rec = photo_records().get(f"{place.id}/{chapter_id}")
+    if rec:
+        return rec["image"], ", ".join(x for x in (rec.get("credit"), rec.get("licence")) if x)
+    return media["image"], media["image_credit"]
+
+
 def place_media(place: Place, pois: dict[str, dict]) -> dict:
     poi = pois.get(place.poi_id) or {}
+    extra = photo_records().get(place.poi_id) or {}
     snap = load_snapshot(place.page) if place.page else None
     if snap:
         lead = next((t for h, t in snap["sections"] if h == ""), "")
@@ -46,8 +69,10 @@ def place_media(place: Place, pois: dict[str, dict]) -> dict:
         intro = poi.get("description", "")
     return {
         "intro": intro,
-        "image": poi.get("image") or (snap or {}).get("image", ""),
-        "image_credit": poi.get("image_credit") or (snap or {}).get("image_credit", ""),
+        "image": poi.get("image") or (snap or {}).get("image", "") or extra.get("image", ""),
+        "image_credit": poi.get("image_credit")
+        or (snap or {}).get("image_credit", "")
+        or ", ".join(x for x in (extra.get("credit"), extra.get("licence")) if x),
         "location": place.location or poi.get("location", ""),
         "source_url": (snap or {}).get("url") or poi.get("wiki_url", ""),
     }
@@ -90,6 +115,7 @@ def audio_out(row: AudioAsset | None) -> dict:
 def place_detail(db: Session, catalog: Catalog, place: Place, pois: dict[str, dict], voice: Voice) -> dict:
     targets = [f"{place.id}/{c.id}" for c in place.chapters]
     rows = audio_rows(db, targets, voice.id)
+    media = place_media(place, pois)
     chapters = []
     for c in place.chapters:
         script = load_script(place.id, c.id)
@@ -98,6 +124,7 @@ def place_detail(db: Session, catalog: Catalog, place: Place, pois: dict[str, di
             {
                 "id": c.id,
                 "title": c.title,
+                "image": chapter_photo(place, c.id, media)[0],
                 "has_script": script is not None,
                 "script_version": script.version if script else 0,
                 "audio": audio_out(row) if script else {**audio_out(None), "status": "no_script"},
@@ -112,16 +139,19 @@ def place_detail(db: Session, catalog: Catalog, place: Place, pois: dict[str, di
     }
 
 
-def chapter_detail(db: Session, place: Place, chapter_id: str, voice: Voice) -> dict | None:
+def chapter_detail(db: Session, place: Place, chapter_id: str, voice: Voice, pois: dict | None = None) -> dict | None:
     chapter = place.chapter(chapter_id)
     if chapter is None:
         return None
     script = load_script(place.id, chapter.id)
+    image, credit = chapter_photo(place, chapter.id, place_media(place, pois or {}))
     out = {
         "place_id": place.id,
         "place_title": place.title,
         "id": chapter.id,
         "title": chapter.title,
+        "image": image,
+        "image_credit": credit,
         "voice": voice.public(),
         "script": None,
         "audio": {**audio_out(None), "status": "no_script"},

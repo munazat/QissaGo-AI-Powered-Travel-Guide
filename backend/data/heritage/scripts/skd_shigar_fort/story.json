@@ -1,0 +1,47 @@
+{
+  "place_id": "skd_shigar_fort",
+  "chapter_id": "story",
+  "title": "Shigar Fort",
+  "version": 1,
+  "source_hash": "56d4c9d52cb95540789555a3d63f0c54bfe08fce63e064cd5aa842391f6a2375",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Shigar Palace, also known as Fong Khar, is an old palace located in the town of Shigar, Gilgit-Baltistan, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Situated at a distance of around 30 kilometres from Skardu, it lies on the way which further leads to Baltoro Glacier and K2, the latter being the second highest mountain on Earth.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Shigar Fort",
+      "url": "https://en.wikipedia.org/wiki/Shigar_Palace",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "87e1fe1a7e867b5e"
+}

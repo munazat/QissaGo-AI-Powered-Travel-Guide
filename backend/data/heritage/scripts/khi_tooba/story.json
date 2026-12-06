@@ -1,0 +1,47 @@
+{
+  "place_id": "khi_tooba",
+  "chapter_id": "story",
+  "title": "Masjid-e-Tooba",
+  "version": 1,
+  "source_hash": "9f8a45be73a0818f5096bff6e4e4c24920554ad33357c71475b1ee1994756b34",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Masjid-e-Tooba, also known as Gol Masjid, is a mosque located in the city of Karachi in Sindh province of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is situated near the main Korangi Road in Phase II of the Defence Housing Authority in Karachi.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Masjid-e-Tooba",
+      "url": "https://en.wikipedia.org/wiki/Masjid-e-Tooba",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "c7dce66a26580442"
+}

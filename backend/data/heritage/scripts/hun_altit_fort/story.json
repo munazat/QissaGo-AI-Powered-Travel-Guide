@@ -1,0 +1,59 @@
+{
+  "place_id": "hun_altit_fort",
+  "chapter_id": "story",
+  "title": "Altit Fort",
+  "version": 1,
+  "source_hash": "74e879ea0dbd6406c5f339c62e088c1867b625bd8b4b57c2f50079d42bc36b75",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Altit Fort is an ancient fort in the Altit town in the Hunza Valley in Gilgit-Baltistan, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was originally home to the hereditary rulers of the Hunza state who carried the title of 'Mir', although they moved to the nearby Baltit Fort three centuries later.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Altit Fort, and in particular the Shikari Tower, is around 1100 years old.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "This makes it the oldest monument in Gilgit-Baltistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Altit Fort",
+      "url": "https://en.wikipedia.org/wiki/Altit_Fort",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "a020e08269bce8cf"
+}

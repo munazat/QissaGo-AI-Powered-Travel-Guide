@@ -1,0 +1,47 @@
+{
+  "place_id": "khi_dolmen",
+  "chapter_id": "story",
+  "title": "Dolmen Mall Clifton",
+  "version": 1,
+  "source_hash": "7dd32e10c677de9eb8144f23f21f8ad47839a509196708d55a2415d3c702c5df",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Dolmen Malls is a chain of shopping malls in Pakistan owned and operated by Dolmen Group, a Karachi-based real estate development and investment company established in 1984.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The company is involved in the development and management of commercial, residential, and mixed-use projects across Pakistan, including Dolmen City, a large waterfront complex in Karachi.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Dolmen Mall Clifton",
+      "url": "https://en.wikipedia.org/wiki/Dolmen_Malls",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "b9958cf1ff428177"
+}

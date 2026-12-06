@@ -1,0 +1,46 @@
+{
+  "place_id": "isb_golra_museum",
+  "chapter_id": "story",
+  "title": "Golra Sharif Railway Museum",
+  "version": 1,
+  "source_hash": "71d4535db8c0bc62615d35f3ad7c4fdaa781d341ecb24244e413f1e71595279c",
+  "written_on": "2026-12-05",
+  "generated_by": "source-text",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Golra Sharif Railway Museum, also known as Pakistan Railways Heritage Museum, is a railway museum located near Sector F-13 of Islamabad, Pakistan.",
+      "origin": "source",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Golra Sharif Railway Museum",
+      "url": "https://en.wikipedia.org/wiki/Golra_Sharif_Railway_Museum",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [
+    {
+      "sentence": "Golra Sharif Railway Museum is a railway museum located near Sector F-13 of Islamabad, Pakistan.",
+      "reason": "lost facts: Heritage"
+    }
+  ],
+  "status": "draft",
+  "history": [],
+  "text_hash": "9229e1ba2125d4d9"
+}

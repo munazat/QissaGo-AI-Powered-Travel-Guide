@@ -1,0 +1,65 @@
+{
+  "place_id": "isb_daman_e_koh",
+  "chapter_id": "story",
+  "title": "Daman-e-Koh",
+  "version": 1,
+  "source_hash": "798f0d24d549b7af4b5eb4ff9845a358af8d90526ad3f26fdea8df63e1e93e42",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Daman-e-Koh.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Daman-e-Koh is a hilltop garden north of Islamabad.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is in the center of the Margalla Hills.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The name is a fusion of two Persian words 'Dāman' meaning 'skirt' and 'Kōh' meaning 'hill', which collectively denote 'foothills'.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is about 2400 ft above sea level and about 500 ft above Islamabad.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The area is a popular destination for both residents and tourists.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Daman-e-Koh.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Daman-e-Koh",
+      "url": "https://en.wikipedia.org/wiki/Daman-e-Koh",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "bf1cf0c9de1abbe7"
+}

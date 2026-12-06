@@ -1,0 +1,53 @@
+{
+  "place_id": "isb_centaurus",
+  "chapter_id": "story",
+  "title": "Centaurus Mall",
+  "version": 1,
+  "source_hash": "61654b84e23b00dbb4ba9aa02d533d906b8f61c9fb5b389df2bb3d19a6ba034f",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Centaurus is a bright constellation in the southern sky.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Centaurus is one of the largest constellations.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was included among the 48 constellations listed by the 2nd-century astronomer Ptolemy, and it remains one of the 88 modern constellations.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Centaurus Mall",
+      "url": "https://en.wikipedia.org/wiki/Centaurus",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "614be3a05979474c"
+}

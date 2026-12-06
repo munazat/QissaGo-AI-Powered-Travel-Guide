@@ -1,0 +1,47 @@
+{
+  "place_id": "isb_bari_imam",
+  "chapter_id": "story",
+  "title": "Bari Imam Shrine",
+  "version": 1,
+  "source_hash": "7c57cfe34a238f36ebef8fcb81193b56d4ce8b801e8db5cce8bc6c52dbe975fe",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Peer Syed Abdul Latif Kazmi Mashadi Qadiri, often referred to as Bari Imam or Bari Sarkar, was a 17th-century Punjabi Muslim Sufi ascetic.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "He is venerated as the patron saint of Islamabad, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Bari Imam Shrine",
+      "url": "https://en.wikipedia.org/wiki/Bari_Imam",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "0457cb9a277d4efc"
+}

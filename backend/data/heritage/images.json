@@ -1,0 +1,284 @@
+{
+  "note": "Photos for narration sub-chapters. Each is a Wikimedia Commons file used in the sub-chapter's own Wikipedia article, or in its place's article with a file name that names the subject. A sub-chapter without an entry shows its place's photo. Run: python -m scripts.fetch_heritage_images (downloads, resizes and records author and licence).",
+  "chapters": {
+    "lahore_fort/alamgiri_gate": "Alamgiri_Gate_and_Hazuri_Bagh._Lahore._0067p.jpg",
+    "lahore_fort/diwan_e_aam": "House of people - Diwan i Aam (the hall of public audience).jpg",
+    "lahore_fort/sheesh_mahal": "Sheesh_Mahal_Arches.jpg",
+    "lahore_fort/naulakha_pavilion": "Naulakha_Pavilion_in_Lahore_Fort.jpg",
+    "badshahi_mosque/builder": "Badshahi Mosque taken by Unknown Photographer in 1870.jpg",
+    "badshahi_mosque/prayer_hall": "Badshahi mosque Main hall view.JPG",
+    "badshahi_mosque/minarets": "Minaret of Badshahi Mosque along with Rangit Singh Samadhi.jpg",
+    "badshahi_mosque/hazuri_bagh": "Hazuri_Bagh_Baradari_&_Ground.JPG",
+    "wazir_khan_mosque/tilework": "Tile art at Wazir khan Mosque.jpg",
+    "wazir_khan_mosque/delhi_gate": "Delhi_Gate_11.jpg",
+    "wazir_khan_mosque/bazaar": "Calligrapher's Bazaar at Wazir Khan Mosque 6.jpg",
+    "walled_city/gates": "Kashmiri Gate 03.jpg",
+    "walled_city/havelis": "Nau Nihal Singh's haveli, now Victoria Girls High School, Lahore.jpg",
+    "walled_city/lanes": "Old View of Street in Lahore.jpg",
+    "walled_city/food_streets": "Night View of Lahore Fort Food Street.JPG",
+    "shalimar_gardens/terraces": "Faiz Bakhsh Terrace (Shalimar Gardens middle terrace) by Aunzee.jpg",
+    "taxila/dharmarajika": "Dharmarajika_stupa_&_Monastery_Taxila.jpg",
+    "taxila/sirkap": "Double-Headed_Eagle_Stupa_at_Sirkap_06.jpg",
+    "taxila/jaulian": "Jaulian_Buddhist_Monastery_in_Taxila.jpg",
+    "taxila/museum": "Taxila_Museum_Entrance.jpg",
+    "rohtas_fort/why_built": "Rohtas View 4.jpg",
+    "rohtas_fort/sohail_gate": "Sohail Gate Closeup.jpg",
+    "baltit_fort/fort_on_hill": "Baltit Fort View.jpg",
+    "baltit_fort/royal_rooms": "Antiques inside Baltit Fort.jpg",
+    "baltit_fort/hunza_view": "View of Baltit Fort & Ultar Peak.jpg",
+    "makli/royal_tombs": "Tomb of Sultan Jam Nizamuddin.jpg",
+    "makli/dynasties": "Overview of Makli Hills.jpg",
+    "mohenjo_daro/great_bath": "Great bath view Mohenjodaro.JPG",
+    "mohenjo_daro/citadel": "Mohenjodaro - view of the stupa mound.JPG",
+    "mohenjo_daro/street_grid": "Archaeological Ruins at Moenjodaro-108221.jpg"
+  },
+  "places": {},
+  "records": {
+    "lahore_fort/alamgiri_gate": {
+      "image": "/static/images/heritage/chapters/lahore_fort__alamgiri_gate.jpg",
+      "file": "Alamgiri_Gate_and_Hazuri_Bagh._Lahore._0067p.jpg",
+      "credit": "Uzair Wali Muhammad",
+      "licence": "CC BY-SA 4.0"
+    },
+    "lahore_fort/diwan_e_aam": {
+      "image": "/static/images/heritage/chapters/lahore_fort__diwan_e_aam.jpg",
+      "file": "House of people - Diwan i Aam (the hall of public audience).jpg",
+      "credit": "Mueezbeyg",
+      "licence": "CC BY-SA 4.0"
+    },
+    "lahore_fort/sheesh_mahal": {
+      "image": "/static/images/heritage/chapters/lahore_fort__sheesh_mahal.jpg",
+      "file": "Sheesh_Mahal_Arches.jpg",
+      "credit": "Faizanahmad",
+      "licence": "CC BY-SA 4.0"
+    },
+    "lahore_fort/naulakha_pavilion": {
+      "image": "/static/images/heritage/chapters/lahore_fort__naulakha_pavilion.jpg",
+      "file": "Naulakha_Pavilion_in_Lahore_Fort.jpg",
+      "credit": "Jawad.hassan89",
+      "licence": "CC BY-SA 3.0"
+    },
+    "badshahi_mosque/builder": {
+      "image": "/static/images/heritage/chapters/badshahi_mosque__builder.jpg",
+      "file": "Badshahi Mosque taken by Unknown Photographer in 1870.jpg",
+      "credit": "Unknown author",
+      "licence": "Public domain"
+    },
+    "badshahi_mosque/prayer_hall": {
+      "image": "/static/images/heritage/chapters/badshahi_mosque__prayer_hall.jpg",
+      "file": "Badshahi mosque Main hall view.JPG",
+      "credit": "Ahmad Tahir",
+      "licence": "CC BY-SA 3.0"
+    },
+    "badshahi_mosque/minarets": {
+      "image": "/static/images/heritage/chapters/badshahi_mosque__minarets.jpg",
+      "file": "Minaret of Badshahi Mosque along with Rangit Singh Samadhi.jpg",
+      "credit": "Muhammad Ashar",
+      "licence": "CC BY-SA 3.0"
+    },
+    "badshahi_mosque/hazuri_bagh": {
+      "image": "/static/images/heritage/chapters/badshahi_mosque__hazuri_bagh.jpg",
+      "file": "Hazuri_Bagh_Baradari_&_Ground.JPG",
+      "credit": "Rana Ahsan Chohan",
+      "licence": "CC BY-SA 3.0"
+    },
+    "wazir_khan_mosque/tilework": {
+      "image": "/static/images/heritage/chapters/wazir_khan_mosque__tilework.jpg",
+      "file": "Tile art at Wazir khan Mosque.jpg",
+      "credit": "self (Atif Gulzar)",
+      "licence": "CC BY-SA 3.0"
+    },
+    "wazir_khan_mosque/delhi_gate": {
+      "image": "/static/images/heritage/chapters/wazir_khan_mosque__delhi_gate.jpg",
+      "file": "Delhi_Gate_11.jpg",
+      "credit": "Tahir mq",
+      "licence": "CC BY-SA 4.0"
+    },
+    "wazir_khan_mosque/bazaar": {
+      "image": "/static/images/heritage/chapters/wazir_khan_mosque__bazaar.jpg",
+      "file": "Calligrapher's Bazaar at Wazir Khan Mosque 6.jpg",
+      "credit": "Muhammad Ashar",
+      "licence": "CC BY-SA 3.0"
+    },
+    "walled_city/gates": {
+      "image": "/static/images/heritage/chapters/walled_city__gates.jpg",
+      "file": "Kashmiri Gate 03.jpg",
+      "credit": "Tahir8088",
+      "licence": "CC BY-SA 3.0"
+    },
+    "walled_city/food_streets": {
+      "image": "/static/images/heritage/chapters/walled_city__food_streets.jpg",
+      "file": "Night View of Lahore Fort Food Street.JPG",
+      "credit": "Muhammad Ashar",
+      "licence": "CC BY-SA 3.0"
+    },
+    "shalimar_gardens/terraces": {
+      "image": "/static/images/heritage/chapters/shalimar_gardens__terraces.jpg",
+      "file": "Faiz Bakhsh Terrace (Shalimar Gardens middle terrace) by Aunzee.jpg",
+      "credit": "Aun Muhammad",
+      "licence": "CC BY-SA 4.0"
+    },
+    "taxila/dharmarajika": {
+      "image": "/static/images/heritage/chapters/taxila__dharmarajika.jpg",
+      "file": "Dharmarajika_stupa_&_Monastery_Taxila.jpg",
+      "credit": "Mhtoori",
+      "licence": "CC BY-SA 4.0"
+    },
+    "taxila/sirkap": {
+      "image": "/static/images/heritage/chapters/taxila__sirkap.jpg",
+      "file": "Double-Headed_Eagle_Stupa_at_Sirkap_06.jpg",
+      "credit": "Dawoodmajoka",
+      "licence": "Public domain"
+    },
+    "taxila/jaulian": {
+      "image": "/static/images/heritage/chapters/taxila__jaulian.jpg",
+      "file": "Jaulian_Buddhist_Monastery_in_Taxila.jpg",
+      "credit": "ClicksByMohammadOmer",
+      "licence": "CC BY-SA 3.0"
+    },
+    "taxila/museum": {
+      "image": "/static/images/heritage/chapters/taxila__museum.jpg",
+      "file": "Taxila_Museum_Entrance.jpg",
+      "credit": "Khalid Mahmood",
+      "licence": "CC BY-SA 3.0"
+    },
+    "baltit_fort/fort_on_hill": {
+      "image": "/static/images/heritage/chapters/baltit_fort__fort_on_hill.jpg",
+      "file": "Baltit Fort View.jpg",
+      "credit": "Sheikh Danish Ejaz",
+      "licence": "CC BY-SA 4.0"
+    },
+    "baltit_fort/royal_rooms": {
+      "image": "/static/images/heritage/chapters/baltit_fort__royal_rooms.jpg",
+      "file": "Antiques inside Baltit Fort.jpg",
+      "credit": "Faizanahmad",
+      "licence": "CC BY-SA 4.0"
+    },
+    "baltit_fort/hunza_view": {
+      "image": "/static/images/heritage/chapters/baltit_fort__hunza_view.jpg",
+      "file": "View of Baltit Fort & Ultar Peak.jpg",
+      "credit": "Sheikh Danish Ejaz",
+      "licence": "CC BY-SA 4.0"
+    },
+    "makli/royal_tombs": {
+      "image": "/static/images/heritage/chapters/makli__royal_tombs.jpg",
+      "file": "Tomb of Sultan Jam Nizamuddin.jpg",
+      "credit": "Syed HussainHyder Zaidi",
+      "licence": "CC BY-SA 3.0"
+    },
+    "makli/dynasties": {
+      "image": "/static/images/heritage/chapters/makli__dynasties.jpg",
+      "file": "Overview of Makli Hills.jpg",
+      "credit": "Shaharyar wiki",
+      "licence": "CC BY-SA 3.0"
+    },
+    "mohenjo_daro/great_bath": {
+      "image": "/static/images/heritage/chapters/mohenjo_daro__great_bath.jpg",
+      "file": "Great bath view Mohenjodaro.JPG",
+      "credit": "Saqib Qayyum",
+      "licence": "CC BY-SA 3.0"
+    },
+    "mohenjo_daro/citadel": {
+      "image": "/static/images/heritage/chapters/mohenjo_daro__citadel.jpg",
+      "file": "Mohenjodaro - view of the stupa mound.JPG",
+      "credit": "Saqib Qayyum",
+      "licence": "CC BY-SA 3.0"
+    },
+    "mohenjo_daro/street_grid": {
+      "image": "/static/images/heritage/chapters/mohenjo_daro__street_grid.jpg",
+      "file": "Archaeological Ruins at Moenjodaro-108221.jpg",
+      "credit": "Junhi Han",
+      "licence": "CC BY-SA 3.0 igo"
+    },
+    "isb_bari_imam": {
+      "image": "/static/images/heritage/places/isb_bari_imam.jpg",
+      "file": "Bariimam.jpg",
+      "credit": "Asikhi (talk)",
+      "licence": "CC BY-SA 3.0"
+    },
+    "isb_golra_museum": {
+      "image": "/static/images/heritage/places/isb_golra_museum.jpg",
+      "file": "Golra_Sharif_Railway_Museum_1.jpg",
+      "credit": "Adnanrail",
+      "licence": "CC BY-SA 3.0"
+    },
+    "lhr_zoo": {
+      "image": "/static/images/heritage/places/lhr_zoo.jpg",
+      "file": "Entrance_lahore_zoo.jpeg",
+      "credit": "Wikimedia Commons",
+      "licence": "CC BY-SA 1.0"
+    },
+    "pew_kanishka_stupa": {
+      "image": "/static/images/heritage/places/pew_kanishka_stupa.jpg",
+      "file": "ShahJiKiDheriStupa.jpg",
+      "credit": "Wikimedia Commons",
+      "licence": "Public domain"
+    },
+    "pew_shaji_ki_dheri": {
+      "image": "/static/images/heritage/places/pew_shaji_ki_dheri.jpg",
+      "file": "ShahJiKiDheriStupa.jpg",
+      "credit": "Wikimedia Commons",
+      "licence": "Public domain"
+    },
+    "pew_sunehri_mosque_peshawar": {
+      "image": "/static/images/heritage/places/pew_sunehri_mosque_peshawar.jpg",
+      "file": "Sunehri_maseet_da_booa.JPG",
+      "credit": "Khalid Mahmood",
+      "licence": "CC BY-SA 3.0"
+    },
+    "walled_city/havelis": {
+      "image": "/static/images/heritage/chapters/walled_city__havelis.jpg",
+      "file": "Nau Nihal Singh's haveli, now Victoria Girls High School, Lahore.jpg",
+      "credit": "Guilhem Vellut",
+      "licence": "CC BY-SA 2.0"
+    },
+    "bwp_tomb_of_baha_al_halim": {
+      "image": "/static/images/heritage/places/bwp_tomb_of_baha_al_halim.jpg",
+      "file": "Shrine_of_Baha'al-Halim.jpg",
+      "credit": "Ali Shah Asani",
+      "licence": "CC BY-SA 3.0"
+    },
+    "khi_dolmen": {
+      "image": "/static/images/heritage/places/khi_dolmen.jpg",
+      "file": "Dolmen Mall Clifton.jpg",
+      "credit": "Shahzor01",
+      "licence": "CC BY-SA 4.0"
+    },
+    "rohtas_fort/why_built": {
+      "image": "/static/images/heritage/chapters/rohtas_fort__why_built.jpg",
+      "file": "Rohtas View 4.jpg",
+      "credit": "Skazimr (talk)",
+      "licence": "CC BY-SA 3.0"
+    },
+    "isb_natural_history": {
+      "image": "/static/images/heritage/places/isb_natural_history.jpg",
+      "file": "Pakistan_Museum_of_Natural_History.JPG",
+      "credit": "Khalid Mahmood",
+      "licence": "CC BY-SA 3.0"
+    },
+    "lhr_safari": {
+      "image": "/static/images/heritage/places/lhr_safari.jpg",
+      "file": "Lahore safari park.jpg",
+      "credit": "Farhad4368",
+      "licence": "Public domain"
+    },
+    "rohtas_fort/sohail_gate": {
+      "image": "/static/images/heritage/chapters/rohtas_fort__sohail_gate.jpg",
+      "file": "Sohail Gate Closeup.jpg",
+      "credit": "Omar mukhtar~commonswiki",
+      "licence": "CC BY-SA 2.5"
+    },
+    "walled_city/lanes": {
+      "image": "/static/images/heritage/chapters/walled_city__lanes.jpg",
+      "file": "Old View of Street in Lahore.jpg",
+      "credit": "Unknown author",
+      "licence": "Public domain"
+    },
+    "khi_manora": {
+      "image": "/static/images/heritage/places/khi_manora.jpg",
+      "file": "Manora_-_P11008351.jpg",
+      "credit": "Waqas.usman",
+      "licence": "CC BY-SA 2.5"
+    }
+  }
+}

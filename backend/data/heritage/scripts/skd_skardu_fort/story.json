@@ -1,0 +1,53 @@
+{
+  "place_id": "skd_skardu_fort",
+  "chapter_id": "story",
+  "title": "Skardu Fort",
+  "version": 1,
+  "source_hash": "954ebb0a0b710819178c0967d01d5999b2c495cf90bf242be47cc4132f121da6",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Skardu Fort.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Skardu Fort, also known as Kharpocho, is a fort in Skardu in the Gilgit-Baltistan region of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It mainly served as a military stronghold and strategic lookout.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is situated above the junction of Indus and Shigar rivers, overlooking the Rock of Skardu.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Skardu Fort.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Skardu Fort",
+      "url": "https://en.wikipedia.org/wiki/Skardu_Fort",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "d39c0c32d320213a"
+}

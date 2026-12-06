@@ -1,0 +1,59 @@
+{
+  "place_id": "mur_panjpeer_rocks",
+  "chapter_id": "story",
+  "title": "Panjpeer Rocks",
+  "version": 1,
+  "source_hash": "107c2006a7c7aaf0b28c6b1f7a0edfda87c88bd4ab4bf64bc53c3757d30332b7",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Panjpeer Rocks, also called the 'Balcony of Pakistan', is a cliff in Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located in Union Council Narar of Tehsil Kahuta, about 70 km away from the capital Islamabad.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is approximately 6100 feet above the sea level.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Adjacent places include Noorabad Waterfall, Khoiyan Waterfall, Panjar, Kotli Sattian, and Sore village that includes Manjan Lake and Sore waterfall.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Panjpeer Rocks",
+      "url": "https://en.wikipedia.org/wiki/Panjpeer_Rocks",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "0b271ad369976efd"
+}

@@ -1,0 +1,47 @@
+{
+  "place_id": "lhr_iqbal_tomb",
+  "chapter_id": "story",
+  "title": "Tomb of Allama Iqbal",
+  "version": 1,
+  "source_hash": "20d40ab480e53808e84af31634f2ce4df19956ec5f9e24129b52f15ad27fc0d3",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Come closer. There is a story here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Tomb of Allama Iqbal, or Mazar-e-Iqbal, is the final resting place of Muhammad Iqbal, the national poet of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The mausoleum is located next to the walls of the iconic Mughal-era Badshahi Mosque, within the Hazuri Bagh in Lahore, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "And so the story moves on.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Tomb of Allama Iqbal",
+      "url": "https://en.wikipedia.org/wiki/Tomb_of_Allama_Iqbal",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "9f29436a05edd8e2"
+}

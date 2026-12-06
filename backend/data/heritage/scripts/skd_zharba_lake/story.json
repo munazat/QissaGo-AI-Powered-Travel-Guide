@@ -1,0 +1,71 @@
+{
+  "place_id": "skd_zharba_lake",
+  "chapter_id": "story",
+  "title": "Zharba Lake",
+  "version": 1,
+  "source_hash": "cb532d68bf340d942c0861a5d933db045259f62404e9ab9da21b69e7be31b83f",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Zharba Tso or Blind Lake is a panoramic lake near Shigar Valley.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located in the Skardu region of Gilgit-Baltistan, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The lake is used as a water reservoir for the residents of Shigar Valley.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is fed by the Indus River.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The lake is on the way of Shigar Valley, around 30 minutes' drive from Skardu.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is surrounded by the Indus River on one side and the Shigar River to the other side.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Zharba Lake",
+      "url": "https://en.wikipedia.org/wiki/Zharba_Lake",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "06518e8a37734ed4"
+}

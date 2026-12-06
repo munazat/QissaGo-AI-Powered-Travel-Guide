@@ -1,0 +1,59 @@
+{
+  "place_id": "lhr_zoo",
+  "chapter_id": "story",
+  "title": "Lahore Zoo",
+  "version": 1,
+  "source_hash": "8f85e467fc54abbf3a77af95b17a835950dda5baf6e79f5720cff524fad3ccf3",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Lahore Zoo.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Lahore Zoo in Lahore, Punjab, Pakistan, established in 1872, is one of the largest zoos in Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is currently managed by the Forest, Wildlife and Fisheries department of the Government of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Today the zoo houses a collection of about 1378 animals of 135 species.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Lahore Zoo hosted the fifth annual conference of SAZARC in 2004.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Lahore Zoo",
+      "url": "https://en.wikipedia.org/wiki/Lahore_Zoo",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "e53d24d5de29043b"
+}

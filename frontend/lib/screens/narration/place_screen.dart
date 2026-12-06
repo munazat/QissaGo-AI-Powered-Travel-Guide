@@ -213,10 +213,14 @@ class _ChapterRow extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(
-              width: 52,
+              width: 44,
               child: Text(number.toString().padLeft(2, '0'),
                   style: display(26, color: nowPlaying ? Heritage.gold : Heritage.bronze)),
             ),
+            if (chapter.image.isNotEmpty) ...[
+              SizedBox(width: 64, height: 48, child: NetImage(path: chapter.image, label: chapter.title, radius: 10)),
+              const SizedBox(width: 14),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

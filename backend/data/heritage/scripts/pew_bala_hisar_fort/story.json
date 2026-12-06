@@ -1,0 +1,53 @@
+{
+  "place_id": "pew_bala_hisar_fort",
+  "chapter_id": "story",
+  "title": "Bala Hisar Fort",
+  "version": 1,
+  "source_hash": "0614eedc2e5a1f0eb78f8d3313b8c387c4d495ecd8b03d442698eb3095b7c2f2",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Bala Hisar Fort.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Bala Hissar, also spelt Bala Hisar, is a historic fortress located in Peshawar, Khyber Pakhtunkhwa, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The existence of a fort at the location was first mentioned by 7th-century explorer Xuanzang.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The fort was used as a royal residence for the Durrani Empire since 1772, when Timur Shah Durrani made Peshawar his capital.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Bala Hisar Fort.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Bala Hisar Fort",
+      "url": "https://en.wikipedia.org/wiki/Bala_Hissar,_Peshawar",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "3eb09df6ca7682ee"
+}

@@ -1,0 +1,59 @@
+{
+  "place_id": "isb_natural_history",
+  "chapter_id": "story",
+  "title": "Pakistan Museum of Natural History",
+  "version": 1,
+  "source_hash": "61bf087f743574dbad8ac746d9e5db7473b48eac9b4b7d0c225cae0b50340be0",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Pakistan Museum of Natural History is a public natural history museum situated in Islamabad, the federal capital of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was established in 1976.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It has exhibits and galleries which display and provide information about the ecology, geology, and paleontology of the country.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "As of March 2024, the museum's collection comprised around 1.6 million specimens.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Pakistan Museum of Natural History",
+      "url": "https://en.wikipedia.org/wiki/Pakistan_Museum_of_Natural_History",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "4e5d58125c2e0bed"
+}

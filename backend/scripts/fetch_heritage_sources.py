@@ -17,7 +17,15 @@ import datetime as dt
 import json
 import time
 
-from app.heritage.catalog import CATALOG_FILE, LICENCE, SOURCES_DIR, parse_catalog, snapshot_path, split_sections
+from app.heritage.catalog import (
+    CATALOG_FILE,
+    LICENCE,
+    SOURCES_DIR,
+    parse_catalog,
+    place_sources,
+    snapshot_path,
+    split_sections,
+)
 from scripts.fetch_wikipedia import API, IMG_DIR, get, image_credit, save_image
 
 
@@ -64,6 +72,9 @@ def main() -> None:
         for title in [place.page] + [s.page for c in place.chapters for s in c.sources if s.page]:
             if title not in pages:
                 pages.append(title)
+    for title in place_sources().values():  # QissaGo places narrated from another article
+        if title not in pages:
+            pages.append(title)
 
     SOURCES_DIR.mkdir(parents=True, exist_ok=True)
     missing = []

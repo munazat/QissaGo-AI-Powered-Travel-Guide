@@ -1,0 +1,47 @@
+{
+  "place_id": "klm_mahodand_lake",
+  "chapter_id": "story",
+  "title": "Mahodand Lake",
+  "version": 1,
+  "source_hash": "75c9fd5da1e2b928e2bbcdd14bb3f68eb5f6af32bd1939ef341764caef829fc5",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Mahodand Lake.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Swat River is a perennial river in the northern region of the Khyber Pakhtunkhwa province of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The river originates in the high glacial valleys of the Hindu Kush mountains, from where it flows into the Kalam Valley before forming the spine of the wider Swat Valley.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Mahodand Lake",
+      "url": "https://en.wikipedia.org/wiki/Swat_River",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "de4d702f6bfead82"
+}

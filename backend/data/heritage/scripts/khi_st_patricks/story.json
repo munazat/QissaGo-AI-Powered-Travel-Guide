@@ -1,0 +1,41 @@
+{
+  "place_id": "khi_st_patricks",
+  "chapter_id": "story",
+  "title": "St. Patrick's Cathedral",
+  "version": 1,
+  "source_hash": "9878c75d7012742f4a6d90dad62e878b71f7978dd6a09a15fe7018fd2c268aa5",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with St. Patrick's Cathedral.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Gothic Revival cathedral from 1881 is in Saddar.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: St. Patrick's Cathedral",
+      "url": "",
+      "revision": null,
+      "licence": ""
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "98a5ce01570ff19d"
+}

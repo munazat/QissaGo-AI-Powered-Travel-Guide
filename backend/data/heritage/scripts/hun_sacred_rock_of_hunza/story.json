@@ -1,0 +1,59 @@
+{
+  "place_id": "hun_sacred_rock_of_hunza",
+  "chapter_id": "story",
+  "title": "Sacred Rock of Hunza",
+  "version": 1,
+  "source_hash": "d7e2f9a5cd5e43dd9ae7dd517dadf849ce19bf59f2fc00e07a29cd75a87d855e",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Sacred Rocks of Hunza or Haldeikish constitute one of the earliest sites of petroglyphs along the ancient Silk Route.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is a cultural heritage site in Gilgit-Baltistan region of northern Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The carvings on the rocks date back to the 1st Millennium AD.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The rock is situated on top of a hill which lies to the east of the Hunza River.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Sacred Rock of Hunza",
+      "url": "https://en.wikipedia.org/wiki/Sacred_Rock_of_Hunza",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "c79c5ea4217d4b5d"
+}

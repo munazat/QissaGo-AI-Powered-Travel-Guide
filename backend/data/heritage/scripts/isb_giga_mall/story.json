@@ -1,0 +1,41 @@
+{
+  "place_id": "isb_giga_mall",
+  "chapter_id": "story",
+  "title": "Giga Mall",
+  "version": 1,
+  "source_hash": "352f27e8be502046061740207dcb4251a353e5302452429d02d9730ae391ef65",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Large mall on GT Road with shops, cinema and indoor rides.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Giga Mall",
+      "url": "",
+      "revision": null,
+      "licence": ""
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "6d2e9f128a634829"
+}

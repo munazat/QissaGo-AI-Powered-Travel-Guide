@@ -108,8 +108,8 @@ def chapter(
     _: User = Depends(current_user),
     db: Session = Depends(audio_db),
 ) -> dict:
-    _, p, _ = _place(db, place_id)
-    out = service.chapter_detail(db, p, chapter_id, _voice(voice))
+    _, p, pois = _place(db, place_id)
+    out = service.chapter_detail(db, p, chapter_id, _voice(voice), pois)
     if out is None:
         raise HTTPException(404, "No such sub-chapter")
     return out

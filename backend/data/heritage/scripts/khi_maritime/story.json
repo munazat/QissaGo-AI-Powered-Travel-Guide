@@ -1,0 +1,47 @@
+{
+  "place_id": "khi_maritime",
+  "chapter_id": "story",
+  "title": "Pakistan Maritime Museum",
+  "version": 1,
+  "source_hash": "2a4bb36a1ff6c25e009dc354678eac1055b6298143dfa2a420bac943d9517fa9",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Come closer. There is a story here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Pakistan Maritime Museum is a maritime museum and park situated near PNS Karsaz on Habib Ibrahim Rehmatullah Road in Karachi, Sindh, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The main museum building is located inside the park of 28 acres.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "And so the story moves on.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Pakistan Maritime Museum",
+      "url": "https://en.wikipedia.org/wiki/Pakistan_Maritime_Museum",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "a4260d08198bf33a"
+}

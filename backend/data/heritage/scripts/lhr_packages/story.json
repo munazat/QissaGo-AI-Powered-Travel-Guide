@@ -1,0 +1,53 @@
+{
+  "place_id": "lhr_packages",
+  "chapter_id": "story",
+  "title": "Packages Mall",
+  "version": 1,
+  "source_hash": "6b14d242597c6add341e87283629ade1647c384cfea8f525d51e0c3e768da561",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Packages Mall is a shopping mall located in Lahore, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The mall is managed by Packages Real Estate Limited, a subsidiary of Packages Limited, which also oversees the development of office spaces adjacent to the mall.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "In 2024, the mall had a revenue of PKR 6.01 billion.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Packages Mall",
+      "url": "https://en.wikipedia.org/wiki/Packages_Mall",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "035c7a643b6c1619"
+}

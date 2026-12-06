@@ -1,0 +1,41 @@
+{
+  "place_id": "isb_jinnah_super",
+  "chapter_id": "story",
+  "title": "Jinnah Super Market",
+  "version": 1,
+  "source_hash": "782028272a21e1e41b143b7968cc5ea623002f4f0faefc3d5bc2fd3ae99c8bcc",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Jinnah Super Market.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "F-7 market has bookshops, cafes and clothing stores.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Jinnah Super Market",
+      "url": "",
+      "revision": null,
+      "licence": ""
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "5bfc0033ca40ad42"
+}

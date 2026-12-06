@@ -1,0 +1,41 @@
+{
+  "place_id": "swt_saidu_stupa_swat",
+  "chapter_id": "story",
+  "title": "Saidu stupa, Swat",
+  "version": 1,
+  "source_hash": "15a4b79013e79803db75b8671f4cdaa8cd4b820f7a75a2ba06071b8f185ea791",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Come closer. There is a story here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The sacred area consists of two terraces built on the slope of the hill, through a cut in the rock on the north side.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "And so the story moves on.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Saidu stupa, Swat",
+      "url": "https://en.wikipedia.org/wiki/Saidu_Sharif_Stupa",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "7da87542b5f3a2ce"
+}

@@ -1,0 +1,53 @@
+{
+  "place_id": "mur_bhurban",
+  "chapter_id": "story",
+  "title": "Bhurban",
+  "version": 1,
+  "source_hash": "82965d2d0d100bd6e8e44a8f8cdbaebbc22d55ab7c9efa401abaf3b28f52e854",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Bhurban is a small town and a hill station in Muree District, Punjab, Pakistan, on the edge of Hazara, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The resort town is named after a nearby forest.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located approximately 11 kilometres from Murree city.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Bhurban",
+      "url": "https://en.wikipedia.org/wiki/Bhurban",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "9566eadb97f8bdd3"
+}

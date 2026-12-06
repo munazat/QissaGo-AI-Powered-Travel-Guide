@@ -1,0 +1,47 @@
+{
+  "place_id": "khi_bagh_ibn_qasim",
+  "chapter_id": "story",
+  "title": "Bagh Ibn-e-Qasim",
+  "version": 1,
+  "source_hash": "2dd6e0c4f8bc4e8bb59327472e15c82997165d17bd96ac3d92dbb0a6b3d9d3ad",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Bagh Ibn-e-Qasim.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Bagh Ibne Qasim is a 130-acre beachside park in Karachi, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is one of the largest urban parks in Karachi, which was inaugurated in 2007 on the site of the former Toyland Theme Park near Clifton Beach.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Bagh Ibn-e-Qasim.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Bagh Ibn-e-Qasim",
+      "url": "https://en.wikipedia.org/wiki/Bagh_Ibne_Qasim",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "471a88d3a362ebf5"
+}

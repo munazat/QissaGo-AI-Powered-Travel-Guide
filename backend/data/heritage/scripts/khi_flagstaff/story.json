@@ -1,0 +1,47 @@
+{
+  "place_id": "khi_flagstaff",
+  "chapter_id": "story",
+  "title": "Quaid-e-Azam House",
+  "version": 1,
+  "source_hash": "81c38f95286c5a0e1fcbaf5f826dffaeb61b99f5b1ce9026eaab0aaa6ec64f47",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Flagstaff House was earlier the residence of the British Forces Overseas in Hong Kong.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Quaid-e-Azam House is a house museum dedicated to the personal life of Muhammad Ali Jinnah, the founder of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Quaid-e-Azam House",
+      "url": "https://en.wikipedia.org/wiki/Flagstaff_House",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "9d0a8fd50eb1b294"
+}

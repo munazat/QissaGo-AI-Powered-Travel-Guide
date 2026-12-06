@@ -1,0 +1,59 @@
+{
+  "place_id": "lhr_museum",
+  "chapter_id": "story",
+  "title": "Lahore Museum",
+  "version": 1,
+  "source_hash": "07883ed34ee984113a0150ad38dca0b7d53370106b7fb0c5615de58afacf2829",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Lahore Museum.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Lahore Museum is a museum located in Lahore, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is one of the oldest and most significant museums in the country, being founded in 1865.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was moved to its present building on The Mall in 1894 during the British colonial period.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Lahore Museum is Pakistan's largest museum, as well as one of its most visited ones.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Lahore Museum.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Lahore Museum",
+      "url": "https://en.wikipedia.org/wiki/Lahore_Museum",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "db397c4a70d0c64e"
+}

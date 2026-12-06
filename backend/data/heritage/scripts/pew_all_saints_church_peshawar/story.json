@@ -1,0 +1,47 @@
+{
+  "place_id": "pew_all_saints_church_peshawar",
+  "chapter_id": "story",
+  "title": "All Saints Church, Peshawar",
+  "version": 1,
+  "source_hash": "1d0b51d4eb2f6076c0ada7c648be6cd10926f9305281c3382f11a2c015462b88",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is All Saints Church, Peshawar.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "All Saints' Church is a historic Anglican place of worship located within the Kohati Gate of the old walled city of Peshawar.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Constructed in 1883, the church is architecturally known for its synthesis of Christian liturgical requirements with Islamic Saracenic aesthetics, which resulted in a structure that bears resemblance to a mosque, complete with minarets and a central dome.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of All Saints Church, Peshawar.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: All Saints Church, Peshawar",
+      "url": "https://en.wikipedia.org/wiki/All_Saints_Church,_Peshawar",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "f8812d9bd29ed101"
+}

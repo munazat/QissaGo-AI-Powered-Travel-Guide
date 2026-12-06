@@ -1,0 +1,53 @@
+{
+  "place_id": "isb_shakarparian",
+  "chapter_id": "story",
+  "title": "Shakarparian Park",
+  "version": 1,
+  "source_hash": "e1aba015a50b7869551b60606ad2a91d5472317450485f7532f3c0554f80a87a",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Take a breath. This is Shakarparian Park.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Shakarparian is a hill and a national park located near the Zero Point Interchange in Islamabad, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Pakistan Monument and Pakistan Monument Museum are also located in Shakarparian.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is a historic site in Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Hold on to this place for a moment longer.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Shakarparian Park",
+      "url": "https://en.wikipedia.org/wiki/Shakarparian",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "08f1dd2080e5fe39"
+}

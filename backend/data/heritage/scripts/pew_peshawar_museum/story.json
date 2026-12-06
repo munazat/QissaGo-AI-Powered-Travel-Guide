@@ -1,0 +1,47 @@
+{
+  "place_id": "pew_peshawar_museum",
+  "chapter_id": "story",
+  "title": "Peshawar Museum",
+  "version": 1,
+  "source_hash": "1c9037f6266bf059dc2c81e504da364792abb4012eedd49c77538d0fc97bb5b1",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Listen closely. This is Peshawar Museum.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Peshawar Museum is a museum located in Peshawar, capital of Pakistan's Khyber Pakhtunkhwa province.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The museum houses a collection of Buddhist artwork from the ancient Gandhara region.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "That is the story of Peshawar Museum.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Peshawar Museum",
+      "url": "https://en.wikipedia.org/wiki/Peshawar_Museum",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "aed60fa8b0d9d934"
+}

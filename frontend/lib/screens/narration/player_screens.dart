@@ -165,7 +165,18 @@ class NowPlayingScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Opacity(opacity: 0.45, child: NetImage(path: place.summary.image, label: place.summary.title)),
+          // The playing chapter's own photo (its place's when it has none).
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 600),
+            child: Opacity(
+              key: ValueKey(chapter?.image ?? place.summary.image),
+              opacity: 0.45,
+              child: NetImage(
+                path: (chapter?.image.isNotEmpty ?? false) ? chapter!.image : place.summary.image,
+                label: place.summary.title,
+              ),
+            ),
+          ),
           DecoratedBox(decoration: BoxDecoration(gradient: Heritage.shade(top: 0.55, bottom: 1))),
           SafeArea(
             child: Center(

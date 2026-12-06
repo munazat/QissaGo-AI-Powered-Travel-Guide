@@ -1,0 +1,47 @@
+{
+  "place_id": "pew_shahi_bagh",
+  "chapter_id": "story",
+  "title": "Shahi Bagh",
+  "version": 1,
+  "source_hash": "70920d3f7e94a7f173f69ec557044491a350ff4e021e1c25d23694bd6cce4a4d",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Shahi Bagh is one of the oldest and largest gardens in Peshawar, Khyber Pakhtunkhwa, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is a Mughal-era park located near the Arbab Niaz Cricket Stadium, and has been a hub for political meetings and literary and social gatherings in the city.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Shahi Bagh",
+      "url": "https://en.wikipedia.org/wiki/Shahi_Bagh",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "9067fbf6440ca940"
+}

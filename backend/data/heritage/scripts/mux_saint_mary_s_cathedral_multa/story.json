@@ -1,0 +1,41 @@
+{
+  "place_id": "mux_saint_mary_s_cathedral_multa",
+  "chapter_id": "story",
+  "title": "Saint Mary's Cathedral, Multan",
+  "version": 1,
+  "source_hash": "d3eb770d7cc1618aca08b12059e1f2b7145512b4fd68b166632045f1571ff299",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Saint Mary's Cathedral is a cathedral and historical monument in Multan, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Saint Mary's Cathedral, Multan",
+      "url": "https://en.wikipedia.org/wiki/Saint_Mary%27s_Cathedral,_Multan",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "950a05b9e481e1c8"
+}

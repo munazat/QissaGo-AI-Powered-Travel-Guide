@@ -1,0 +1,41 @@
+{
+  "place_id": "mur_patriata_chairlift",
+  "chapter_id": "story",
+  "title": "Patriata chairlift",
+  "version": 1,
+  "source_hash": "69ccd57804ad4dd6117e7fc5a62290d2e4fee6fc9eeb0bccb70313c70408a395",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Patriata chairlift.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The chairlift at Patriata in Punjab, Pakistan is a popular attraction.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Patriata chairlift",
+      "url": "",
+      "revision": null,
+      "licence": ""
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "2f00d5d338287716"
+}

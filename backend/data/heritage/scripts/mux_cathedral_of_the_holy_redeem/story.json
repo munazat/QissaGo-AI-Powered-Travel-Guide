@@ -1,0 +1,47 @@
+{
+  "place_id": "mux_cathedral_of_the_holy_redeem",
+  "chapter_id": "story",
+  "title": "Cathedral of the Holy Redeemer",
+  "version": 1,
+  "source_hash": "e8bde07850d8c17ebea4862d61dadb5ec8fde0573499caa2140f1c31bcd8b9e0",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Cathedral of the Holy Redeemer is the main church of the Roman Catholic Diocese of Multan, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Father Shahzad Niamat was the cathedral parish priest, and Father Shakeel John the assistant in 2008.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Cathedral of the Holy Redeemer",
+      "url": "https://en.wikipedia.org/wiki/Cathedral_of_the_Holy_Redeemer",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "e10fb29217c17b04"
+}

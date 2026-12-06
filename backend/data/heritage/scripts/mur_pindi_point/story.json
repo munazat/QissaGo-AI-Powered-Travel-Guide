@@ -1,0 +1,53 @@
+{
+  "place_id": "mur_pindi_point",
+  "chapter_id": "story",
+  "title": "Pindi Point",
+  "version": 1,
+  "source_hash": "20daeaee70111e8451e5d363a87cdc21b1d1ad5ecbd468d90b95a82adb7ad4ad",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Pindi Point is a mountain view tourist spot in Murree, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It has a view of the high mountains and forests of Murree.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "On Pindi Point, tourists can easily see the cities of Rawalpindi and Islamabad.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Pindi Point",
+      "url": "https://en.wikipedia.org/wiki/Pindi_Point",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "4522d87dcc3f5f3b"
+}

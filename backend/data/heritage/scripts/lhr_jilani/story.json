@@ -1,0 +1,65 @@
+{
+  "place_id": "lhr_jilani",
+  "chapter_id": "story",
+  "title": "Jilani Park",
+  "version": 1,
+  "source_hash": "14fa90ed55cb51f8febc13d758773f3c6eb01bb216b2aee72ce945ee25a8b3e5",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Come closer. There is a story here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Jilani Park is located in the city of Lahore, Punjab, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is situated on the Jail Road in front of the Services Hospital.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is known for its floral exhibitions and artificial waterfall, and also for holding various annual festivals.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Annual horse racing competitions are held in this park.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "There is also a famous restaurant inside the park called 'Polo Lounge'.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "And so the story moves on.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Jilani Park",
+      "url": "https://en.wikipedia.org/wiki/Jilani_Park",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "e8d78456db2fb082"
+}

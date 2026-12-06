@@ -1,0 +1,53 @@
+{
+  "place_id": "isb_golra_shrine",
+  "chapter_id": "story",
+  "title": "Golra Sharif Shrine",
+  "version": 1,
+  "source_hash": "858c5acd270efda3cbf6dd85bcc527e2370e897e920e5ad8f65b778470b4907a",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Golra Sharif is a town situated near the Margalla Hills in Islamabad Capital Territory, Pakistan, at about 520 m above sea level, 17 km from the ancient city of Taxila.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is known for the Mausoleum of Meher Ali Shah that yearly attracts thousands of devotees.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Prior to the arrival of Meher Ali Shah's ancestors, Golra Sharif was a village in the suburbs of Rawalpindi.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Golra Sharif Shrine",
+      "url": "https://en.wikipedia.org/wiki/Golra_Sharif",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "a75847c8d450b3ed"
+}

@@ -1,0 +1,53 @@
+{
+  "place_id": "pew_shaji_ki_dheri",
+  "chapter_id": "story",
+  "title": "Shaji-ki-Dheri",
+  "version": 1,
+  "source_hash": "034341900135183c88ded02f99ec161df3be347723a1158c7a0554645ac7db9b",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Shaji-ki-Dheri is the site of an ancient Kanishka stupa about 6 kilometers from Peshawar, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "French archaeologist Alfred Charles Auguste Foucher, who was a professor at the University of Paris, had visited Peshawar towards the end of the 19th century, and had noticed two mounds southeast of Peshawar outside the walled city.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "He tried to relate them to Hiuen Tsang's description of the place.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Shaji-ki-Dheri",
+      "url": "https://en.wikipedia.org/wiki/Shaji-ki-Dheri",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "b388a1c747d6d693"
+}

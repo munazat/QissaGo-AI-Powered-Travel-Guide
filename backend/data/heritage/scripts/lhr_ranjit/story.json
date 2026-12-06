@@ -1,0 +1,47 @@
+{
+  "place_id": "lhr_ranjit",
+  "chapter_id": "story",
+  "title": "Samadhi of Ranjit Singh",
+  "version": 1,
+  "source_hash": "55133c7c48d9e5c60192ba091ee81071b42ddb72d3fd10bd3b97f1316993ce5e",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "The Samadhi of Ranjit Singh, also known as the Marhi of Ranjit Singh, is a 19th-century building in Lahore, Punjab, Pakistan, that houses the funerary urn of the former Sikh Maharaja Ranjit Singh.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located within the Walled City, adjacent to the Lahore Fort, Badshahi Mosque, and the Gurdwara Dera Sahib.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Samadhi of Ranjit Singh",
+      "url": "https://en.wikipedia.org/wiki/Samadhi_of_Ranjit_Singh",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "10e27c22c5c0f4d4"
+}

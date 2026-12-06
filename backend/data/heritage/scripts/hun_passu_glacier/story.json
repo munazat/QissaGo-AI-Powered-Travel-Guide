@@ -1,0 +1,47 @@
+{
+  "place_id": "hun_passu_glacier",
+  "chapter_id": "story",
+  "title": "Passu Glacier",
+  "version": 1,
+  "source_hash": "fa570e995941a8acbab74985c299d7015d41ad1c3254c1aebac33114d2bb1881",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stand still for a moment. The story starts here.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Passu Glacier is located in the Hunza District of Gilgit-Baltistan, Pakistan, south of Passu village in Upper Hunza.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Situated in the western Karakoram Range, the glacier lies beneath Passu Peak and is connected to the Batura Glacier along with several others in the Batura Muztagh subrange.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Walk on slowly, and carry the story with you.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Passu Glacier",
+      "url": "https://en.wikipedia.org/wiki/Passu_Glacier",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "352ddd71ed5c2380"
+}

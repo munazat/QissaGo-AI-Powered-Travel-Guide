@@ -1,0 +1,47 @@
+{
+  "place_id": "pew_gorkhatri",
+  "chapter_id": "story",
+  "title": "Gorkhatri",
+  "version": 1,
+  "source_hash": "7c04972dcd9f897800e959b182d3f59d3d54ae8d89a64e0c3d32a326dd369e59",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Gor Khatri is an archeological site located in Peshawar, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was built in the Mughal-era as a caravanserai by Jehan Ara Begum, daughter of Shah Jahan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Gorkhatri",
+      "url": "https://en.wikipedia.org/wiki/Gor_Khatri",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "957c2a83a2f0fffa"
+}

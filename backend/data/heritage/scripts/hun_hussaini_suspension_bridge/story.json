@@ -1,0 +1,47 @@
+{
+  "place_id": "hun_hussaini_suspension_bridge",
+  "chapter_id": "story",
+  "title": "Hussaini Suspension Bridge",
+  "version": 1,
+  "source_hash": "2fbbfba46e3f5b6490b8e81fcecf34842d177e3c44068b109835efd277b98875",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Stop here for a moment, and listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Hussaini Suspension Bridge is a pedestrian hanging bridge over the Hunza River in Karakoram range, Gilgit Baltistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was originally built for local access but has become a popular tourist attraction due to its striking structure and dramatic location.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Let it stay with you as you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Hussaini Suspension Bridge",
+      "url": "https://en.wikipedia.org/wiki/Hussaini_Suspension_Bridge",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "5dbf5be24bac755b"
+}

@@ -1,0 +1,47 @@
+{
+  "place_id": "khi_mazar",
+  "chapter_id": "story",
+  "title": "Mazar-e-Quaid",
+  "version": 1,
+  "source_hash": "7b73f2fd216cfd85fe315ab80822133b168376b98724d08bd50e9c66d3f9d746",
+  "written_on": "2026-12-05",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Mazar-e-Quaid, also known as Jinnah Mausoleum or the National Mausoleum, is the final resting place of Muhammad Ali Jinnah, the founder of Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Designed in a traditional style with a minor influence of modernist style, it was completed in 1971, and is an iconic symbol of Karachi alongside being one of the most popular tourist sites in the city.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Mazar-e-Quaid",
+      "url": "https://en.wikipedia.org/wiki/Mazar-e-Quaid",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "7ddf5a5ee9d8b038"
+}

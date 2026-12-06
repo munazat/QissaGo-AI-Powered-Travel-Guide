@@ -1,0 +1,53 @@
+{
+  "place_id": "pew_tatara_park",
+  "chapter_id": "story",
+  "title": "Tatara Park",
+  "version": 1,
+  "source_hash": "ff75c3c3b5356eb3ac0acf9419b8452e5dc97b17d56004c4831dd2c29a319bd5",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Look around you. Now, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Tatara Park is a recreational park located in Phase 1, Hayatabad, Peshawar.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Tatara Park has been developed from a garden lawn with man-made lakes, into a theme park.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is located near Bagh-e-Naran.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Remember what you have heard here.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Tatara Park",
+      "url": "https://en.wikipedia.org/wiki/Tatara_Park",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "7fdfab11ddc1fc40"
+}

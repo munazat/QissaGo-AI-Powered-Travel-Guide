@@ -1,0 +1,53 @@
+{
+  "place_id": "klm_paristan_lake",
+  "chapter_id": "story",
+  "title": "Paristan Lake",
+  "version": 1,
+  "source_hash": "3cc687dd1cf9f5bffde03dc0f811f36ab531738048899858d27f289c88091a94",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Before you walk on, listen.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Paristan Lake is a lake in Gilgit-Baltistan, Pakistan.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It was discovered in 2018 by mountaineers exploring near Skardu at 15,641 feet above sea level.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is the highest lake in Pakistan and also one of the highest lakes in the world.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Now, walk on. The next story is waiting.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Paristan Lake",
+      "url": "https://en.wikipedia.org/wiki/Paristan_Lake",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "efba6cbb4e2e1a11"
+}

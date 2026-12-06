@@ -1,0 +1,59 @@
+{
+  "place_id": "lhr_gawalmandi",
+  "chapter_id": "story",
+  "title": "Gawalmandi Food Street",
+  "version": 1,
+  "source_hash": "f50c45d10a0f792201a9e9bb9113087aec87faa68b354d2065c0940a3304930d",
+  "written_on": "2026-12-06",
+  "generated_by": "qwen2.5:3b",
+  "sentences": [
+    {
+      "text": "Let us begin with Gawalmandi Food Street.",
+      "origin": "persona",
+      "role": "hook",
+      "pause_ms": 900
+    },
+    {
+      "text": "Gawalmandi is a residential town located in central Lahore, in Pakistan's Punjab province.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "It is regarded as the cultural centre of Lahore.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "The famous Gawalmandi Food Street of Lahore is located here.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 450
+    },
+    {
+      "text": "Gawalmandi is a fusion of two words: Gawala, meaning milkman, and Mandi, the Urdu word for market.",
+      "origin": "model",
+      "role": "fact",
+      "pause_ms": 800
+    },
+    {
+      "text": "Take one more look before you go.",
+      "origin": "persona",
+      "role": "closing",
+      "pause_ms": 0
+    }
+  ],
+  "references": [
+    {
+      "title": "QissaGo places data: Gawalmandi Food Street",
+      "url": "https://en.wikipedia.org/wiki/Gawalmandi",
+      "revision": null,
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "dropped": [],
+  "status": "draft",
+  "history": [],
+  "text_hash": "a90589441041ac76"
+}
