@@ -18,7 +18,7 @@ from app.db.session import get_db
 from app.heritage import service
 from app.heritage.audio_manifest import sync_manifest
 from app.heritage.catalog import MIN_POI_SOURCE, covered_pois, load_catalog, poi_place
-from app.heritage.voices import Voice, load_voices
+from app.heritage.voices import Voice, load_voices, offered
 
 from .deps import current_user
 
@@ -38,10 +38,12 @@ def audio_db(db: Session = Depends(get_db)) -> Session:
 
 
 def _voice(voice_id: str | None) -> Voice:
+    """The narrator asked for (any case; blank means the default). Only offered narrators."""
     voices = load_voices()
-    v = voices.voices.get(voice_id or voices.default_voice)
+    narrators = {v.id: v for v in offered(voices)}
+    v = narrators.get((voice_id or "").strip().lower() or voices.default_voice)
     if v is None:
-        raise HTTPException(422, f"Unknown voice. Choose one of: {', '.join(voices.voices)}")
+        raise HTTPException(422, f"Unknown narrator. Choose one of: {', '.join(narrators)}")
     return v
 
 

@@ -44,7 +44,14 @@ def sync_manifest(db: Session, path: Path = MANIFEST_FILE) -> int:
     """Registers listed recordings this database does not know yet. Returns how many were added."""
     if not path.exists():
         return 0
-    entries = json.loads(path.read_text(encoding="utf-8")).get("audio", [])
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return 0  # an unreadable list registers nothing; existing audio is unaffected
+    entries = [
+        e for e in (data.get("audio", []) if isinstance(data, dict) else [])
+        if isinstance(e, dict) and all(isinstance(e.get(f), (str, int)) for f in ("target", "script_version", "voice_id", "path"))
+    ]  # fmt: skip
     known = {
         (r.target, r.script_version, r.voice_id): r
         for r in db.scalars(select(AudioAsset).where(AudioAsset.target.in_({e["target"] for e in entries})))
