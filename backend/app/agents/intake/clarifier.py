@@ -10,7 +10,7 @@ from app.agents import costs
 from app.schemas.preferences import TripPreferences
 from app.services.catalog import Catalog
 
-from .details import BEFORE_BUDGET, DETAIL_FIELDS, EARLY, LATE, detail, nearest_cities, next_detail
+from .details import BEFORE_BUDGET, DETAIL_FIELDS, EARLY, LATE, detail, nearest_cities, next_detail, road_trip
 
 
 @dataclass
@@ -22,6 +22,59 @@ class Question:
 
 def money(v: int) -> str:
     return f"Rs {v:,}"
+
+
+def travel_counted(prefs: TripPreferences) -> bool:
+    """Same rule as budget.counts_travel, on the chat preferences."""
+    if prefs.include_travel is False or prefs.budget_scope == "places_food":
+        return False
+    return not (prefs.travel_mode == "car" and prefs.include_fuel is False)
+
+
+def floor(prefs: TripPreferences, cat: Catalog, count_travel: bool | None = None) -> int:
+    """Lowest sensible total for the trip, with the same lines as the plan total."""
+    home = prefs.home_city if prefs.include_travel is not False else None
+    return costs.minimum_trip_cost(
+        cat.cities[prefs.city],
+        prefs.days,
+        prefs.size(),
+        "no_stay" in prefs.needs,
+        home,
+        prefs.travel_mode,
+        prefs.budget_scope,
+        count_stay=prefs.include_stay is not False,
+        count_travel=travel_counted(prefs) if count_travel is None else count_travel,
+        fuel_type=prefs.fuel_type or "petrol",
+    )
+
+
+def trip_cost(prefs: TripPreferences, cat: Catalog, mode: str | None = None) -> int:
+    """The road trip there and back for the group."""
+    return costs.travel_to_city(
+        prefs.home_city,
+        prefs.city or "",
+        prefs.size(),
+        mode or prefs.travel_mode,
+        cat.cities[prefs.city]["transport_per_km"],
+        prefs.fuel_type or "petrol",
+    )
+
+
+def travel_question(prefs: TripPreferences, cat: Catalog, low: int) -> Question:
+    """The trip there is what makes the budget too small (A6a): say so and offer the ways out."""
+    home, dest = cat.cities[prefs.home_city]["name"], cat.cities[prefs.city]["name"]
+    what = {"car": "Fuel", "taxi": "A taxi"}.get(prefs.travel_mode, "The bus")
+    text = (
+        f"You are travelling from {home} to {dest}. {what} there and back is about {money(trip_cost(prefs, cat))}, "
+        f"so the trip costs at least {money(low)}. Your budget is {money(prefs.budget)}. What should I do?"
+    )
+    sug = [f"Budget {money(low)}"]
+    if prefs.travel_mode != "bus" and trip_cost(prefs, cat, "bus") < trip_cost(prefs, cat):
+        sug.append(f"Go by bus (about {money(trip_cost(prefs, cat, 'bus'))})")
+    if prefs.travel_mode == "car" and prefs.include_fuel is None:
+        sug.append("Leave out the fuel")
+    sug.append(f"Only inside {dest}")
+    return Question("travel_budget", text, sug)
 
 
 def ask(field_name: str, prefs: TripPreferences, cat: Catalog) -> Question:
@@ -41,17 +94,7 @@ def ask(field_name: str, prefs: TripPreferences, cat: Catalog) -> Question:
     if field_name == "budget":
         sug = []
         if prefs.city in cat.cities and prefs.days:
-            low = costs.round_up(
-                costs.minimum_trip_cost(
-                    cat.cities[prefs.city],
-                    prefs.days,
-                    prefs.size(),
-                    "no_stay" in prefs.needs,
-                    prefs.home_city,
-                    prefs.travel_mode,
-                    prefs.budget_scope,
-                )
-            )
+            low = costs.round_up(floor(prefs, cat))
             sug = [money(low), money(costs.round_up(int(low * 1.6))), money(costs.round_up(low * 3))]
         return Question("budget", "What is your total budget in rupees?", sug)
     if field_name == "interests":
@@ -93,17 +136,11 @@ def check_conflicts(prefs: TripPreferences, cat: Catalog, today: dt.date) -> Que
         q.text = f"You mentioned {prefs.group_size} people. " + q.text
         return q
     if prefs.budget is not None and prefs.city in cat.cities and prefs.days:
-        floor = costs.minimum_trip_cost(
-            cat.cities[prefs.city],
-            prefs.days,
-            prefs.size(),
-            "no_stay" in prefs.needs,
-            prefs.home_city,
-            prefs.travel_mode,
-            prefs.budget_scope,
-        )
-        if prefs.budget < floor:
-            low = costs.round_up(floor)
+        low_total = floor(prefs, cat)
+        if prefs.budget < low_total:
+            low = costs.round_up(low_total)
+            if travel_counted(prefs) and road_trip(prefs) and prefs.budget >= floor(prefs, cat, count_travel=False):
+                return travel_question(prefs, cat, low)  # the budget is kept; the user picks a way out
             prefs.budget = None
             return Question(
                 "budget",
@@ -164,6 +201,25 @@ def summary(prefs: TripPreferences, cat: Catalog) -> str:
     if prefs.budget_scope == "places_food":
         parts.append("budget for places and food only")
     parts.append({"car": "own car", "taxi": "taxi", "bus": "public transport"}[prefs.travel_mode])
+    if prefs.travel_mode == "car" and road_trip(prefs) and prefs.include_travel is not False:
+        parts.append(f"{prefs.fuel_type or 'petrol'}")
+    if road_trip(prefs) and prefs.include_travel is False:
+        parts.append(f"only inside {cat.cities[prefs.city]['name']}, travel not in the total")
+    elif road_trip(prefs) and prefs.budget_scope != "places_food":
+        what = {"car": "fuel", "taxi": "taxi"}.get(prefs.travel_mode, "bus")
+        if travel_counted(prefs):
+            parts.append(f"{what} there and back about {money(trip_cost(prefs, cat))} in the total")
+            bus = trip_cost(prefs, cat, "bus")
+            if (
+                prefs.travel_mode != "bus"
+                and bus < trip_cost(prefs, cat)
+                and (costs.road_trip_km(prefs.home_city, prefs.city) or 0) >= 400
+            ):
+                parts.append(f"by bus it would be about {money(bus)}")
+        else:
+            parts.append(f"{what} not in the total")
+    if prefs.include_stay is False and "no_stay" not in prefs.needs and (prefs.days or 1) >= 2:
+        parts.append("hotels not in the total")
     if prefs.food_pref and prefs.food_pref != "anything":
         parts.append(f"{prefs.food_pref} food")
     return "; ".join(parts) + "."

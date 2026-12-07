@@ -41,7 +41,7 @@ def test_asks_for_missing_fields_in_order(catalog):
         ("Family", "group_size"),
         ("5 people", "stay"),  # hotel and what the budget covers come before the budget
         ("Recommend for me", "hotel_tier"),
-        ("Budget", "budget_scope"),
+        ("Budget", "include_stay"),  # hotels in the cost replaces what the budget covers
         ("Everything", "travel_mode"),
         ("Public transport", "budget"),
         ("100k", "interests"),

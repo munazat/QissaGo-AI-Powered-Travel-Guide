@@ -71,8 +71,13 @@ def test_no_meal_stop_city_between_neighbours(catalog):
 def test_fit_notes_explain_the_drive():
     p = {"day_start": "08:30", "days": 1, "drive_minutes": 450}
     notes = scheduling.fit_notes(p, ["Lal Suhanra National Park"], 0)
-    assert "7.5 hours each way" in notes[0] and "1.0 hours" in notes[0]
-    assert "Lal Suhanra National Park" in notes[0]
+    assert notes[0] == "Long drive: about 15.0 hours on the road in one day."
+    assert "7.5 hours each way" in notes[1] and "1.0 hours" in notes[1]
+    assert "Lal Suhanra National Park" in notes[1]
+
+
+def test_short_drive_has_no_long_drive_note():
+    assert scheduling.fit_notes({"day_start": "08:30", "days": 1, "drive_minutes": 90}, [], 0) == []
 
 
 def test_fit_notes_explain_the_budget():

@@ -95,10 +95,23 @@ class ChatTurnOut(BaseModel):
     ready: bool  # true when plans can be generated
     action: str = ""  # "generate" when the user just confirmed
     preferences: TripPreferences
+    new_chat: bool = False  # the message started a new chat (session_id is the new one)
 
 
 class ChatSessionOut(ChatTurnOut):
     messages: list[ChatMessageOut]
+    plans: list[ItineraryOut] = []  # the latest plans made from this chat
+
+
+class ChatHistoryItem(BaseModel):
+    """One of the last chats in the history drawer."""
+
+    session_id: str
+    city_id: str | None
+    city_name: str
+    start_date: dt.date | None
+    status: str
+    created_at: dt.datetime
 
 
 # ----------------------------------------------------------------------------- itineraries
@@ -143,3 +156,6 @@ class ChatStartIn(BaseModel):
 
     current_lat: float | None = Field(None, ge=-90, le=90)
     current_lon: float | None = Field(None, ge=-180, le=180)
+
+
+ChatSessionOut.model_rebuild()

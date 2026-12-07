@@ -42,6 +42,8 @@ def fit_notes(p: dict, dropped: list[str], over_budget: int) -> list[str]:
     """Plain reasons when fewer places fit than the pace allows (A8)."""
     out = []
     drive = p.get("drive_minutes") or 0
+    if drive and p["days"] == 1 and 2 * drive > LONG_DRIVE_MIN:
+        out.append(f"Long drive: about {2 * drive / 60:.1f} hours on the road in one day.")
     if dropped:
         names = ", ".join(dropped[:3])
         if drive and p["days"] == 1:

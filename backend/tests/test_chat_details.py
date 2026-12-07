@@ -49,7 +49,7 @@ def test_location_in_other_city_is_checked(catalog):
 
 def test_yes_uses_location_city(catalog):
     t = say(catalog, base(current_city="islamabad"), "start", "Yes")
-    assert t.preferences.home_city == "islamabad" and t.awaiting == "stay"
+    assert t.preferences.home_city == "islamabad" and t.awaiting == "include_travel"
 
 
 def test_already_in_destination(catalog):
@@ -61,7 +61,7 @@ def test_from_another_city_asks_which(catalog):
     t = say(catalog, base(current_city="islamabad"), "start", "From another city")
     assert t.awaiting == "home_city"
     t = say(catalog, t.preferences, "home_city", "karachii")  # misspelt
-    assert t.preferences.home_city == "karachi" and t.awaiting == "stay"
+    assert t.preferences.home_city == "karachi" and t.awaiting == "include_travel"
 
 
 def test_naming_a_city_directly(catalog):
@@ -167,14 +167,15 @@ def test_all_details_then_summary(catalog):
         base(current_city="islamabad"),
         "start",
         "Yes",
+        "Include the trip",
         "Gulberg",
         "Luxury",
-        "Places and food only",
+        "No",
         "Taxi",
         "Desi",
     )
     assert t.ready and t.awaiting == "confirm"
-    for part in ("from Islamabad", "staying at Gulberg", "places and food only", "taxi", "desi food"):
+    for part in ("from Islamabad", "staying at Gulberg", "hotels not in the total", "taxi", "desi food"):
         assert part in t.reply
 
 

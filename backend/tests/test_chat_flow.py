@@ -61,40 +61,42 @@ def test_location_checked_right_after_city(catalog):
 
 
 def test_more_cities_offered_after_start(catalog):
-    t = chat(catalog, "Hunza", "Yes", prefs=in_islamabad())
+    t = chat(catalog, "Hunza", "Yes", "Include the trip", prefs=in_islamabad())
     assert t.preferences.home_city == "islamabad" and t.awaiting == "more_cities"
     assert t.suggestions[0] == "Only Hunza"
     assert all(s.startswith("Add ") for s in t.suggestions[1:]) and "Add Islamabad" not in t.suggestions
 
 
 def test_only_one_city(catalog):
-    t = chat(catalog, "Hunza", "Yes", "Only Hunza", prefs=in_islamabad())
+    t = chat(catalog, "Hunza", "Yes", "Include the trip", "Only Hunza", prefs=in_islamabad())
     assert t.preferences.more_answered and not t.preferences.multi and t.awaiting == "days"
 
 
 def test_add_a_city_makes_a_multi_city_trip(catalog):
-    t = chat(catalog, "Hunza", "Yes", "Add Skardu", prefs=in_islamabad())
+    t = chat(catalog, "Hunza", "Yes", "Include the trip", "Add Skardu", prefs=in_islamabad())
     assert [c.city for c in t.preferences.multi] == ["hunza", "skardu"]
     assert t.awaiting == "multi_days" and t.reply.endswith("How many days in Hunza?")
 
 
 def test_add_a_city_keeps_days_already_given(catalog):
-    t = chat(catalog, "5 days in Hunza", "Yes", "Add Skardu", prefs=in_islamabad())
+    t = chat(catalog, "5 days in Hunza", "Yes", "Include the trip", "Add Skardu", prefs=in_islamabad())
     assert [(c.city, c.days) for c in t.preferences.multi] == [("hunza", 5), ("skardu", None)]
     assert t.reply.endswith("How many days in Skardu?")
 
 
 def test_vague_more_cities_answer_asks_again(catalog):
-    t = chat(catalog, "Hunza", "Yes", "hmm", prefs=in_islamabad())
+    t = chat(catalog, "Hunza", "Yes", "Include the trip", "hmm", prefs=in_islamabad())
     assert t.awaiting == "more_cities"
 
 
 def test_hotel_and_cover_before_budget(catalog):
-    t = chat(catalog, "Hunza", "Yes", "Only Hunza", "4 days", "tomorrow", "Couple", prefs=in_islamabad())
+    t = chat(
+        catalog, "Hunza", "Yes", "Include the trip", "Only Hunza", "4 days", "tomorrow", "Couple", prefs=in_islamabad()
+    )
     assert t.awaiting == "stay"
     t = chat(
         catalog,
-        *("Hunza", "Yes", "Only Hunza", "4 days", "tomorrow", "Couple"),
+        *("Hunza", "Yes", "Include the trip", "Only Hunza", "4 days", "tomorrow", "Couple"),
         *("No hotel needed", "Places and food only", "Own car"),
         prefs=in_islamabad(),
     )

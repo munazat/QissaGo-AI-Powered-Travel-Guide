@@ -7,7 +7,9 @@ returned preferences and messages in PostgreSQL.
 from __future__ import annotations
 
 import datetime as dt
+import math
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 
 from app.schemas.preferences import MAX_DAYS, TripPreferences
@@ -21,6 +23,59 @@ from .extractor import extract
 
 LOCATION_KEYS = ("current_city", "current_lat", "current_lon")
 FEWER_DAYS = re.compile(r"\b(fewer days|less days|shorter( trip)?|reduce (the )?days)\b")
+ASK_RECOMMEND = re.compile(
+    r"\b(what (do|would) you (recommend|suggest)|recommend (something|me|one|a)|any (suggestions?|ideas?)|"
+    r"you (choose|pick|decide)|what should i (choose|pick|do|see)|suggest (something|one|a)|not sure)\b"
+)
+NEW_PLAN = re.compile(
+    r"\b(new (plan|trip|chat)|another (plan|trip)|start (again|over)|plan (another|a new)|different trip)\b"
+)
+CHOICE_KEYS = ("include_travel", "include_fuel", "include_stay", "fuel_type")
+
+
+def wants_new_plan(text: str | None) -> bool:
+    """ "I want a new plan for Hunza" after a plan: start a new chat (A10)."""
+    return bool(text and NEW_PLAN.search(text.lower()))
+
+
+def recommend(prefs: TripPreferences, field_name: str, cat: Catalog) -> tuple[str, list[str]]:
+    """A suggestion from the catalog for the question being asked, never a bare "not understood" (A11)."""
+    with_places = [cid for cid in cat.cities if cat.pois(cid)]
+    if field_name == "city" or prefs.city not in cat.cities:
+        if prefs.current_lat is not None and prefs.current_lon is not None:
+            near = details.nearest_cities(cat, prefs.current_lat, prefs.current_lon, {prefs.current_city or ""})
+            order = [c["id"] for c in near if c["id"] in with_places]
+        else:
+            order = sorted(with_places, key=lambda c: -len(cat.pois(c)))
+        if not order:
+            return "Which city would you like to visit?", []
+        best = cat.cities[order[0]]
+        top = sorted(cat.pois(best["id"]), key=lambda p: -p["priority"])[:2]
+        sights = " and ".join(p["name"] for p in top)
+        return (
+            f"I recommend {best['name']}: {len(cat.pois(best['id']))} places to see, like {sights}. "
+            f"Shall I plan {best['name']}?",
+            [cat.cities[c]["name"] for c in order[:4]],
+        )
+    name, pois = cat.cities[prefs.city]["name"], cat.pois(prefs.city)
+    if field_name == "interests":
+        common = [t for t, _ in Counter(t for p in pois for t in p["tags"]).most_common(3) if t in cat.interests]
+        labels = [cat.interests[t]["label"] for t in common]
+        return (
+            f"In {name} the most to see is {', '.join(label.lower() for label in labels)}. Pick some, or say anything.",
+            labels + ["Anything"],
+        )
+    if field_name == "days":
+        must = sum(1 for p in pois if p["priority"] == 3) or len(pois) // 2
+        n = max(1, min(5, math.ceil(must / 3)))
+        text = f"{n} {'day covers' if n == 1 else 'days cover'} the main places in {name}. How many days?"
+        return text, [f"{n} {'day' if n == 1 else 'days'}", f"{n + 1} days"]
+    q = ask(field_name, prefs, cat)
+    if field_name == "budget" and len(q.suggestions) >= 2:
+        return f"For this trip I suggest about {q.suggestions[1]}. " + q.text, q.suggestions
+    if q.suggestions:
+        return f"I suggest {q.suggestions[0]}. " + q.text, q.suggestions
+    return "I can suggest a city, places to see or a budget. " + q.text, q.suggestions
 
 
 @dataclass
@@ -145,6 +200,12 @@ def merge(prefs: TripPreferences, found: dict) -> list[str]:
         prefs.start_answered = True
     if "travel_mode" in found:
         prefs.travel_mode_answered = True
+    for key in CHOICE_KEYS:
+        if key in found and getattr(prefs, key) != found[key]:
+            setattr(prefs, key, found[key])
+            changed.append(key)
+    if "include_stay" in found and not prefs.budget_scope:
+        prefs.budget_scope = "all"  # the stay question replaces the budget scope question
     return changed
 
 
@@ -182,6 +243,14 @@ def acknowledge(prefs: TripPreferences, changed: list[str], cat: Catalog) -> str
         bits.append(f"skipping {len(prefs.excluded_places)} {'place' if len(prefs.excluded_places) == 1 else 'places'}")
     if "pace" in changed:
         bits.append(f"{prefs.pace} pace")
+    if "include_travel" in changed:
+        bits.append("only inside the city" if prefs.include_travel is False else "trip there included")
+    if "fuel_type" in changed:
+        bits.append(prefs.fuel_type or "")
+    if "include_fuel" in changed:
+        bits.append("fuel not counted" if prefs.include_fuel is False else "fuel counted")
+    if "include_stay" in changed:
+        bits.append("hotels not counted" if prefs.include_stay is False else "hotels counted")
     return ("Got it: " + ", ".join(bits) + ". ") if bits else ""
 
 
@@ -237,6 +306,9 @@ def handle_turn(
     q = next_question(prefs, cat, today)
     ack = acknowledge(prefs, changed, cat)
     if q:
+        if not changed and text and ASK_RECOMMEND.search(text.lower()):
+            reply, sug = recommend(prefs, q.field, cat)
+            return Turn(prefs, reply, sug or q.suggestions, q.field, False, "", found)
         if not changed and text:
             if awaiting == "city" and not prefs.city:
                 names = ", ".join(c["name"] for c in cat.cities.values())

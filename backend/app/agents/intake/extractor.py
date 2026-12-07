@@ -405,6 +405,24 @@ FOREIGN_RE = re.compile(
 LOCAL_RE = re.compile(
     r"\b(pakistani (citizens?|nationals?|passport)|(i am|i'm|we are|we're) pakistanis?|local tourists?)\b"
 )
+# What the total should include (A1-A3), read from free text
+ONLY_INSIDE_RE = re.compile(
+    r"\b(only (inside|within|in) (the )?(city|town)|inside the city only|no travel( cost)?|without travel( cost)?|"
+    r"(don'?t|do not|dont) (include|count) (the )?travel|(leave|leaving) out (the )?travel|already there|"
+    r"remove (the )?travel( cost)?)\b"
+)
+WITH_TRAVEL_RE = re.compile(r"\b(include|including|with|count) (the )?(travel|trip there|road trip|drive there)\b")
+NO_FUEL_RE = re.compile(
+    r"\b(no fuel|without fuel|(don'?t|do not|dont) (include|count) (the )?fuel|(leave|leaving) out (the )?fuel|"
+    r"fuel (is )?not included|exclude (the )?fuel|remove (the )?fuel)\b"
+)
+WITH_FUEL_RE = re.compile(r"\b(include|including|with|count) (the )?(fuel|petrol|diesel)( cost)?\b")
+FUEL_TYPE_RE = re.compile(r"\b(petrol|diesel)\b")
+NO_STAY_COST_RE = re.compile(
+    r"\b((don'?t|do not|dont) (include|count) (the )?(hotels?|stay|night stays?)|without (the )?hotel cost|"
+    r"exclude (the )?hotels?|hotels? not included)\b"
+)
+WITH_STAY_RE = re.compile(r"\b(include|including|with) (the )?(hotels?|stay|night stays?)( cost)?\b")
 CAR_RE = re.compile(r"\b(by car|own car|our car|my car|drive|driving|self[- ]drive)\b")
 BUS_RE = re.compile(r"\b(by bus|bus|daewoo|coach)\b")
 
@@ -492,6 +510,22 @@ def extract_rules(message: str, cat: Catalog, today: dt.date, awaiting: str = ""
         out["travel_mode"] = "car"
     elif BUS_RE.search(t.s):
         out["travel_mode"] = "bus"
+    if ONLY_INSIDE_RE.search(t.s):
+        out["include_travel"] = False
+    elif WITH_TRAVEL_RE.search(t.s):
+        out["include_travel"] = True
+    if NO_FUEL_RE.search(t.s):
+        out["include_fuel"] = False
+    elif WITH_FUEL_RE.search(t.s):
+        out["include_fuel"] = True
+    fuel = FUEL_TYPE_RE.search(t.s)
+    if fuel:
+        out["fuel_type"] = fuel.group(1)
+        out.setdefault("travel_mode", "car")
+    if NO_STAY_COST_RE.search(t.s):
+        out["include_stay"] = False
+    elif WITH_STAY_RE.search(t.s):
+        out["include_stay"] = True
     if AFFIRM_RE.search(t.s):
         out["affirm"] = True
         if awaiting == "interests":

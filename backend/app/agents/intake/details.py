@@ -1,6 +1,7 @@
 """Trip details asked after the main questions, one at a time:
-start city (checked against the device location), where to stay, hotel type,
-what the budget covers, how to get around, and food preference."""
+start city (checked against the device location), whether the trip there is in the plan,
+where to stay, hotel type, whether hotels are in the cost, what the budget covers,
+how to get around, fuel type and cost, a check on long drives, and food preference."""
 
 from __future__ import annotations
 
@@ -8,6 +9,7 @@ import re
 from collections.abc import Callable
 
 from app.schemas.preferences import MAX_DAYS, CityDays, TripPreferences
+from app.services import distances
 from app.services.catalog import Catalog
 from app.services.geo import haversine_km
 
@@ -15,17 +17,32 @@ from .extractor import Text, find_city, normalise
 
 # Asked in three groups: where the trip starts (right after the city), what the money covers
 # (before the budget, because it changes the minimum), and food (at the end).
-EARLY = ("start", "more_cities")
-BEFORE_BUDGET = ("stay", "hotel_tier", "budget_scope", "travel_mode")
+EARLY = ("start", "include_travel", "more_cities")
+BEFORE_BUDGET = (
+    "long_drive",
+    "stay",
+    "hotel_tier",
+    "include_stay",
+    "budget_scope",
+    "travel_mode",
+    "fuel_type",
+    "include_fuel",
+)
 LATE = ("food_pref",)
-DETAIL_FIELDS = ("multi_days", "home_city", *EARLY, *BEFORE_BUDGET, *LATE)
+DETAIL_FIELDS = ("multi_days", "home_city", "travel_budget", *EARLY, *BEFORE_BUDGET, *LATE)
 IN_CITY_KM = 40
+LONG_DRIVE_HOURS = 6  # a one-day trip with more driving than this (both ways) gets a warning
 
 YES = re.compile(r"^(yes|yeah|yep|yup|ya|haan|han|ji|correct|right|sure|ok|okay)\b")
 NO = re.compile(r"^(no|nope|nah|nahi|not really)\b")
 ONLY = re.compile(r"\b(only|just|single|one city|no more)\b")
 ALREADY = re.compile(r"\b(already|i am in|i'm in|we are in|we're in|here|live in|living in|same city|local)\b")
 OTHER = re.compile(r"\b(another|different|other) (city|place)\b|\bsomewhere else\b")
+INSIDE = re.compile(r"\b(only|inside|within|just the city|already there|no travel|skip travel)\b")
+ADD_DAY = re.compile(r"\b(add|another|extra|one more|more) (a )?days?\b|\b2 days\b|\btwo days\b")
+CONTINUE = re.compile(r"\b(continue|anyway|keep it|fine|go ahead|that'?s ok|it'?s ok|no problem)\b")
+BUS_TAXI = re.compile(r"\b(bus|coach|daewoo|taxi|cab)\b")
+AMOUNT = re.compile(r"(\d[\d,]*)\s*(k|thousand|lakh|lac)?\b")
 RECOMMEND = re.compile(r"\b(recommend|suggest|you choose|you pick|anything|any hotel|not sure|don't know|dont know)\b")
 NO_HOTEL = re.compile(
     r"\b(no hotel|no need|don't need|dont need|not needed|relatives?|friends?'? (house|home|place)|"
@@ -108,6 +125,39 @@ def needs_hotel(prefs: TripPreferences) -> bool:
     return (prefs.days or 1) >= 2 and "no_stay" not in prefs.needs
 
 
+def road_trip(prefs: TripPreferences) -> bool:
+    """There is a road trip from a known home city to the destination."""
+    if not prefs.home_city or prefs.home_city == prefs.city or prefs.multi:
+        return False
+    return bool(distances.road_km(prefs.home_city, prefs.city or ""))
+
+
+def drive_hours(prefs: TripPreferences) -> float:
+    """Hours of driving one way, or 0 when the trip there is not in the plan."""
+    if prefs.include_travel is False or not road_trip(prefs):
+        return 0.0
+    return distances.road_hours(prefs.home_city, prefs.city) or 0.0
+
+
+def long_drive(prefs: TripPreferences) -> bool:
+    """A one-day trip with more than LONG_DRIVE_HOURS of driving both ways."""
+    return prefs.days == 1 and 2 * drive_hours(prefs) > LONG_DRIVE_HOURS
+
+
+def _fuel_matters(prefs: TripPreferences) -> bool:
+    """Fuel questions only for an own-car road trip whose travel is in the total."""
+    return (
+        prefs.travel_mode == "car"
+        and road_trip(prefs)
+        and prefs.include_travel is not False
+        and prefs.budget_scope != "places_food"
+    )
+
+
+def _name(cat: Catalog, cid: str | None) -> str:
+    return cat.cities[cid]["name"] if cid in cat.cities else str(cid or "").title()
+
+
 def nearest_cities(cat: Catalog, lat: float, lon: float, skip: set[str] = frozenset()) -> list[dict]:
     """Cities ordered by distance from a point."""
     rest = [c for cid, c in cat.cities.items() if cid not in skip]
@@ -131,6 +181,21 @@ def detail(field: str, prefs: TripPreferences, cat: Catalog) -> tuple[str, str, 
             )
         others = [c["name"] for cid, c in cat.cities.items() if cid != prefs.city][:3]
         return "start", "Where are you starting from?", [f"Already in {dest}", *others]
+    if field == "include_travel" and prefs.include_travel is None and road_trip(prefs):
+        home = _name(cat, prefs.home_city)
+        return (
+            "include_travel",
+            f"Should the plan include the trip from {home} to {dest}, or only places inside {dest}?",
+            ["Include the trip", f"Only inside {dest}"],
+        )
+    if field == "long_drive" and not prefs.trip_ok and long_drive(prefs):
+        home, h = _name(cat, prefs.home_city), drive_hours(prefs)
+        return (
+            "long_drive",
+            f"The drive from {home} to {dest} is about {h:.1f} hours each way, "
+            f"so a one-day trip has about {2 * h:.0f} hours on the road. What would you like to do?",
+            ["Add a day", f"Only inside {dest}", "Continue anyway"],
+        )
     if field == "more_cities" and not prefs.more_answered and not prefs.multi:
         c = cat.cities[prefs.city]
         near = nearest_cities(cat, c["lat"], c["lon"], {prefs.city, prefs.home_city or ""})[:2]
@@ -139,7 +204,9 @@ def detail(field: str, prefs: TripPreferences, cat: Catalog) -> tuple[str, str, 
         return "stay", "Where will you stay? Hotel name, area or address.", ["Recommend for me", "No hotel needed"]
     if field == "hotel_tier" and needs_hotel(prefs) and not prefs.hotel_tier:
         return "hotel_tier", "Which kind of hotel?", ["Budget", "Mid-range", "Luxury"]
-    if field == "budget_scope" and not prefs.budget_scope:
+    if field == "include_stay" and needs_hotel(prefs) and prefs.include_stay is None:
+        return "include_stay", "Do you want hotels and night stays included in the cost?", ["Yes", "No"]
+    if field == "budget_scope" and not prefs.budget_scope and prefs.include_stay is None:
         return (
             "budget_scope",
             "Does your budget cover hotel, food and travel, or only places and food?",
@@ -147,6 +214,16 @@ def detail(field: str, prefs: TripPreferences, cat: Catalog) -> tuple[str, str, 
         )
     if field == "travel_mode" and not prefs.travel_mode_answered:
         return "travel_mode", "How will you get around?", ["Own car", "Public transport", "Taxi"]
+    if field == "fuel_type" and _fuel_matters(prefs) and not prefs.fuel_type:
+        return "fuel_type", "Does your car use petrol or diesel?", ["Petrol", "Diesel"]
+    if field == "include_fuel" and _fuel_matters(prefs):
+        if prefs.include_fuel is None:
+            home = _name(cat, prefs.home_city)
+            return (
+                "include_fuel",
+                f"You are travelling from {home} to {dest}. Should I include the fuel cost?",
+                ["Yes", "No"],
+            )
     if field == "food_pref" and not prefs.food_pref:
         return "food_pref", "Any food preference?", ["Desi", "Fast food", "Vegetarian", "Anything"]
     return None
@@ -170,6 +247,36 @@ def _first(rules: list[tuple[str, re.Pattern]], text: str) -> str | None:
 def _set_home(prefs: TripPreferences, city_id: str | None) -> None:
     prefs.home_city = None if city_id == prefs.city else city_id
     prefs.start_answered = True
+
+
+def _amount(t: str) -> int | None:
+    m = AMOUNT.search(t.replace("rs", " "))
+    if not m:
+        return None
+    n = int(m.group(1).replace(",", ""))
+    n *= {"k": 1000, "thousand": 1000, "lakh": 100000, "lac": 100000}.get(m.group(2) or "", 1)
+    return n if n >= 1000 else None
+
+
+def _travel_budget(t: str, prefs: TripPreferences) -> tuple[bool, str, str]:
+    """Answer to "the trip there does not fit your budget": a higher budget, bus or taxi,
+    leaving out the fuel, or only places inside the city."""
+    if INSIDE.search(t):
+        prefs.include_travel = False
+        return True, "", ""
+    if re.search(r"\b(leave out|without|no|skip) (the )?fuel\b", t):
+        prefs.include_fuel = False
+        return True, "", ""
+    m = BUS_TAXI.search(t)
+    if m:
+        prefs.travel_mode = "taxi" if m.group(1) in ("taxi", "cab") else "bus"
+        prefs.travel_mode_answered = True
+        return True, "", ""
+    n = _amount(t)
+    if n:
+        prefs.budget = n
+        return True, "", ""
+    return False, "", ""
 
 
 def answer(field: str, text: str, prefs: TripPreferences, cat: Catalog, geocode: Geocoder) -> tuple[bool, str, str]:
@@ -204,6 +311,56 @@ def answer(field: str, text: str, prefs: TripPreferences, cat: Catalog, geocode:
             # a town without road data: plan from the destination only
             _set_home(prefs, None)
             return True, "I do not have road data for that city, so travel to the city is not counted. ", ""
+        return False, "", ""
+
+    if field == "include_travel":
+        if INSIDE.search(t) or NO.search(t):
+            prefs.include_travel = False
+            return True, "", ""
+        if YES.search(t) or re.search(r"\b(include|with|trip|travel)\b", t):
+            prefs.include_travel = True
+            return True, "", ""
+        return False, "", ""
+
+    if field == "long_drive":
+        if ADD_DAY.search(t):
+            prefs.days = 2
+            return True, "", ""
+        if INSIDE.search(t):
+            prefs.include_travel = False
+            return True, "", ""
+        if CONTINUE.search(t) or YES.search(t):
+            prefs.trip_ok = True
+            return True, "", ""
+        return False, "", ""
+
+    if field == "travel_budget":
+        return _travel_budget(t, prefs)
+
+    if field == "include_stay":
+        if YES.search(t) or re.search(r"\b(include|with|everything|all)\b", t):
+            prefs.include_stay, prefs.budget_scope = True, prefs.budget_scope or "all"
+            return True, "", ""
+        if NO.search(t) or re.search(r"\b(without|exclude|leave)\b", t):
+            prefs.include_stay, prefs.budget_scope = False, prefs.budget_scope or "all"
+            return True, "", ""
+        return False, "", ""
+
+    if field == "fuel_type":
+        m = re.search(r"\b(petrol|diesel|gas|gasoline)\b", t)
+        if m:
+            prefs.fuel_type = "diesel" if m.group(1) == "diesel" else "petrol"
+        elif RECOMMEND.search(t):
+            prefs.fuel_type = "petrol"
+        return bool(prefs.fuel_type), "", ""
+
+    if field == "include_fuel":
+        if YES.search(t) or re.search(r"\b(include|with)\b", t):
+            prefs.include_fuel = True
+            return True, "", ""
+        if NO.search(t) or re.search(r"\b(without|exclude|leave)\b", t):
+            prefs.include_fuel = False
+            return True, "", ""
         return False, "", ""
 
     if field == "more_cities":
