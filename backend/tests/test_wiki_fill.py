@@ -96,7 +96,7 @@ def test_fill_adds_photo_and_text_with_credit():
     }
     assert wiki_fill.fill([s], find=lambda t: found) == 1
     assert s["image"] == "https://upload.wikimedia.org/x.jpg"
-    assert s["image_credit"] == "Jane Doe, via Wikimedia Commons" and s["image_license"] == "CC BY-SA 4.0"
+    assert s["image_credit"] == "Jane Doe" and s["image_license"] == "CC BY-SA 4.0"
     assert s["image_source"] == PAGE
     assert s["description"] == "A palace." and s["description_license"] == "CC BY-SA 4.0"
 

@@ -119,6 +119,16 @@ class ApiClient {
         if (lat != null && lon != null) ...{'current_lat': lat, 'current_lon': lon}
       }));
 
+  /// The last chats (up to 5), newest first.
+  Future<List<ChatHistoryItem>> chatHistory() async => [
+        for (final e in (await get('/chat/sessions') as List))
+          ChatHistoryItem.fromJson((e as Map).cast<String, dynamic>()),
+      ];
+
+  /// One chat with its messages and the plans made from it.
+  Future<ChatSessionView> openChat(String sessionId) async =>
+      ChatSessionView.fromJson((await get('/chat/sessions/$sessionId') as Map).cast<String, dynamic>());
+
   Future<ChatTurn> sendChat(String sessionId, {String? text, Map<String, dynamic>? patch}) async {
     final j = await post('/chat/sessions/$sessionId/messages', {
       if (text != null) 'text': text,

@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'config.dart';
 import 'format.dart';
 import 'models.dart';
+import '../widgets/cost_breakdown.dart' show hotelLabel, leftOutParts, travelLabel;
 
 /// Brand colours for print (same values as Palette).
 class PdfPalette {
@@ -209,6 +210,26 @@ Future<Uint8List> buildTripPdf(Itinerary trip, PdfAssets a, {bool compress = tru
           _dayTable(day, a),
           pw.SizedBox(height: 26),
         ],
+        if (trip.fitNotes.isNotEmpty) ...[
+          pw.Text('Notes', style: display(18)),
+          pw.SizedBox(height: 6),
+          for (final n in trip.fitNotes)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 3),
+              child: pw.Text(n, style: const pw.TextStyle(fontSize: 9.5)),
+            ),
+          pw.SizedBox(height: 18),
+        ],
+        if (trip.priceNotes.isNotEmpty) ...[
+          pw.Text('Prices', style: display(18)),
+          pw.SizedBox(height: 6),
+          for (final n in trip.priceNotes)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 3),
+              child: pw.Text(n, style: const pw.TextStyle(fontSize: 9.5)),
+            ),
+          pw.SizedBox(height: 18),
+        ],
         if (credits.isNotEmpty) ...[
           pw.Text('Photo credits', style: display(18)),
           pw.SizedBox(height: 8),
@@ -241,8 +262,8 @@ pw.Widget _stat(String label, String value, PdfAssets a) => pw.Expanded(
 /// Same parts and colours as the app's cost bar.
 List<(String, int, PdfColor)> pdfCostParts(Totals t) {
   final parts = [
-    (t.hotel == 'mid' ? 'Mid-range hotel' : 'Hotel', t.stay, PdfPalette.slate),
-    (t.travelMode == 'car' ? 'Fuel to the city' : 'Bus to the city', t.travelToCity, PdfPalette.primaryDeep),
+    if (!t.notIncluded.containsKey('stay')) (hotelLabel(t), t.stay, PdfPalette.slate),
+    if (!t.notIncluded.containsKey('travel_to_city')) (travelLabel(t), t.travelToCity, PdfPalette.primaryDeep),
     ('Food', t.meals, PdfPalette.primary),
     ('Entry', t.entries, PdfPalette.terracotta),
     ('Local transport', t.transport, PdfPalette.terracottaDeep),
@@ -309,6 +330,13 @@ pw.Widget _costBlock(Totals t, PdfAssets a, pw.TextStyle label) {
               pw.Text(rupees(p.$2), style: pw.TextStyle(font: a.bold, fontSize: 10.5)),
             ]),
           ),
+        if (leftOutParts(t).isNotEmpty) ...[
+          pw.Divider(color: PdfPalette.sage, height: 16),
+          pw.Text('NOT IN TOTAL', style: label),
+          pw.SizedBox(height: 3),
+          for (final p in leftOutParts(t)) row(p.label, rupees(p.amount)),
+        ],
+        if (t.busOption > 0) row('By bus instead', rupees(t.busOption)),
         if (t.budget > 0) ...[
           pw.Divider(color: PdfPalette.sage, height: 16),
           row('Budget', rupees(t.budget)),
@@ -376,8 +404,8 @@ pw.Widget _dayTable(PlanDay day, PdfAssets a) {
         if (named && item.kind != 'travel' && item.near.isNotEmpty) '${p.km.toStringAsFixed(1)} km from ${item.near}',
       ].join('  ·  ');
       final price = item.mealCost > 0
-          ? '${rupees(item.mealCost)} est.'
-          : (named && p.isHotel && p.price > 0 ? '${rupees(p.price)} / night est.' : '');
+          ? '~${rupees(item.mealCost)}'
+          : (named && p.isHotel && p.price > 0 ? '~${rupees(p.price)} / night' : '');
       rows.add(pw.TableRow(children: [
         pad(pw.SizedBox()),
         pad(pw.Text(item.start.isEmpty ? '' : (item.start == item.end ? item.start : '${item.start} – ${item.end}'),

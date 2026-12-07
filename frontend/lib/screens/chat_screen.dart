@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/media.dart';
 import 'generating_screen.dart';
+import 'plans_screen.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key, this.embedded = false});
@@ -28,6 +29,7 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _waiting = false;
   String? _error;
   Map<String, dynamic>? _location; // sent with the first answer
+  List<Itinerary> _plans = const []; // plans of a chat opened from the history
 
   @override
   void initState() {
@@ -41,6 +43,48 @@ class _ChatScreenState extends State<ChatScreen> {
     _scroll.dispose();
     super.dispose();
   }
+
+  /// Starts over with an empty chat.
+  void _newChat() {
+    if (_waiting) return;
+    setState(() {
+      _messages.clear();
+      _turn = null;
+      _plans = const [];
+    });
+    _start();
+  }
+
+  /// The last chats; opening one shows its messages and plans.
+  Future<void> _showHistory() async {
+    final api = context.read<AppState>().api;
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Palette.sand,
+      builder: (_) => _HistorySheet(load: api.chatHistory()),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _waiting = true);
+    try {
+      final view = await api.openChat(picked);
+      if (!mounted) return;
+      setState(() {
+        _messages
+          ..clear()
+          ..addAll(view.messages);
+        _turn = view.turn;
+        _plans = view.plans;
+      });
+      _toBottom();
+    } catch (e) {
+      if (mounted) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _waiting = false);
+    }
+  }
+
+  void _openPlans() =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => PlansScreen(plans: _plans, source: 'chat')));
 
   Future<void> _start() async {
     setState(() {
@@ -111,6 +155,13 @@ class _ChatScreenState extends State<ChatScreen> {
           await context.read<AppState>().api.sendChat(turn.sessionId, text: text, patch: send.isEmpty ? null : send);
       if (!mounted) return;
       setState(() {
+        if (next.newChat) {
+          // the backend started a fresh chat for a new plan: keep only this request
+          _messages
+            ..clear()
+            ..add(ChatMessage(fromUser: true, text: display));
+          _plans = const [];
+        }
         _turn = next;
         _messages.add(ChatMessage(fromUser: false, text: next.reply));
       });
@@ -155,6 +206,33 @@ class _ChatScreenState extends State<ChatScreen> {
                 constraints: const BoxConstraints(maxWidth: 760),
                 child: Column(
                   children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+                      child: Row(
+                        children: [
+                          TextButton.icon(
+                            key: const ValueKey('chat-history'),
+                            onPressed: _waiting ? null : _showHistory,
+                            icon: const Icon(Icons.history),
+                            label: const Text('History'),
+                          ),
+                          const Spacer(),
+                          if (_plans.isNotEmpty)
+                            TextButton.icon(
+                              key: const ValueKey('chat-plans'),
+                              onPressed: _openPlans,
+                              icon: const Icon(Icons.map_outlined),
+                              label: const Text('Plans'),
+                            ),
+                          TextButton.icon(
+                            key: const ValueKey('new-chat'),
+                            onPressed: _waiting ? null : _newChat,
+                            icon: const Icon(Icons.add_comment_outlined),
+                            label: const Text('New chat'),
+                          ),
+                        ],
+                      ),
+                    ),
                     if (turn != null) _PrefsBar(prefs: turn.preferences),
                     Expanded(
                       child: ListView.builder(
@@ -219,6 +297,49 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ),
             ),
+    );
+  }
+}
+
+/// The last chats with their city and start date.
+class _HistorySheet extends StatelessWidget {
+  const _HistorySheet({required this.load});
+
+  final Future<List<ChatHistoryItem>> load;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: FutureBuilder<List<ChatHistoryItem>>(
+        future: load,
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) {
+            return const SizedBox(height: 160, child: Center(child: CircularProgressIndicator()));
+          }
+          final items = snap.data ?? const [];
+          return ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            children: [
+              Text('Recent chats', style: display(22)),
+              const SizedBox(height: 8),
+              if (items.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text('None yet')),
+              for (final c in items)
+                ListTile(
+                  key: ValueKey('history-${c.sessionId}'),
+                  leading: Icon(c.status == 'planned' ? Icons.map_outlined : Icons.chat_bubble_outline),
+                  title: Text(c.cityName.isEmpty ? 'New chat' : c.cityName,
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text([
+                    if (c.startDate != null) shortDate(c.startDate!),
+                    if (c.createdAt != null) 'chat ${shortDate(c.createdAt!.toLocal())}',
+                  ].join('  ·  ')),
+                  onTap: () => Navigator.of(context).pop(c.sessionId),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

@@ -239,6 +239,34 @@ http.Client fakeBackend({
       } else {
         body = testChapter(parts[5], voice);
       }
+    } else if (path == '/chat/sessions' && req.method == 'GET') {
+      body = [
+        {
+          'session_id': 'old1',
+          'city_id': 'lahore',
+          'city_name': 'Lahore',
+          'start_date': '2026-12-20',
+          'status': 'planned',
+          'created_at': '2026-12-01T10:00:00Z',
+        }
+      ];
+    } else if (path == '/chat/sessions/old1') {
+      body = {
+        'session_id': 'old1',
+        'reply': 'Creating your plans now.',
+        'suggestions': [],
+        'awaiting': 'confirm',
+        'missing': [],
+        'ready': true,
+        'action': '',
+        'preferences': {'city': 'lahore', 'days': 2},
+        'messages': [
+          {'role': 'bot', 'content': 'Where would you like to go?', 'created_at': '2026-12-01T10:00:00Z'},
+          {'role': 'user', 'content': '2 days in Lahore', 'created_at': '2026-12-01T10:00:05Z'},
+          {'role': 'bot', 'content': 'Creating your plans now.', 'created_at': '2026-12-01T10:00:09Z'},
+        ],
+        'plans': [],
+      };
     } else if (path == '/chat/sessions') {
       chatStarted?.add(jsonDecode(req.body) as Map<String, dynamic>);
       body = {

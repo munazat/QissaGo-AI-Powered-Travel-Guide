@@ -84,7 +84,7 @@ void main() {
     expect(it.dayPlans.single.directions, '');
   });
 
-  testWidgets('plan shows overview, directions, food and hotels with estimate marks', (tester) async {
+  testWidgets('plan shows overview, directions, food and hotels with ~ prices', (tester) async {
     await openPlan(tester, richPlan());
     expect(find.text('Forts and food in the old city.'), findsOneWidget);
     expect(find.text('Start at Gulberg, then Lahore Fort (6.2 km, 22 min).'), findsOneWidget);
@@ -92,8 +92,10 @@ void main() {
     expect(find.text('Tikka House'), findsOneWidget);
     expect(find.text('Hotels'), findsOneWidget);
     expect(find.text('Mall Inn'), findsOneWidget);
-    expect(find.text('/ night · est.'), findsOneWidget);
-    expect(find.text('/ meal · est.'), findsNWidgets(2));
+    expect(find.text('/ night'), findsOneWidget);
+    expect(find.text('/ meal'), findsNWidgets(2));
+    expect(find.textContaining('est.'), findsNothing);
+    expect(find.textContaining('~Rs'), findsWidgets);
     expect(find.text('On the way'), findsOneWidget);
     expect(find.text('Gulberg'), findsOneWidget);
     expect(find.text('Back to Gulberg'), findsOneWidget);

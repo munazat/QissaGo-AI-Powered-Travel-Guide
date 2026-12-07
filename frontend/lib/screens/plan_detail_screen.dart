@@ -324,6 +324,11 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
                       child: Text(trip.overview, style: const TextStyle(fontSize: 15, height: 1.45)),
                     ),
+                  if (trip.fitNotes.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                      child: _NoteLines(key: const ValueKey('fit-notes'), lines: trip.fitNotes),
+                    ),
                   if (!twoColumns)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -390,6 +395,19 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                       child: Text(trip.extrasNote, style: const TextStyle(color: Palette.muted)),
+                    ),
+                  if (trip.priceNotes.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                      child: Column(
+                        key: const ValueKey('price-notes'),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Prices', style: display(20)),
+                          const SizedBox(height: 6),
+                          _NoteLines(lines: trip.priceNotes),
+                        ],
+                      ),
                     ),
                 ],
               ),
@@ -982,8 +1000,8 @@ class _PlaceLine extends StatelessWidget {
     final road = item.kind == 'travel'; // meal stop on the way: near says where ("in Multan")
     final parts = [
       if (road) p.name,
-      if (price && item.mealCost > 0) '${rupees(item.mealCost)} · est.',
-      if (price && p.isHotel && p.price > 0) '${rupees(p.price)} / night · est.',
+      if (price && item.mealCost > 0) '~${rupees(item.mealCost)}',
+      if (price && p.isHotel && p.price > 0) '~${rupees(p.price)} / night',
       if (item.near.isNotEmpty) road ? item.near : '${p.km.toStringAsFixed(1)} km from ${item.near}',
     ];
     return InkWell(
@@ -1264,4 +1282,23 @@ class _ToggleSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Short plain lines under a plan: prices and why fewer places fit.
+class _NoteLines extends StatelessWidget {
+  const _NoteLines({super.key, required this.lines});
+
+  final List<String> lines;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final l in lines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(l, style: const TextStyle(color: Palette.muted, height: 1.4)),
+            ),
+        ],
+      );
 }

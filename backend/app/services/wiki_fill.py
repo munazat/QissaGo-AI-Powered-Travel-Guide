@@ -92,7 +92,7 @@ def apply(stop: dict, found: dict) -> bool:
     """Fills what the stop is missing. Returns True when something was added."""
     changed = False
     if not stop.get("image") and found.get("image"):
-        credit = f"{found['author']}, via Wikimedia Commons" if found.get("author") else "Wikimedia Commons"
+        credit = found.get("author") or "Unknown author"  # the app adds "via Wikimedia Commons"
         stop.update(
             image=found["image"], image_credit=credit, image_license=found["licence"], image_source=found["page"]
         )

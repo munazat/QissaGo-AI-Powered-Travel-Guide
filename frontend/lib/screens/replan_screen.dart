@@ -155,6 +155,8 @@ class _ReplanScreenState extends State<ReplanScreen> {
         if (preview.diff['budget_amount'] case final int budget) 'Remaining budget: Rs $budget',
         for (final change in preview.resolvedChanges)
           if (change['kind'] == 'start_later') 'Day ${change['day']} starts ${change['minutes']} minutes later.',
+        for (final change in preview.resolvedChanges) ...costChangeLines(change),
+        if (preview.diff['message'] case final String note when note.isNotEmpty) note,
         'Completed stops stay locked.',
       ];
       final confirmed = await showDialog<bool>(
@@ -421,4 +423,15 @@ class _ReplanScreenState extends State<ReplanScreen> {
       ),
     );
   }
+}
+
+/// Plain lines for a change to what the total counts ("Do not include fuel").
+List<String> costChangeLines(Map<String, dynamic> change) {
+  if (change['kind'] != 'update_costs') return const [];
+  final context = (change['context'] as Map?) ?? const {};
+  const names = {'include_fuel': 'Fuel', 'include_travel': 'Travel to the city', 'include_stay': 'Hotels'};
+  return [
+    for (final e in names.entries)
+      if (context[e.key] is bool) '${e.value} ${context[e.key] == true ? 'counted in' : 'left out of'} the total.',
+  ];
 }

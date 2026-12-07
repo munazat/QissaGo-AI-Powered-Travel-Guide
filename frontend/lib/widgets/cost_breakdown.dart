@@ -12,12 +12,18 @@ class CostPart {
   const CostPart(this.label, this.amount, this.color);
 }
 
-/// The parts of a trip's cost, largest first, leaving out anything that costs nothing.
+String hotelLabel(Totals t) => const {'mid': 'Mid-range hotel', 'luxury': 'Luxury hotel'}[t.hotel] ?? 'Hotel';
+
+String travelLabel(Totals t) => t.travelLabel.isNotEmpty
+    ? t.travelLabel
+    : const {'car': 'Fuel to the city', 'taxi': 'Taxi to the city'}[t.travelMode] ?? 'Bus to the city';
+
+/// The parts of the trip's total, largest first, leaving out anything that costs nothing
+/// and anything the user left out of the total.
 List<CostPart> costParts(Totals t) {
   final parts = [
-    CostPart(const {'mid': 'Mid-range hotel', 'luxury': 'Luxury hotel'}[t.hotel] ?? 'Hotel', t.stay, Palette.slate),
-    CostPart(const {'car': 'Fuel to the city', 'taxi': 'Taxi to the city'}[t.travelMode] ?? 'Bus to the city',
-        t.travelToCity, Palette.primaryDeep),
+    if (!t.notIncluded.containsKey('stay')) CostPart(hotelLabel(t), t.stay, Palette.slate),
+    if (!t.notIncluded.containsKey('travel_to_city')) CostPart(travelLabel(t), t.travelToCity, Palette.primaryDeep),
     CostPart('Food', t.meals, Palette.primary),
     CostPart('Entry', t.entries, Palette.terracotta),
     CostPart('Local transport', t.transport, Palette.terracottaDeep),
@@ -26,6 +32,13 @@ List<CostPart> costParts(Totals t) {
     ..sort((a, b) => b.amount.compareTo(a.amount));
   return parts;
 }
+
+/// Lines the user left out of the total, shown apart under "Not in total".
+List<CostPart> leftOutParts(Totals t) => [
+      if ((t.notIncluded['stay'] ?? 0) > 0) CostPart(hotelLabel(t), t.notIncluded['stay']!, Palette.muted),
+      if ((t.notIncluded['travel_to_city'] ?? 0) > 0)
+        CostPart(travelLabel(t), t.notIncluded['travel_to_city']!, Palette.muted),
+    ];
 
 /// Total, a stacked bar of where the money goes, and a legend.
 class CostBreakdown extends StatelessWidget {
@@ -101,6 +114,31 @@ class CostBreakdown extends StatelessWidget {
                 ],
               ),
             ),
+          if (leftOutParts(t).isNotEmpty) ...[
+            const Divider(height: 24),
+            const Text('NOT IN TOTAL', style: labelStyle),
+            const SizedBox(height: 6),
+            for (final p in leftOutParts(t))
+              Padding(
+                key: const ValueKey('not-in-total'),
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(p.label, style: const TextStyle(color: Palette.muted))),
+                    Text(rupees(p.amount), style: const TextStyle(color: Palette.muted, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+          ],
+          if (t.busOption > 0) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                const Expanded(child: Text('By bus instead', style: TextStyle(fontWeight: FontWeight.w600))),
+                Text(rupees(t.busOption), style: const TextStyle(fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ],
           if (t.perDay.length > 1) ...[
             const Divider(height: 24),
             const Text('PER DAY', style: labelStyle),

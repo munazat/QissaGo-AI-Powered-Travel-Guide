@@ -84,6 +84,9 @@ class ChatTurn {
   final String action;
   final Map<String, dynamic> preferences;
 
+  /// The message started a new chat ("I want a new plan for Hunza" after a plan).
+  final bool newChat;
+
   const ChatTurn({
     required this.sessionId,
     required this.reply,
@@ -92,6 +95,7 @@ class ChatTurn {
     required this.ready,
     required this.action,
     required this.preferences,
+    this.newChat = false,
   });
 
   factory ChatTurn.fromJson(Map<String, dynamic> j) => ChatTurn(
@@ -102,6 +106,52 @@ class ChatTurn {
         ready: j['ready'] == true,
         action: _str(j['action']),
         preferences: (j['preferences'] as Map?)?.cast<String, dynamic>() ?? {},
+        newChat: j['new_chat'] == true,
+      );
+}
+
+/// One of the last chats in the history drawer.
+class ChatHistoryItem {
+  final String sessionId;
+  final String cityName;
+  final DateTime? startDate;
+  final DateTime? createdAt;
+  final String status;
+
+  const ChatHistoryItem({
+    required this.sessionId,
+    required this.cityName,
+    this.startDate,
+    this.createdAt,
+    this.status = '',
+  });
+
+  factory ChatHistoryItem.fromJson(Map<String, dynamic> j) => ChatHistoryItem(
+        sessionId: _str(j['session_id']),
+        cityName: _str(j['city_name']),
+        startDate: DateTime.tryParse(_str(j['start_date'])),
+        createdAt: DateTime.tryParse(_str(j['created_at'])),
+        status: _str(j['status']),
+      );
+}
+
+/// A chat opened from the history: its messages, where it stopped, and the plans made from it.
+class ChatSessionView {
+  final ChatTurn turn;
+  final List<ChatMessage> messages;
+  final List<Itinerary> plans;
+
+  const ChatSessionView({required this.turn, required this.messages, required this.plans});
+
+  factory ChatSessionView.fromJson(Map<String, dynamic> j) => ChatSessionView(
+        turn: ChatTurn.fromJson(j),
+        messages: [
+          for (final m in (j['messages'] as List? ?? const []))
+            ChatMessage(fromUser: (m as Map)['role'] == 'user', text: _str(m['content'])),
+        ],
+        plans: [
+          for (final p in (j['plans'] as List? ?? const [])) Itinerary.fromJson((p as Map).cast<String, dynamic>())
+        ],
       );
 }
 
@@ -320,6 +370,15 @@ class Totals {
   final String budgetScope;
   final List<DayCost> perDay;
 
+  /// Lines the user left out of the total ("stay", "travel_to_city") with their amounts.
+  final Map<String, int> notIncluded;
+
+  /// e.g. "Fuel, Islamabad to Bahawalpur and back (1,244 km)".
+  final String travelLabel;
+
+  /// What the bus there and back would cost instead, for long trips by car or taxi (0 = none).
+  final int busOption;
+
   const Totals({
     required this.entries,
     required this.transport,
@@ -338,6 +397,9 @@ class Totals {
     this.travellerType = 'local',
     this.budgetScope = 'all',
     this.perDay = const [],
+    this.notIncluded = const {},
+    this.travelLabel = '',
+    this.busOption = 0,
   });
 
   factory Totals.fromJson(Map<String, dynamic> j) => Totals(
@@ -358,6 +420,11 @@ class Totals {
         travellerType: j['traveller_type'] == 'foreign' ? 'foreign' : 'local',
         budgetScope: j['budget_scope'] == 'places_food' ? 'places_food' : 'all',
         perDay: (j['per_day'] as List? ?? []).map((e) => DayCost(_int((e as Map)['day']), _int(e['total']))).toList(),
+        notIncluded: {
+          for (final e in ((j['not_included'] as Map?) ?? const {}).entries) e.key.toString(): _int(e.value),
+        },
+        travelLabel: _str(j['travel_label']),
+        busOption: _int(j['bus_option']),
       );
 }
 
@@ -506,6 +573,19 @@ class Itinerary {
       plan['hotel_pick'] is Map ? NearbyPlace.fromJson((plan['hotel_pick'] as Map).cast<String, dynamic>()) : null;
 
   String get extrasNote => _str(plan['extras_note']);
+
+  /// The "Prices" note: fuel price and date, entry fee dates, hotel and food as estimates.
+  List<String> get priceNotes => [
+        for (final n in (plan['price_notes'] as List? ?? const []))
+          if ((n is Map ? _str(n['text']) : _str(n)).isNotEmpty) n is Map ? _str(n['text']) : _str(n),
+      ];
+
+  /// Why fewer places fit (drive time, budget) and long-drive warnings.
+  List<String> get fitNotes => [
+        for (final n in (plan['fit_notes'] as List? ?? const []))
+          if (_str(n).isNotEmpty) _str(n),
+        if (_str(plan['plans_note']).isNotEmpty) _str(plan['plans_note']),
+      ];
 }
 
 class ReplanResult {

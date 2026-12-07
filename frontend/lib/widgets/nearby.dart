@@ -82,8 +82,8 @@ class NearbyTile extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(rupees(p.price), style: const TextStyle(fontWeight: FontWeight.w800)),
-                  Text(p.isHotel ? '/ night · est.' : '/ meal · est.',
+                  Text('~${rupees(p.price)}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Text(p.isHotel ? '/ night' : '/ meal',
                       style: const TextStyle(color: Palette.muted, fontSize: 12, fontWeight: FontWeight.w600)),
                 ],
               ),

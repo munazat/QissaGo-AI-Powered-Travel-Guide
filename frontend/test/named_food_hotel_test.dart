@@ -75,12 +75,12 @@ void main() {
   testWidgets('timeline shows the lunch place, the road trip meal and the hotel', (tester) async {
     await openPlan(tester, namedPlan());
     expect(find.text('Lunch at Butt Karahi'), findsOneWidget);
-    expect(find.text('Rs 1,400 · est.  ·  0.4 km from Lahore Fort'), findsOneWidget);
-    expect(find.text('Bhera Rest Area  ·  Rs 1,400 · est.  ·  in Bahawalpur'), findsOneWidget);
+    expect(find.text('~Rs 1,400  ·  0.4 km from Lahore Fort'), findsOneWidget);
+    expect(find.text('Bhera Rest Area  ·  ~Rs 1,400  ·  in Bahawalpur'), findsOneWidget);
     expect(find.text('Hotel Crown Inn'), findsOneWidget);
     expect(find.text('Dinner at Tikka House'), findsOneWidget);
-    expect(find.text('Rs 1,600 · est.  ·  0.3 km from Badshahi Mosque'), findsOneWidget);
-    expect(find.text('Rs 14,000 / night · est.  ·  0.6 km'.split('  ·  ').first), findsOneWidget);
+    expect(find.text('~Rs 1,600  ·  0.3 km from Badshahi Mosque'), findsOneWidget);
+    expect(find.text('~Rs 14,000 / night'), findsOneWidget);
   });
 
   test('the PDF builds with named places', () async {
