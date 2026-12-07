@@ -87,6 +87,7 @@ def seed(db: Session) -> dict[str, int]:
         poi.cost_pp = int(row["entry_fee_local"])
         poi.cost_foreign = int(row.get("entry_fee_foreign") or row["entry_fee_local"])
         poi.access = row.get("access", "")
+        poi.checked_on = (row.get("checked_on") or "")[:10]
         poi.visit_minutes = int(row["visit_minutes"])
         poi.lat, poi.lon = float(row["lat"]), float(row["lon"])
         poi.outdoor = row["outdoor"].strip() == "1"

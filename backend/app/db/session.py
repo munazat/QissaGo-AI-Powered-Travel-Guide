@@ -33,6 +33,7 @@ ADDED_COLUMNS = [
     ("cities", "road_factor", "DOUBLE PRECISION DEFAULT 1.35"),
     ("pois", "cost_foreign", "INTEGER DEFAULT 0"),
     ("pois", "access", "VARCHAR(20) DEFAULT ''"),
+    ("pois", "checked_on", "VARCHAR(10) DEFAULT ''"),
 ]
 
 

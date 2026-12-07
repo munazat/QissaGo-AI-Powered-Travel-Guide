@@ -66,6 +66,7 @@ def poi_dict(p: Poi) -> dict:
         "image": p.image,
         "image_credit": p.image_credit,
         "image_license": p.image_license,
+        "checked_on": p.checked_on or "",
     }
 
 

@@ -102,6 +102,7 @@ class Poi(Base):
     image: Mapped[str] = mapped_column(String(300), default="")
     image_credit: Mapped[str] = mapped_column(String(300), default="")
     image_license: Mapped[str] = mapped_column(String(120), default="")
+    checked_on: Mapped[str] = mapped_column(String(10), default="")  # date the entry fee was checked
 
     city: Mapped[City] = relationship(back_populates="pois")
     interests: Mapped[list[Interest]] = relationship(secondary=poi_interests)

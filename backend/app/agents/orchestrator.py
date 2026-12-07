@@ -6,6 +6,7 @@ from __future__ import annotations
 import time
 
 from app.schemas.preferences import TripPreferences
+from app.services import price_notes
 from app.services.catalog import Catalog
 
 from .base import Agent
@@ -97,6 +98,8 @@ class Orchestrator:
                     },
                 }
             )
+        for plan in plans:
+            plan["plan"]["price_notes"] = price_notes.notes(plan["plan"], p["city"])
         plans.sort(key=lambda x: -x["match_score"])
         plans[0]["label"] = "Best match"
         state["trace"].append(
