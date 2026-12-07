@@ -16,6 +16,7 @@ from app.db.models import AgentRun, ChatSession, City, Itinerary, User
 from app.db.session import get_db
 from app.schemas.api import GenerateIn, GenerateOut, ItineraryOut, ItinerarySummary
 from app.schemas.preferences import TripPreferences
+from app.services import wiki_fill
 from app.services.catalog import Catalog
 from app.services.llm import LLM
 from app.services.plan_extras import add_extras
@@ -90,15 +91,20 @@ def generate(
     try:
         if len(prefs.multi) >= 2:
             result = run_multi(prefs, cat)
-            add_text(result["plans"], city_name, overview_model)
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                media = pool.submit(wiki_fill.fill_plans, result["plans"])
+                add_text(result["plans"], city_name, overview_model)
+                media.result()
         else:
             result = Orchestrator().run(prefs, cat)
             add_journey(result["plans"], prefs, cat)
-            # the model writes the overviews while hotels and food are looked up
-            with ThreadPoolExecutor(max_workers=1) as pool:
+            # the model writes the overviews while hotels, food and missing photos are looked up
+            with ThreadPoolExecutor(max_workers=2) as pool:
                 text = pool.submit(add_text, result["plans"], city_name, overview_model)
+                media = pool.submit(wiki_fill.fill_plans, result["plans"])
                 add_extras(result["plans"], result["prefs"])
                 text.result()
+                media.result()
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
 
