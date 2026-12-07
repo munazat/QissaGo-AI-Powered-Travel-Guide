@@ -129,9 +129,15 @@ def test_short_trip_offers_no_bus():
 
 
 # ------------------------------------------------------------------ the Bahawalpur bug
-def test_bahawalpur_fits_more_than_one_place_when_fuel_is_left_out(catalog):
+def test_bahawalpur_inside_the_city_fits_several_places(catalog):
+    plan = best(catalog, bwp(include_travel=False))
+    assert len(stops(plan)) >= 2  # used to be one place: each stop was charged Rs 1,500 of taxi fares
+
+
+def test_bahawalpur_with_the_drive_is_limited_by_time_not_money(catalog):
     plan = best(catalog, bwp(include_fuel=False))
-    assert len(stops(plan)) >= 3  # used to be one place: each stop was charged Rs 1,500 of taxi fares
+    assert all(s["start"] >= "14:30" for s in stops(plan))  # after the 7.5 h drive from 07:00
+    assert all(s["end"] <= "15:30" for s in stops(plan))  # back on the road to be home by 23:00
 
 
 def test_minimum_uses_the_same_lines(catalog):

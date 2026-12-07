@@ -10,6 +10,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor, wait
 
 from app.agents.scheduling import LUNCH_MIN, brk, hm_to_min, min_to_hm
+from app.agents.validator import pick_meal
 from app.services import distances, nearby, osm
 
 UNAVAILABLE = "Hotel and food suggestions are not available right now."
@@ -184,7 +185,8 @@ def add_extras(plans: list[dict], prefs: dict, look: Lookup | None = None) -> No
                 stay_at(plan, plan["hotels"][0])
         for d in plan["days"]:
             at = food_point(d)
-            d["food"] = look.get(nearby.food, city, at["lat"], at["lon"], prefs.get("food_pref"))[:3] if at else []
+            found = look.get(nearby.food, city, at["lat"], at["lon"], prefs.get("food_pref")) if at else []
+            d["food"] = [f for f in found if pick_meal([f], at)][:3]
             lunch = next((it for it in d["items"] if it.get("type") == "lunch"), None)
             if lunch and d["food"]:
                 _meal(lunch, d["food"][0], at.get("name", ""), prefs["size"])
@@ -193,7 +195,7 @@ def add_extras(plans: list[dict], prefs: dict, look: Lookup | None = None) -> No
             if last:
                 taken = {lunch["place"]["name"]} if lunch and "place" in lunch else set()
                 options = look.get(nearby.food, city, last["lat"], last["lon"], prefs.get("food_pref"))
-                pick = next((f for f in options if f["name"] not in taken), None)
+                pick = pick_meal(options, last, taken)
                 if pick:
                     add_dinner(d, pick, prefs["size"])
         plan["on_the_way"] = on_the_way(prefs, look)
@@ -248,6 +250,8 @@ def on_the_way(prefs: dict, look: Lookup) -> list[dict]:
     way = prefs.get("way_city")
     if way:
         found = look.get(nearby.food, way, way["lat"], way["lon"], prefs.get("food_pref"))
+        found = [f for f in found if pick_meal([f], way)]
         return [{**f, "where": f"in {way['name']}"} for f in found[:3]]
     found = look.get(nearby.food, prefs["city"], *mid, prefs.get("food_pref"))
+    found = [f for f in found if pick_meal([f], {"lat": mid[0], "lon": mid[1]})]
     return [{**f, "where": "halfway"} for f in found[:3]]

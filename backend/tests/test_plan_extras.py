@@ -30,7 +30,9 @@ def fake_osm(monkeypatch):
 
     def food(city, lat, lon, pref=None):
         calls.append(("food", pref))
-        return [{"name": f"{pref} place {i}", "meal_pp": 600, "estimated": True} for i in range(5)]
+        return [
+            {"name": f"{pref} place {i}", "lat": lat, "lon": lon, "meal_pp": 600, "estimated": True} for i in range(5)
+        ]
 
     monkeypatch.setattr(nearby, "hotels", hotels)
     monkeypatch.setattr(nearby, "food", food)

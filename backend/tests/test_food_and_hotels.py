@@ -118,7 +118,7 @@ def test_suggested_hotel_starts_and_ends_each_day(catalog, fake_osm):
 
 
 def test_hotel_comes_after_the_road_trip(catalog, fake_osm):
-    d1 = build(catalog, trip(home_city="karachi"))[0]["plan"]["days"][0]["items"]
+    d1 = build(catalog, trip(home_city="islamabad"))[0]["plan"]["days"][0]["items"]
     assert d1[0]["kind"] == "travel" and d1[1]["kind"] == "start" and d1[1]["title"] == "Hotel 0"
 
 

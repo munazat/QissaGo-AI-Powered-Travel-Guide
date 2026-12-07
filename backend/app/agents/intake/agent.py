@@ -6,6 +6,7 @@ from __future__ import annotations
 from app.agents import costs
 from app.agents.base import Agent
 from app.schemas.preferences import TripPreferences
+from app.services import distances
 from app.services.geo import haversine_km
 
 IN_CITY_KM = 40  # same as services/location.py
@@ -42,20 +43,27 @@ def start_point(prefs: TripPreferences, cat) -> dict | None:
     return {"name": "Your location", "lat": prefs.current_lat, "lon": prefs.current_lon}
 
 
+WAY_DETOUR = 1.10  # a meal-stop city may add at most 10% to the road distance
+
+
 def way_city(cat, home: str, dest: str) -> dict | None:
-    """A city roughly on the road between home and the destination, closest to halfway (for a meal stop)."""
-    a, b = cat.cities[home], cat.cities[dest]
-    direct = haversine_km(a["lat"], a["lon"], b["lat"], b["lon"])
+    """A city on the road between home and the destination, closest to halfway (for a meal stop).
+    Only cities where road_km(home, C) + road_km(C, dest) is within 10% of road_km(home, dest)."""
+    direct = distances.road_km(home, dest)
+    if not direct:
+        return None
     best, best_gap = None, None
     for cid, c in cat.cities.items():
         if cid in (home, dest):
             continue
-        d1 = haversine_km(a["lat"], a["lon"], c["lat"], c["lon"])
-        d2 = haversine_km(c["lat"], c["lon"], b["lat"], b["lon"])
-        if d1 + d2 <= 1.3 * direct and min(d1, d2) >= 0.2 * direct:  # on the way, not at either end
-            gap = abs(d1 - d2)
-            if best_gap is None or gap < best_gap:
-                best, best_gap = c, gap
+        d1, d2 = distances.road_km(home, cid), distances.road_km(cid, dest)
+        if d1 is None or d2 is None or d1 + d2 > WAY_DETOUR * direct:
+            continue
+        if min(d1, d2) < 0.2 * direct:  # not at either end
+            continue
+        gap = abs(d1 - d2)
+        if best_gap is None or gap < best_gap:
+            best, best_gap = c, gap
     return best
 
 
@@ -119,6 +127,9 @@ class IntakeAgent(Agent):
         if home:
             state["prefs"]["home_coords"] = (cat.cities[home]["lat"], cat.cities[home]["lon"])
             state["prefs"]["way_city"] = way_city(cat, home, prefs.city)
+            hours = distances.road_hours(home, prefs.city)
+            if hours:
+                p["drive_minutes"] = round(hours * 60)  # one way; the schedule leaves time for it
         p = state["prefs"]
         return (
             f"{p['city']['name']}, {p['days']} days, {p['size']} travellers, Rs {p['budget']:,}, "

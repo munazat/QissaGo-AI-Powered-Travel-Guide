@@ -219,7 +219,7 @@ class BudgetAgent(Agent):
         for v in VARIANTS:
             hotel = self.choose_hotel(p, v["hotel"])
             chosen, skipped = self.select(state["ranked"][v["id"]], p, frozenset(taken), hotel)
-            state["selected"][v["id"]] = {"pois": chosen, "hotel": hotel}
+            state["selected"][v["id"]] = {"pois": chosen, "hotel": hotel, "skipped": skipped}
             taken |= {c["id"] for c in chosen}
             if skipped:
                 notes.append(f"{v['label']}: {skipped} over budget")

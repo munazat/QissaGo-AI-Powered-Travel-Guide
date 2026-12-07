@@ -11,9 +11,11 @@ from app.services.catalog import Catalog
 from app.services.plan_extras import Lookup, add_extras
 
 from . import costs
+from .base import hm_to_min, min_to_hm
 from .budget import counts_stay, counts_travel
 from .destination import VARIANTS
 from .orchestrator import Orchestrator
+from .scheduling import DEPART
 
 SUM_KEYS = ("entries", "transport", "jeep", "jeep_days", "meals", "stay")
 
@@ -168,11 +170,19 @@ def add_journey(plans: list[dict], prefs: TripPreferences, cat: Catalog) -> None
     home, city = prefs.home_city, prefs.city
     if not home or home == city or home not in cat.cities or distances.road_km(home, city) is None:
         return
+    if prefs.include_travel is False:
+        return
     there, back = hop_info(home, city, cat, prefs), hop_info(city, home, cat, prefs)
     for p in plans:
         days = p["plan"]["days"]
         if not days:
             continue
-        days[0]["items"] = [travel_item(there), *days[0]["items"]]
-        days[-1]["items"] = [*days[-1]["items"], travel_item(back)]
+        out = travel_item(there)
+        out["start"], out["end"] = min_to_hm(DEPART), min_to_hm(DEPART + there["minutes"])
+        home_trip = travel_item(back)
+        ends = [hm_to_min(i["end"]) for i in days[-1]["items"] if i.get("end")]
+        leave = max(ends) if ends else (hm_to_min(out["end"]) if len(days) == 1 else DEPART)
+        home_trip["start"], home_trip["end"] = min_to_hm(leave), min_to_hm(leave + back["minutes"])
+        days[0]["items"] = [out, *days[0]["items"]]
+        days[-1]["items"] = [*days[-1]["items"], home_trip]
         p["plan"]["route"] = [there, back]

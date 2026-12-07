@@ -14,7 +14,7 @@ from .budget import BudgetAgent
 from .destination import VARIANTS, DestinationAgent
 from .enrichment import EnrichmentAgent
 from .intake.agent import IntakeAgent
-from .scheduling import SchedulingAgent
+from .scheduling import SchedulingAgent, fit_notes
 from .validator import ValidatorAgent
 from .weather import WeatherAgent
 
@@ -62,6 +62,20 @@ def plan_stats(days: list[dict], prefs: dict, totals: dict, all_pois: list[dict]
     return stats, score
 
 
+def _stop_ids(plan: dict) -> tuple:
+    return tuple(sorted(s["id"] for d in plan["plan"]["days"] for s in d["items"] if s["kind"] == "stop"))
+
+
+def same_plans_note(plans: list[dict]) -> str:
+    """When the plans visit the same places, say so instead of showing three copies as choices."""
+    kinds = {_stop_ids(pl) for pl in plans}
+    if len(kinds) == 1:
+        return "Only one set of places fits this trip, so the plans differ only in hotel and pace."
+    if len(kinds) < len(plans):
+        return "Two of the plans visit the same places."
+    return ""
+
+
 class Orchestrator:
     name = "Orchestrator Agent"
 
@@ -100,6 +114,9 @@ class Orchestrator:
             )
         for plan in plans:
             plan["plan"]["price_notes"] = price_notes.notes(plan["plan"], p["city"])
+            sch = state["schedules"][plan["variant"]]
+            plan["plan"]["fit_notes"] = fit_notes(p, sch["dropped"], sch.get("over_budget", 0))
+        note = same_plans_note(plans)
         plans.sort(key=lambda x: -x["match_score"])
         plans[0]["label"] = "Best match"
         state["trace"].append(
@@ -110,4 +127,9 @@ class Orchestrator:
                 "message": f"Ranked 3 plans. Best: {plans[0]['title']} ({plans[0]['match_score']}/100).",
             }
         )
-        return {"prefs": p, "plans": plans, "trace": state["trace"], "weather_source": state["weather"]["source"]}
+        out = {"prefs": p, "plans": plans, "trace": state["trace"], "weather_source": state["weather"]["source"]}
+        if note:
+            out["note"] = note
+            for plan in plans:  # kept with each saved plan
+                plan["plan"]["plans_note"] = note
+        return out

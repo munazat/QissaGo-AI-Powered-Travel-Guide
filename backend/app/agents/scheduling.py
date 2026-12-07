@@ -14,6 +14,47 @@ from .budget import leg_rate, trip_totals
 BUCKET = {"morning": 0, "any": 1, "midday": 2, "evening": 3}
 LUNCH_AT, LUNCH_MIN = 12 * 60 + 30, 45
 DAY_LIMIT = 21 * 60 + 30
+DEPART = 7 * 60  # road trips into the city leave home at 07:00
+HOME_BY = 23 * 60  # and the drive home should end by 23:00
+LONG_DRIVE_MIN = 6 * 60  # a one-day trip with more driving than this (both ways) gets a warning
+
+
+def day_window(p: dict, i: int) -> tuple[int, int]:
+    """Minutes from midnight when places can start and must end on day i (0-based).
+    With a road trip the first day starts after the drive and the last day ends in time to drive home."""
+    start, end = hm_to_min(p["day_start"]), DAY_LIMIT
+    drive = p.get("drive_minutes") or 0
+    if drive:
+        if i == 0:
+            start = max(start, DEPART + drive)
+        if i == p["days"] - 1:
+            end = min(end, HOME_BY - drive)
+    return start, end
+
+
+def hours_for_places(p: dict) -> float:
+    """Hours left for places on a one-day trip with a road trip both ways."""
+    start, end = day_window(p, 0)
+    return max(0, end - start) / 60
+
+
+def fit_notes(p: dict, dropped: list[str], over_budget: int) -> list[str]:
+    """Plain reasons when fewer places fit than the pace allows (A8)."""
+    out = []
+    drive = p.get("drive_minutes") or 0
+    if dropped:
+        names = ", ".join(dropped[:3])
+        if drive and p["days"] == 1:
+            out.append(
+                f"The drive takes about {drive / 60:.1f} hours each way, so only "
+                f"{hours_for_places(p):.1f} hours are left for places. Not added: {names}."
+            )
+        else:
+            out.append(f"Not enough time in the day for: {names}.")
+    if over_budget:
+        word = "place" if over_budget == 1 else "places"
+        out.append(f"{over_budget} more {word} would go over your budget.")
+    return out
 
 
 def effective_bucket(poi: dict, day_w: dict) -> str:
@@ -81,6 +122,7 @@ def layout_day(
     cars: int,
     city: dict | None = None,
     origin: dict | None = None,
+    end_limit: int | None = None,
 ) -> tuple[list[dict], list[str]]:
     speed = {"speed_kmh": city["speed_kmh"], "road_factor": city["road_factor"]} if city and "speed_kmh" in city else {}
     items: list[dict] = []
@@ -90,7 +132,7 @@ def layout_day(
         travel = leg(prev, poi, rate, cars, **speed) if prev else None
         tmin = travel["minutes"] if travel else 0
         arrive = t + tmin
-        opens, closes = hm_to_min(poi["open"]), min(hm_to_min(poi["close"]), DAY_LIMIT)
+        opens, closes = hm_to_min(poi["open"]), min(hm_to_min(poi["close"]), end_limit or DAY_LIMIT)
         bucket = effective_bucket(poi, day_w)
         if bucket == "evening":
             earliest = 16 * 60 + 30 if day_w["hot"] else 15 * 60
@@ -171,7 +213,8 @@ class SchedulingAgent(Agent):
         for i, group in enumerate(groups):
             origin = (p.get("start_point") if i == 0 else None) or stay
             ordered = order_day(group, wdays[i], origin)
-            items, drop = layout_day(ordered, wdays[i], p["day_start"], rate, cars, p["city"], origin)
+            start, end = day_window(p, i)
+            items, drop = layout_day(ordered, wdays[i], min_to_hm(start), rate, cars, p["city"], origin, end)
             if origin:
                 items = add_ends(items, origin, stay, rate, cars, p["city"], p["day_start"])
             dropped += drop
@@ -199,7 +242,13 @@ class SchedulingAgent(Agent):
                     break
                 chosen = sorted(chosen, key=lambda x: x["score"])[1:]  # drop the weakest place
                 trimmed += 1
-            state["schedules"][vid] = {"days": days_out, "totals": totals, "dropped": dropped, "hotel": sel["hotel"]}
+            state["schedules"][vid] = {
+                "days": days_out,
+                "totals": totals,
+                "dropped": dropped,
+                "hotel": sel["hotel"],
+                "over_budget": sel.get("skipped", 0) + trimmed,
+            }
             if trimmed or dropped:
                 notes.append(f"{vid}: {trimmed + len(dropped)} removed")
         extra = (" " + "; ".join(notes) + ".") if notes else ""

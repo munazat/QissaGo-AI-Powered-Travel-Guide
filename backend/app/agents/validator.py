@@ -1,14 +1,49 @@
 """Validator agent: checks every plan before it is shown and fixes what it can.
 
 Checks: no overlapping times, every visit inside opening hours, day ends in time,
-stop count within the pace, total within budget.
+stop count within the pace, total within budget. meal_problems checks a suggested
+restaurant before it goes into a plan.
 """
 
 from __future__ import annotations
 
+from app.services.geo import haversine_km
+
 from .base import Agent, hm_to_min
 from .budget import trip_totals
 from .scheduling import DAY_LIMIT
+
+MEAL_MAX_KM = 30  # a meal place may be at most this far from the place visited before it
+
+
+def meal_problems(place: dict, near: dict | None, taken: set[str] = frozenset()) -> list[str]:
+    """Why a restaurant should not be suggested: missing or bad fields, too far from the
+    previous place (near), or already used in the same day."""
+    out = []
+    name = place.get("name")
+    lat, lon = place.get("lat"), place.get("lon")
+    if not isinstance(name, str) or not name.strip():
+        out.append("no name")
+    if (
+        not isinstance(lat, (int, float))
+        or not isinstance(lon, (int, float))
+        or not (-90 <= lat <= 90 and -180 <= lon <= 180)
+    ):
+        return out + ["no location"]
+    cost = place.get("meal_pp", 0)
+    if not isinstance(cost, (int, float)) or cost < 0:
+        out.append("bad price")
+    if near and near.get("lat") is not None and near.get("lon") is not None:
+        if haversine_km(near["lat"], near["lon"], lat, lon) > MEAL_MAX_KM:
+            out.append("too far")
+    if isinstance(name, str) and name in taken:
+        out.append("repeated")
+    return out
+
+
+def pick_meal(options: list[dict], near: dict | None, taken: set[str] = frozenset()) -> dict | None:
+    """The first restaurant that passes meal_problems."""
+    return next((f for f in options if not meal_problems(f, near, taken)), None)
 
 
 def problems(day: dict, per_day: int) -> list[str]:
