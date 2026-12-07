@@ -119,7 +119,11 @@ def test_dates_follow_on(catalog):
 def test_places_and_food_scope_multi(catalog):
     t = run_multi(trip(home_city="karachi", budget_scope="places_food"), catalog, extras=False)["plans"][0]
     totals = t["plan"]["totals"]
-    assert totals["counted"] == totals["total"] - totals["stay"] - totals["travel_to_city"]
+    # Hotel and travel are left out of the total, the budget check and "left over" alike.
+    assert totals["counted"] == totals["total"]
+    assert totals["not_included"] == {"stay": totals["stay"], "travel_to_city": totals["travel_to_city"]}
+    parts = ("entries", "transport", "jeep", "meals")
+    assert totals["total"] == sum(totals[k] for k in parts)
 
 
 def test_generate_multi_city_api(client, auth):

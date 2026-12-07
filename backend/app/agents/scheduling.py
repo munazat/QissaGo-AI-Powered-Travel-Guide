@@ -9,7 +9,7 @@ from app.services.geo import haversine_km, leg
 
 from . import costs
 from .base import Agent, hm_to_min, min_to_hm
-from .budget import trip_totals
+from .budget import leg_rate, trip_totals
 
 BUCKET = {"morning": 0, "any": 1, "midday": 2, "evening": 3}
 LUNCH_AT, LUNCH_MIN = 12 * 60 + 30, 45
@@ -164,7 +164,7 @@ class SchedulingAgent(Agent):
     role = "Orders each day by location, time and weather"
 
     def build_days(self, chosen: list[dict], p: dict, wdays: list[dict]) -> tuple[list[dict], list[str]]:
-        rate, cars = p["city"]["transport_per_km"], costs.cars(p["size"])
+        rate, cars = leg_rate(p), costs.cars(p["size"])
         groups = assign_days(chosen, p["days"], wdays)
         days_out, dropped = [], []
         stay = p.get("stay")

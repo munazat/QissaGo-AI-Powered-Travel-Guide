@@ -3,6 +3,7 @@ every other agent uses. The chat side of intake lives in conversation.py."""
 
 from __future__ import annotations
 
+from app.agents import costs
 from app.agents.base import Agent
 from app.schemas.preferences import TripPreferences
 from app.services.geo import haversine_km
@@ -96,14 +97,24 @@ class IntakeAgent(Agent):
             "day_start": start,
             "needs": set(prefs.needs),
             "traveller_type": prefs.traveller_type,
-            "home_city": prefs.home_city if prefs.home_city in cat.cities and prefs.home_city != prefs.city else None,
+            "home_city": prefs.home_city
+            if prefs.home_city in cat.cities and prefs.home_city != prefs.city and prefs.include_travel is not False
+            else None,
             "travel_mode": prefs.travel_mode,
             "budget_scope": prefs.budget_scope or "all",
             "hotel_tier": prefs.hotel_tier,
             "food_pref": prefs.food_pref,
+            "include_travel": prefs.include_travel,
+            "include_fuel": prefs.include_fuel,
+            "include_stay": prefs.include_stay,
+            "fuel_type": prefs.fuel_type or "petrol",
+            "city_names": {cid: c["name"] for cid, c in cat.cities.items()},
             "stay": stay_point(prefs, cat),
             "start_point": start_point(prefs, cat),
         }
+        p = state["prefs"]
+        fuel_counted = prefs.include_fuel is not False
+        p["local_rate"] = costs.local_rate(p["city"], prefs.travel_mode, p["fuel_type"], fuel_counted)
         home = state["prefs"]["home_city"]
         if home:
             state["prefs"]["home_coords"] = (cat.cities[home]["lat"], cat.cities[home]["lon"])

@@ -11,6 +11,7 @@ from app.services.catalog import Catalog
 from app.services.plan_extras import Lookup, add_extras
 
 from . import costs
+from .budget import counts_stay, counts_travel
 from .destination import VARIANTS
 from .orchestrator import Orchestrator
 
@@ -62,7 +63,8 @@ def run_multi(prefs: TripPreferences, cat: Catalog, extras: bool = True) -> dict
     infos = [h for h in arrive if h] + ([hop_info(*back, cat, prefs)] if back else [])
     travel = sum(h["cost"] for h in infos)
     total_days = sum(c.days for c in legs)
-    pays_travel = (prefs.budget_scope or "all") == "all"
+    flags = prefs.model_dump()
+    pays_travel, pays_stay = counts_travel(flags), counts_stay(flags)
     city_budget = max(0, prefs.budget - (travel if pays_travel else 0))
 
     results, start, look = [], prefs.start_date, Lookup()
@@ -103,7 +105,7 @@ def run_multi(prefs: TripPreferences, cat: Catalog, extras: bool = True) -> dict
                     day["items"] = [travel_item(hop), *d["items"]]
                 days.append(day)
             rows = [{**row, "day": row["day"] + len(per_day)} for row in t["per_day"]]
-            if i < len(results) - 1 and "no_stay" not in prefs.needs:
+            if i < len(results) - 1 and "no_stay" not in prefs.needs and pays_stay:
                 # the night after moving on is spent in the next city
                 night = costs.hotel_rate(cat.cities[results[i + 1][0].city], t["hotel"]) * costs.rooms(prefs.size())
                 rows[-1]["stay"] += night
@@ -111,8 +113,10 @@ def run_multi(prefs: TripPreferences, cat: Catalog, extras: bool = True) -> dict
                 extra_nights += night
             per_day += rows
         sums["stay"] += extra_nights
-        total = sum(sums[k] for k in ("entries", "transport", "jeep", "meals", "stay")) + travel
-        counted = total - (0 if pays_travel else sums["stay"] + travel)
+        total = sum(sums[k] for k in ("entries", "transport", "jeep", "meals"))
+        total += (sums["stay"] if pays_stay else 0) + (travel if pays_travel else 0)
+        left_out = (("stay", sums["stay"], pays_stay), ("travel_to_city", travel, pays_travel))
+        not_included = {k: v for k, v, inc in left_out if v and not inc}
         first = next(p for p in results[0][1]["plans"] if p["variant"] == variant)
         totals = {
             **first["plan"]["totals"],
@@ -120,10 +124,11 @@ def run_multi(prefs: TripPreferences, cat: Catalog, extras: bool = True) -> dict
             "travel_to_city": travel,
             "home_city": prefs.home_city or "",
             "total": total,
-            "counted": counted,
+            "counted": total,
+            "not_included": not_included,
             "budget": prefs.budget,
-            "left": prefs.budget - counted,
-            "within": counted <= prefs.budget,
+            "left": prefs.budget - total,
+            "within": total <= prefs.budget,
             "per_person": round(total / prefs.size()),
             "per_day": per_day,
         }

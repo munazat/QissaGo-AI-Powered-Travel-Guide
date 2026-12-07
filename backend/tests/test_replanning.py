@@ -387,10 +387,10 @@ def test_replan_second_city_preserves_intercity_travel_and_untouched_days(client
     assert new["travel_to_city"] == old["travel_to_city"] > 0
     assert new["stay"] == old["stay"] and new["meals"] == old["meals"]
     assert new["per_day"][:2] == old["per_day"][:2]
-    assert new["total"] == new["travel_to_city"] + sum(row["total"] for row in new["per_day"])
-    assert new["counted"] == (
-        new["total"] if budget_scope == "all" else new["total"] - new["stay"] - new["travel_to_city"]
-    )
+    # Total, budget check and "left over" use the same lines; left-out travel is in none of them.
+    travel_in = new["travel_to_city"] if budget_scope == "all" else 0
+    assert new["total"] == travel_in + sum(row["total"] for row in new["per_day"])
+    assert new["counted"] == new["total"] and new["left"] == new["budget"] - new["total"]
     applied = client.post(f"{url}/replan", headers=auth, json=request)
     assert applied.status_code == 200, applied.text
     assert client.get(url, headers=auth).json()["plan"] == applied.json()["plan"] == edited

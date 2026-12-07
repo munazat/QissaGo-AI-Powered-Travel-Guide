@@ -6,7 +6,7 @@ import datetime as dt
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.agents.budget import jeep_days, per_day, trip_totals
+from app.agents.budget import counts_stay, counts_travel, jeep_days, per_day, trip_totals
 from app.agents.intake.agent import PACE
 from app.agents.multi_city import SUM_KEYS
 from app.agents.orchestrator import plan_stats
@@ -94,8 +94,11 @@ def _multi_city_totals(plan: dict, prefs: dict, cat: Catalog, diff: ReplanDiff) 
         rebuilt.append(row)
     sums = {key: sum(row[key] for row in rebuilt) for key in SUM_KEYS if key != "jeep_days"}
     travel = old["travel_to_city"]
-    total = sum(sums.values()) + travel
-    counted = total - (sums["stay"] + travel if prefs.get("budget_scope") == "places_food" else 0)
+    if not counts_stay(prefs):
+        sums["stay"] = old["stay"]  # left out of the total; the day rows show no hotel
+    total = sum(v for k, v in sums.items() if k != "stay")
+    total += (sums["stay"] if counts_stay(prefs) else 0) + (travel if counts_travel(prefs) else 0)
+    counted = total
     return {
         **old,
         **sums,

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 
+from app.core.config import get_settings
 from app.services import distances
 
 KM_PER_DAY_FLOOR = 12  # minimum local travel assumed per day
@@ -17,10 +18,13 @@ KM_PER_DAY_FLOOR = 12  # minimum local travel assumed per day
 # https://thepakistanconnect.com/?p=106662
 BUS_PKR_PER_KM = 10
 
-# Own car: petrol Rs 398.30/litre (OGRA notification of 9 Oct 2026, reported by ARY News,
-# https://arynews.tv/ogra-raises-petrol-price-cuts-diesel-rate-for-one-day) at 12 km per litre.
-PETROL_PKR_PER_LITRE = 398.30
-CAR_KM_PER_LITRE = 12
+# Own car: fuel prices and km per litre live in one place, app/core/config.py (see the note there
+# on updating them from the OGRA notice). Petrol Rs 398.30/litre was reported by ARY News,
+# https://arynews.tv/ogra-raises-petrol-price-cuts-diesel-rate-for-one-day
+PETROL_PKR_PER_LITRE = get_settings().petrol_pkr_per_litre
+CAR_KM_PER_LITRE = get_settings().car_km_per_litre
+FUEL_TYPES = ("petrol", "diesel")
+NO_PRICE_DATE = "price date not set"
 
 JEEP_SEATS = 5  # people per hired jeep
 TRAVEL_MODES = ("bus", "car", "taxi")
@@ -75,11 +79,54 @@ def jeep_cost(city: dict, jeep_days: int, size: int) -> int:
     return city.get("jeep_per_day", 0) * jeep_days * jeeps(size)
 
 
-def car_pkr_per_km() -> float:
-    return PETROL_PKR_PER_LITRE / CAR_KM_PER_LITRE
+def fuel(fuel_type: str | None = "petrol") -> dict:
+    """Price per litre for the fuel type, with the date it was checked (from the settings).
+    Diesel uses the petrol price until a diesel price is set, and says so."""
+    s = get_settings()
+    diesel = fuel_type == "diesel"
+    price = s.diesel_pkr_per_litre if diesel else s.petrol_pkr_per_litre
+    note = ""
+    if price is None:
+        price, note = s.petrol_pkr_per_litre, "diesel price not set, petrol price used"
+    checked = (s.diesel_checked_on if diesel and not note else s.petrol_checked_on) or ""
+    return {
+        "type": "diesel" if diesel else "petrol",
+        "per_litre": price,
+        "km_per_litre": s.car_km_per_litre,
+        "checked_on": checked,
+        "note": note,
+    }
 
 
-def travel_to_city(home_id: str | None, city_id: str, size: int, mode: str = "bus", taxi_per_km: int = 0) -> int:
+def car_pkr_per_km(fuel_type: str | None = "petrol") -> float:
+    f = fuel(fuel_type)
+    return f["per_litre"] / f["km_per_litre"]
+
+
+def local_rate(city: dict, mode: str = "bus", fuel_type: str | None = "petrol", fuel_counted: bool = True) -> int:
+    """Cost per km of getting around inside the city. Own car: only fuel (0 when fuel is left out).
+    Otherwise the city's taxi or rickshaw rate."""
+    if mode == "car":
+        return round(car_pkr_per_km(fuel_type)) if fuel_counted else 0
+    return city["transport_per_km"]
+
+
+def road_trip_km(home_id: str | None, city_id: str) -> float | None:
+    """There and back by road, or None without road data."""
+    if not home_id or home_id == city_id:
+        return None
+    km = distances.road_km(home_id, city_id)
+    return None if km is None else 2 * km
+
+
+def travel_to_city(
+    home_id: str | None,
+    city_id: str,
+    size: int,
+    mode: str = "bus",
+    taxi_per_km: int = 0,
+    fuel_type: str | None = "petrol",
+) -> int:
     """Return trip by road from the home city: bus seats, fuel for own cars, or hired cars at the taxi rate."""
     if not home_id or home_id == city_id:
         return 0
@@ -87,7 +134,7 @@ def travel_to_city(home_id: str | None, city_id: str, size: int, mode: str = "bu
     if km is None:
         return 0
     if mode == "car":
-        return int(round(2 * km * car_pkr_per_km() * cars(size), -2))
+        return int(round(2 * km * car_pkr_per_km(fuel_type) * cars(size), -2))
     if mode == "taxi" and taxi_per_km:
         return int(round(2 * km * taxi_per_km * cars(size), -2))
     return int(round(2 * km * BUS_PKR_PER_KM * size, -2))
@@ -101,13 +148,23 @@ def minimum_trip_cost(
     home_id: str | None = None,
     mode: str = "bus",
     scope: str | None = "all",
+    *,
+    count_stay: bool = True,
+    count_travel: bool = True,
+    fuel_type: str | None = "petrol",
 ) -> int:
-    """Cheapest sensible trip. With scope "places_food" the budget does not pay for hotel or travel."""
-    transport = KM_PER_DAY_FLOOR * days * city["transport_per_km"] * cars(size)
+    """Cheapest sensible trip, with the same cost lines as the plan total.
+    With scope "places_food" (or count_stay / count_travel off) hotel or travel are left out."""
     if scope == "places_food":
-        return meals(city, days, size) + transport
-    travel = travel_to_city(home_id, city.get("id", ""), size, mode, city["transport_per_km"])
-    return meals(city, days, size) + stay(city, days, size, "budget", no_stay) + transport + travel
+        count_stay = count_travel = False
+    rate = local_rate(city, mode, fuel_type, count_travel or mode != "car")
+    transport = KM_PER_DAY_FLOOR * days * rate * cars(size)
+    total = meals(city, days, size) + transport
+    if count_stay:
+        total += stay(city, days, size, "budget", no_stay)
+    if count_travel:
+        total += travel_to_city(home_id, city.get("id", ""), size, mode, city["transport_per_km"], fuel_type)
+    return total
 
 
 def round_up(value: int, step: int = 5000) -> int:

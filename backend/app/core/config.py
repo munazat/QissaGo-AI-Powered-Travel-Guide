@@ -39,6 +39,16 @@ class Settings(BaseSettings):
     live_osm: bool = True
     osm_timeout_seconds: float = 8.0
 
+    # Fuel for own-car trips. These are the only fuel prices the app uses.
+    # To update: open the latest OGRA price notice (ogra.org.pk, "Notifications" > petroleum prices),
+    # copy the petrol (MS) and high speed diesel (HSD) prices per litre, and set the date of that
+    # notice as the "checked on" date, here or in .env (PETROL_PKR_PER_LITRE, PETROL_CHECKED_ON, ...).
+    petrol_pkr_per_litre: float = 398.30
+    petrol_checked_on: str = ""  # TODO: the team sets the date of the notice; empty shows "price date not set"
+    diesel_pkr_per_litre: float | None = None  # TODO: not set yet; diesel trips use the petrol price until then
+    diesel_checked_on: str = ""  # TODO: date of the notice the diesel price comes from
+    car_km_per_litre: float = 12.0  # typical small car on the highway
+
     # "dev" prints reset codes in the log when SMTP is not set; use "prod" on a server
     app_env: str = "dev"
 

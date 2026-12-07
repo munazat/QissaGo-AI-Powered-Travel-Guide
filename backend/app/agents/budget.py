@@ -9,28 +9,49 @@ from .destination import VARIANTS
 AVG_LEG_KM = 5  # rough travel per stop before the real route is known
 
 
+def counts_stay(p: dict) -> bool:
+    """Hotel nights are in the total unless the user left them out."""
+    return p.get("include_stay") is not False and p.get("budget_scope") != "places_food"
+
+
+def counts_travel(p: dict) -> bool:
+    """The road trip to the city is in the total unless the user left it (or the fuel) out."""
+    if p.get("include_travel") is False or p.get("budget_scope") == "places_food":
+        return False
+    return not (p.get("travel_mode") == "car" and p.get("include_fuel") is False)
+
+
 def _travel(prefs: dict) -> int:
+    """Cost of the road trip there and back (whether or not it is in the total)."""
+    if prefs.get("include_travel") is False:
+        return 0
+    city = prefs["city"] if isinstance(prefs["city"], dict) else {"transport_per_km": 0}
     return costs.travel_to_city(
         prefs.get("home_city"),
         prefs["city_id"],
         prefs["size"],
         prefs.get("travel_mode", "bus"),
-        prefs["city"]["transport_per_km"],
+        city["transport_per_km"],
+        prefs.get("fuel_type"),
     )
 
 
-def _outside_budget(prefs: dict) -> bool:
-    """True when the user's budget only pays for places and food."""
-    return prefs.get("budget_scope") == "places_food"
-
-
 def fixed_spend(prefs: dict, hotel: str) -> int:
-    """Money reserved before any place is picked: food, plus hotel and travel when the budget covers them."""
+    """Money reserved before any place is picked: food, plus hotel and travel when they are in the total."""
     c, days, size = prefs["city"], prefs["days"], prefs["size"]
     spend = costs.meals(c, days, size)
-    if not _outside_budget(prefs):
-        spend += costs.stay(c, days, size, hotel, "no_stay" in prefs["needs"]) + _travel(prefs)
+    if counts_stay(prefs):
+        spend += costs.stay(c, days, size, hotel, "no_stay" in prefs["needs"])
+    if counts_travel(prefs):
+        spend += _travel(prefs)
     return spend
+
+
+def leg_rate(prefs: dict) -> int:
+    """Cost per km inside the city (own car: fuel only)."""
+    if "local_rate" in prefs:
+        return prefs["local_rate"]
+    return prefs["city"]["transport_per_km"]
 
 
 def _moving(item: dict) -> bool:
@@ -42,11 +63,52 @@ def jeep_days(days_out: list[dict]) -> set[int]:
     return {d["day"] for d in days_out if any(s["kind"] == "stop" and costs.needs_jeep(s) for s in d["items"])}
 
 
+def travel_label(prefs: dict) -> str:
+    """Plain label for the road trip line, e.g. "Fuel, Islamabad to Bahawalpur and back (1,244 km)"."""
+    km = (
+        costs.road_trip_km(prefs.get("home_city"), prefs["city_id"])
+        if prefs.get("include_travel") is not False
+        else None
+    )
+    if not km:
+        return ""
+    names = prefs.get("city_names") or {}
+    home = names.get(prefs["home_city"], str(prefs["home_city"]).title())
+    here = names.get(prefs["city_id"], str(prefs["city_id"]).title())
+    kind = {"car": "Fuel", "taxi": "Taxi"}.get(prefs.get("travel_mode", "bus"), "Bus")
+    return f"{kind}, {home} to {here} and back ({km:,.0f} km)"
+
+
+BUS_HINT_KM = 200  # one-way distance from which the bus is offered as a cheaper option
+
+
+def bus_option(prefs: dict) -> int:
+    """For long trips by car or taxi: what the bus would cost instead, when it is cheaper (else 0)."""
+    km = (
+        costs.road_trip_km(prefs.get("home_city"), prefs["city_id"])
+        if prefs.get("include_travel") is not False
+        else None
+    )
+    if not km or km / 2 < BUS_HINT_KM or prefs.get("travel_mode", "bus") == "bus":
+        return 0
+    bus = costs.travel_to_city(prefs["home_city"], prefs["city_id"], prefs["size"], "bus")
+    return bus if bus < _travel(prefs) else 0
+
+
+def fuel_info(prefs: dict) -> dict:
+    """Fuel type, price per litre and its checked date, for own-car trips."""
+    if prefs.get("travel_mode") != "car":
+        return {}
+    f = costs.fuel(prefs.get("fuel_type"))
+    return {**f, "counted": prefs.get("include_fuel") is not False}
+
+
 def per_day(days_out: list[dict], prefs: dict, hotel: str, jeep: set[int]) -> list[dict]:
     """Cost of each day: places, local travel, jeep, food and that night's hotel."""
     city, size = prefs["city"], prefs["size"]
     traveller = prefs.get("traveller_type", "local")
-    night = 0 if "no_stay" in prefs["needs"] else costs.hotel_rate(city, hotel) * costs.rooms(size)
+    counted = counts_stay(prefs) and "no_stay" not in prefs["needs"]
+    night = costs.hotel_rate(city, hotel) * costs.rooms(size) if counted else 0
     out = []
     for d in days_out:
         moving = [s for s in d["items"] if _moving(s)]
@@ -77,8 +139,13 @@ def trip_totals(days_out: list[dict], prefs: dict, hotel: str) -> dict:
     meals = costs.meals(city, days, size)
     stay = costs.stay(city, days, size, hotel, "no_stay" in prefs["needs"])
     travel = _travel(prefs)
-    total = entries + transport + jeep_hire + meals + stay + travel
-    counted = total - (stay + travel if _outside_budget(prefs) else 0)
+    # One set of lines for the total, the budget check and "left over": what the user left out
+    # is listed under not_included and is in none of them.
+    stay_in, travel_in = counts_stay(prefs), counts_travel(prefs)
+    total = entries + transport + jeep_hire + meals + (stay if stay_in else 0) + (travel if travel_in else 0)
+    not_included = {
+        k: v for k, v, inc in (("stay", stay, stay_in), ("travel_to_city", travel, travel_in)) if v and not inc
+    }
     return {
         "entries": entries,
         "transport": transport,
@@ -93,10 +160,14 @@ def trip_totals(days_out: list[dict], prefs: dict, hotel: str) -> dict:
         "traveller_type": traveller,
         "budget_scope": prefs.get("budget_scope") or "all",
         "total": total,
-        "counted": counted,  # the part the budget has to pay for
+        "counted": total,  # kept for older screens: the same as the total
+        "not_included": not_included,
+        "travel_label": travel_label(prefs),
+        "bus_option": bus_option(prefs),
+        "fuel": fuel_info(prefs),
         "budget": prefs["budget"],
-        "left": prefs["budget"] - counted,
-        "within": counted <= prefs["budget"],
+        "left": prefs["budget"] - total,
+        "within": total <= prefs["budget"],
         "per_person": round(total / size),
         "per_day": per_day(days_out, prefs, hotel, jeep),
     }
@@ -123,7 +194,7 @@ class BudgetAgent(Agent):
         spend = fixed_spend(prefs, hotel)
         traveller = prefs.get("traveller_type", "local")
         jeep_paid = False
-        leg_cost = AVG_LEG_KM * c["transport_per_km"] * costs.cars(size)
+        leg_cost = AVG_LEG_KM * leg_rate(prefs) * costs.cars(size)
         chosen, skipped = [], 0
         for poi in ranked:
             if len(chosen) >= target:

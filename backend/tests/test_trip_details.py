@@ -47,8 +47,10 @@ def test_places_and_food_budget_leaves_out_hotel_and_travel(catalog):
     everything = run(catalog, budget_scope="all", **kw)["plans"][0]["plan"]["totals"]
     only = run(catalog, budget_scope="places_food", **kw)["plans"][0]["plan"]["totals"]
     assert only["budget_scope"] == "places_food"
-    assert only["counted"] == only["total"] - only["stay"] - only["travel_to_city"]
-    assert only["left"] == only["budget"] - only["counted"]
+    assert only["counted"] == only["total"]
+    assert only["not_included"] == {"stay": only["stay"], "travel_to_city": only["travel_to_city"]}
+    assert only["total"] == only["entries"] + only["transport"] + only["jeep"] + only["meals"]
+    assert only["left"] == only["budget"] - only["total"]
     assert only["within"] and not everything["within"]
 
 

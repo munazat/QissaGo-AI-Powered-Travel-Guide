@@ -14,6 +14,7 @@ TravellerType = Literal["local", "foreign"]
 TravelMode = Literal["bus", "car", "taxi"]  # bus = public transport
 HotelTier = Literal["budget", "mid", "luxury"]
 BudgetScope = Literal["all", "places_food"]  # what the budget has to pay for
+FuelType = Literal["petrol", "diesel"]
 
 DEFAULT_GROUP_SIZE = {"solo": 1, "couple": 2, "family": 4, "friends": 4}
 MAX_DAYS = 7
@@ -62,6 +63,12 @@ class TripPreferences(BaseModel):
     more_answered: bool = False  # asked whether the trip covers more cities
     food_pref: str | None = None  # desi, fast food, vegetarian, chinese, cafe, anything
     multi: list[CityDays] = []  # two or more cities, in travel order; city = the first one
+    # What the plan and its cost include. None = not asked yet (counted as included).
+    include_travel: bool | None = None  # False = plan only inside the city: no road trip, no travel cost
+    fuel_type: FuelType | None = None  # own car
+    include_fuel: bool | None = None  # False = fuel left out of the total
+    include_stay: bool | None = None  # False = hotels and night stays left out of the total
+    trip_ok: bool = False  # the user chose to continue with a long drive on a short trip
 
     def multi_missing(self) -> str | None:
         """The first city of a multi-city trip whose number of days is still unknown."""
@@ -104,3 +111,7 @@ class PreferencesPatch(BaseModel):
     hotel_tier: HotelTier | None = None
     budget_scope: BudgetScope | None = None
     food_pref: str | None = Field(default=None, max_length=30)
+    include_travel: bool | None = None
+    fuel_type: FuelType | None = None
+    include_fuel: bool | None = None
+    include_stay: bool | None = None
