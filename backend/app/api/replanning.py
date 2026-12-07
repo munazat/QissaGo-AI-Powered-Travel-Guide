@@ -6,6 +6,7 @@ import datetime as dt
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.agents import costs
 from app.agents.budget import counts_stay, counts_travel, jeep_days, per_day, trip_totals
 from app.agents.intake.agent import PACE
 from app.agents.multi_city import SUM_KEYS
@@ -55,6 +56,7 @@ def _prefs(itinerary: Itinerary) -> dict:
     prefs["day_start"] = (
         "11:00" if "late_start" in prefs.get("needs", []) else PACE.get(prefs.get("pace"), PACE["balanced"])["start"]
     )
+    prefs.update(itinerary.plan.get("cost_choices", {}))  # "do not include fuel" and the like
     return prefs
 
 
@@ -133,8 +135,12 @@ def _preview(
 
 def _refresh_totals(itinerary: Itinerary, next_plan: dict, diff: ReplanDiff, cat: Catalog) -> None:
     p = _prefs(itinerary)
+    p.update(next_plan.get("cost_choices", {}))
     p["days"] = len(next_plan["days"])
     p["city"] = cat.cities[itinerary.city_id]
+    p["city_names"] = {cid: c.get("name", cid) for cid, c in cat.cities.items()}
+    fuel_counted = p.get("include_fuel") is not False
+    p["local_rate"] = costs.local_rate(p["city"], p.get("travel_mode", "bus"), p.get("fuel_type"), fuel_counted)
     p["budget"] = p.get("budget") or next_plan.get("totals", {}).get("budget", 0)
     if len(p.get("multi") or []) > 1:
         totals = _multi_city_totals(next_plan, p, cat, diff)

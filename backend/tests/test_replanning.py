@@ -509,7 +509,7 @@ def test_add_rejects_duplicate_and_unknown_places():
 
 
 def test_parser_rejects_unsupported_request():
-    with pytest.raises(ValueError, match="could not identify"):
+    with pytest.raises(ValueError, match="did not understand"):
         parse_change("make the trip more relaxing")
 
 

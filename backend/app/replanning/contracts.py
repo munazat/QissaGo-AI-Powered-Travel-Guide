@@ -16,6 +16,7 @@ class ChangeKind(StrEnum):
     MOVE = "move"
     START_LATER = "start_later"
     CHANGE_DAY = "change_day"
+    UPDATE_COSTS = "update_costs"  # what the total includes: fuel, travel to the city, hotels
 
 
 class ChangeRequest(BaseModel):
@@ -51,7 +52,7 @@ class ChangeRequest(BaseModel):
             raise ValueError("target_day is required for this change")
         if self.kind == ChangeKind.UPDATE_BUDGET and self.budget_amount is None:
             raise ValueError("budget_amount is required for this change")
-        if self.kind == ChangeKind.UPDATE_CONTEXT and not self.context:
+        if self.kind in (ChangeKind.UPDATE_CONTEXT, ChangeKind.UPDATE_COSTS) and not self.context:
             raise ValueError("context is required for this change")
         return self
 
@@ -86,6 +87,7 @@ class ReplanDiff(BaseModel):
     budget_amount: int | None = None
     context: dict[str, str | int | float | bool] = Field(default_factory=dict)
     reason: str
+    message: str = ""  # plain words for the traveller, e.g. "Your stops stay the same."
 
 
 class ReplanOut(BaseModel):

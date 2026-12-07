@@ -31,11 +31,16 @@ def apply_change(
     moved: list[str] = []
     budget_amount: int | None = None
     context: dict[str, str | int | float | bool] = {}
-    if change.context:
+    message = ""
+    if change.context and change.kind != ChangeKind.UPDATE_COSTS:
         context = change.context
         execution.setdefault("context", {}).update(context)
 
-    if change.kind == ChangeKind.UPDATE_BUDGET:
+    if change.kind == ChangeKind.UPDATE_COSTS:
+        # only what the total counts changes; the places, times and drive stay as they are
+        updated["cost_choices"] = {**updated.get("cost_choices", {}), **change.context}
+        message = "Your stops stay the same."
+    elif change.kind == ChangeKind.UPDATE_BUDGET:
         budget_amount = change.budget_amount
         execution["remaining_budget"] = budget_amount
     elif change.kind == ChangeKind.UPDATE_CONTEXT:
@@ -147,6 +152,7 @@ def apply_change(
         budget_amount=budget_amount,
         context=context,
         reason=change.kind.value,
+        message=message,
     )
     updated["days"] = days
     if change.kind in (ChangeKind.MARK_VISITED, ChangeKind.UPDATE_BUDGET, ChangeKind.UPDATE_CONTEXT) or context:
@@ -180,6 +186,7 @@ def apply_changes(
         if diff.budget_amount is not None:
             combined.budget_amount = diff.budget_amount
         combined.context.update(diff.context)
+        combined.message = combined.message or diff.message
         if current.get("execution"):
             combined_context = current["execution"].get("context", {})
             combined.context.update(combined_context)

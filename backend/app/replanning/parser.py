@@ -9,6 +9,15 @@ class UnsupportedReplanWording(ValueError):
     """The request cannot be interpreted by the deterministic parser."""
 
 
+EXAMPLES = '"Remove Lahore Fort", "Move Badshahi Mosque to day 2" or "Do not include fuel"'
+NOT_UNDERSTOOD = f"I did not understand which change you want. Try: {EXAMPLES}."
+_NO = r"(?:do not|don'?t|dont|no|without|remove|exclude|leave out|drop|take out|stop counting|not)"
+_YES = r"(?:include|add|count|put back|with)"
+_COSTS = (
+    ("include_fuel", r"\bfuel\b|\bpetrol\b|\bdiesel\b"),
+    ("include_travel", r"\btravel(?:ling)?(?: cost)?\b|\btrip there\b|\broad trip\b|\bjourney\b"),
+    ("include_stay", r"\bhotels?(?: cost| costs| price)\b|\bhotels? from the (?:total|cost)\b|\bnight stays?\b"),
+)
 _NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "first": 1, "second": 2, "third": 3}
 _ACTION_WORDS = r"add|include|visit|find|recommend|remove|delete|skip|clear|visited|move|shift|relocate|start|delay|shorten|reduce|make"
 
@@ -20,7 +29,27 @@ def parse_change(text: str) -> ChangeRequest:
     return changes[0]
 
 
+def cost_change(text: str) -> ChangeRequest | None:
+    """ "Do not include fuel", "remove travel cost", "include hotels cost": what the total counts.
+    Read before _normalise, which turns "do not include" into "remove a place"."""
+    value = " ".join(text.lower().replace("’", "'").split())
+    found: dict[str, str | int | float | bool] = {}
+    for key, words in _COSTS:
+        m = re.search(words, value)
+        if not m:
+            continue
+        before = value[: m.start()]
+        if re.search(rf"\b{_NO}\b[^.;]*$", before):
+            found[key] = False
+        elif re.search(rf"\b{_YES}\b[^.;]*$", before):
+            found[key] = True
+    return ChangeRequest(kind=ChangeKind.UPDATE_COSTS, context=found) if found else None
+
+
 def parse_changes(text: str) -> list[ChangeRequest]:
+    cost = cost_change(text or "")
+    if cost:
+        return [cost]
     value = _normalise(text)
     if not value:
         raise ValueError("Please describe what should change.")
@@ -31,9 +60,7 @@ def parse_changes(text: str) -> list[ChangeRequest]:
     if len(changes) > 10:
         raise ValueError("Send up to 10 changes at a time.")
     if not changes:
-        raise UnsupportedReplanWording(
-            "I could not identify a change. Try saying what to add, remove, move, or when to start."
-        )
+        raise UnsupportedReplanWording(NOT_UNDERSTOOD)
     return changes
 
 
@@ -97,9 +124,7 @@ def _parse_part(value: str) -> list[ChangeRequest]:
         if not place:
             raise ValueError("What place or type of place should I add?")
         return [ChangeRequest(kind=ChangeKind.ADD, place_id=place, day=day or 1, context=context)]
-    raise UnsupportedReplanWording(
-        "I could not identify a change. Try saying what to add, remove, move, or when to start."
-    )
+    raise UnsupportedReplanWording(NOT_UNDERSTOOD)
 
 
 def _context(text: str) -> dict[str, str | int | float | bool]:
