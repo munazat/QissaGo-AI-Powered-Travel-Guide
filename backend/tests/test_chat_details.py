@@ -24,6 +24,7 @@ def base(**kw):
         budget=150_000,
         interests_answered=True,
         more_answered=True,
+        include_food=True,
     )
     return TripPreferences(**{**p, **kw})
 

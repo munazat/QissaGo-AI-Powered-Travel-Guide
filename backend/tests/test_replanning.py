@@ -19,7 +19,7 @@ from app.replanning.service import _reschedule, apply_change, apply_changes
 from app.schemas.replanning import ReplanBody
 from app.services.catalog import Catalog, load_catalog
 from app.services.llm import FakeLLM
-from app.services.plan_extras import add_dinner
+from app.services.plan_extras import after_last_meal
 
 
 def _generated_itinerary(client, auth) -> dict:
@@ -1037,7 +1037,17 @@ def test_share_location_reroutes_and_saves_only_the_selected_day(client, auth):
         plan = copy.deepcopy(itinerary.plan)
         day = plan["days"][1]
         day["items"] = [item for item in day["items"] if item.get("type") != "dinner"]
-        add_dinner(day, {"name": "Test restaurant", "meal_pp": 500}, 1)
+        last = [item for item in day["items"] if item["kind"] == "stop"][-1]
+        day["items"].append(
+            {
+                "kind": "break",
+                "type": "dinner",
+                "title": "Dinner at Test restaurant",
+                "start": last["end"],
+                "end": last["end"],
+                "place": {"name": "Test restaurant", "meal_pp": 500},
+            }
+        )
         itinerary.plan = plan
     body = {"day": 2, "reroute": True, "current_lat": 31.52, "current_lon": 74.36, "current_time": "23:45"}
     response = client.put(url + "/progress", headers=auth, json=body)
@@ -1047,9 +1057,12 @@ def test_share_location_reroutes_and_saves_only_the_selected_day(client, auth):
     assert days[1]["items"][0]["title"] == "Your location"
     assert "origin=31.520000,74.360000" in days[1]["route_url"]
     assert days[1]["directions"].startswith("Start at Your location")
-    dinner = next(item for item in days[1]["items"] if item.get("type") == "dinner")
-    assert dinner["place"]["name"] == "Test restaurant"
-    assert dinner["meal_cost"] == 500
+    bare = {"items": [item for item in days[1]["items"] if item.get("type") not in ("dinner",) or "place" not in item]}
+    meals = [item for item in days[1]["items"] if (item.get("place") or {}).get("name") == "Test restaurant"]
+    if after_last_meal(bare) or meals:  # kept as dinner in the evening, or lunch around midday
+        assert len(meals) == 1 and meals[0]["meal_cost"] == 500
+    else:  # the rebuilt day ends in the morning: no dinner at 10:30
+        assert not any(item.get("type") == "dinner" for item in days[1]["items"])
     assert client.get(url, headers=auth).json()["plan"]["days"] == days
 
     outside = client.put(url + "/progress", headers=auth, json={**body, "current_lat": 24.86, "current_lon": 67.01})

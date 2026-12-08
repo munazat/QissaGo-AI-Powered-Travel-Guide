@@ -49,6 +49,15 @@ void main() {
       expect(pdfCostParts(t).map((p) => p.$1), labels);
     });
 
+    test('only places: food is listed apart, not in the total', () {
+      final j = roadTotals(notIncluded: {'meals': 6000})..['total'] = 3000 + 9000 + 41300;
+      final t = Totals.fromJson(j);
+      expect(costParts(t).map((p) => p.label), isNot(contains('Food')));
+      expect(costParts(t).fold<int>(0, (s, p) => s + p.amount), t.total);
+      expect(leftOutParts(t).map((p) => (p.label, p.amount)), [('Food', 6000)]);
+      expect(pdfCostParts(t).map((p) => p.$1), isNot(contains('Food')));
+    });
+
     test('older plans without the new fields still read', () {
       final t = Totals.fromJson({'stay': 100, 'total': 100});
       expect(t.notIncluded, isEmpty);

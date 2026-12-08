@@ -152,6 +152,7 @@ def minimum_trip_cost(
     count_stay: bool = True,
     count_travel: bool = True,
     fuel_type: str | None = "petrol",
+    count_food: bool = True,
 ) -> int:
     """Cheapest sensible trip, with the same cost lines as the plan total.
     With scope "places_food" (or count_stay / count_travel off) hotel or travel are left out."""
@@ -159,7 +160,7 @@ def minimum_trip_cost(
         count_stay = count_travel = False
     rate = local_rate(city, mode, fuel_type, count_travel or mode != "car")
     transport = KM_PER_DAY_FLOOR * days * rate * cars(size)
-    total = meals(city, days, size) + transport
+    total = (meals(city, days, size) if count_food else 0) + transport
     if count_stay:
         total += stay(city, days, size, "budget", no_stay)
     if count_travel:

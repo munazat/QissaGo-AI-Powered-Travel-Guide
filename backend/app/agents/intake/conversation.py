@@ -30,7 +30,7 @@ ASK_RECOMMEND = re.compile(
 NEW_PLAN = re.compile(
     r"\b(new (plan|trip|chat)|another (plan|trip)|start (again|over)|plan (another|a new)|different trip)\b"
 )
-CHOICE_KEYS = ("include_travel", "include_fuel", "include_stay", "fuel_type")
+CHOICE_KEYS = ("include_travel", "include_fuel", "include_stay", "include_food", "fuel_type")
 
 
 def wants_new_plan(text: str | None) -> bool:
@@ -179,8 +179,9 @@ def merge(prefs: TripPreferences, found: dict) -> list[str]:
         prefs.exclusions = [e for e in prefs.exclusions if e not in new]
         prefs.interests = list(dict.fromkeys(prefs.interests + new))
         changed.append("interests")
-    if found.get("interests_answered"):
+    if found.get("interests_answered") and not prefs.interests_answered:
         prefs.interests_answered = True
+        changed.append("interests_answered")  # "anything" is an answer, not a miss
     if found.get("excluded_places"):
         prefs.excluded_places = sorted(set(prefs.excluded_places) | set(found["excluded_places"]))
         changed.append("excluded_places")
@@ -251,6 +252,8 @@ def acknowledge(prefs: TripPreferences, changed: list[str], cat: Catalog) -> str
         bits.append("fuel not counted" if prefs.include_fuel is False else "fuel counted")
     if "include_stay" in changed:
         bits.append("hotels not counted" if prefs.include_stay is False else "hotels counted")
+    if "include_food" in changed:
+        bits.append("only places" if prefs.include_food is False else "food counted")
     return ("Got it: " + ", ".join(bits) + ". ") if bits else ""
 
 

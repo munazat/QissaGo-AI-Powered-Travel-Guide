@@ -60,7 +60,16 @@ def test_chat_to_saved_plan(client, auth):
         json={"text": f"3 days in Lahore from {FUTURE}, family of 4, 90k, history"},
     ).json()
     assert t["awaiting"] == "start"
-    details = ["Already in Lahore", "Only Lahore", "Recommend for me", "Mid-range", "Everything", "Taxi", "Desi"]
+    details = [
+        "Already in Lahore",
+        "Only Lahore",
+        "Recommend for me",
+        "Mid-range",
+        "Everything",
+        "Include food",
+        "Taxi",
+        "Desi",
+    ]
     for text in details:
         t = client.post(f"{API}/chat/sessions/{sid}/messages", headers=auth, json={"text": text}).json()
     assert t["ready"] and t["awaiting"] == "confirm"

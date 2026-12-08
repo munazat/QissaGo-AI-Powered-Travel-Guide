@@ -422,6 +422,11 @@ NO_STAY_COST_RE = re.compile(
     r"\b((don'?t|do not|dont) (include|count) (the )?(hotels?|stay|night stays?)|without (the )?hotel cost|"
     r"exclude (the )?hotels?|hotels? not included)\b"
 )
+NO_FOOD_RE = re.compile(
+    r"\b(only places|just places|places only|without food|no food( cost)?|(don'?t|do not|dont) (include|count) "
+    r"(the )?(food|meals)|exclude (the )?(food|meals)|food not included)\b"
+)
+WITH_FOOD_RE = re.compile(r"\b(include|including|with) (the )?(food|meals)( cost)?\b")
 WITH_STAY_RE = re.compile(r"\b(include|including|with) (the )?(hotels?|stay|night stays?)( cost)?\b")
 CAR_RE = re.compile(r"\b(by car|own car|our car|my car|drive|driving|self[- ]drive)\b")
 BUS_RE = re.compile(r"\b(by bus|bus|daewoo|coach)\b")
@@ -522,6 +527,10 @@ def extract_rules(message: str, cat: Catalog, today: dt.date, awaiting: str = ""
     if fuel:
         out["fuel_type"] = fuel.group(1)
         out.setdefault("travel_mode", "car")
+    if NO_FOOD_RE.search(t.s):
+        out["include_food"] = False
+    elif WITH_FOOD_RE.search(t.s):
+        out["include_food"] = True
     if NO_STAY_COST_RE.search(t.s):
         out["include_stay"] = False
     elif WITH_STAY_RE.search(t.s):

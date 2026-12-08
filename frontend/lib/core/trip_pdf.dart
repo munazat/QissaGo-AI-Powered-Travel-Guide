@@ -264,7 +264,7 @@ List<(String, int, PdfColor)> pdfCostParts(Totals t) {
   final parts = [
     if (!t.notIncluded.containsKey('stay')) (hotelLabel(t), t.stay, PdfPalette.slate),
     if (!t.notIncluded.containsKey('travel_to_city')) (travelLabel(t), t.travelToCity, PdfPalette.primaryDeep),
-    ('Food', t.meals, PdfPalette.primary),
+    if (!t.notIncluded.containsKey('meals')) ('Food', t.meals, PdfPalette.primary),
     ('Entry', t.entries, PdfPalette.terracotta),
     ('Local transport', t.transport, PdfPalette.terracottaDeep),
     ('Jeep hire', t.jeep, PdfPalette.stone),

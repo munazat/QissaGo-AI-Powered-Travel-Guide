@@ -97,7 +97,7 @@ def test_hotel_and_cover_before_budget(catalog):
     t = chat(
         catalog,
         *("Hunza", "Yes", "Include the trip", "Only Hunza", "4 days", "tomorrow", "Couple"),
-        *("No hotel needed", "Places and food only", "Own car"),
+        *("No hotel needed", "Include food", "Places and food only", "Own car"),
         prefs=in_islamabad(),
     )
     assert t.awaiting == "budget"
@@ -106,6 +106,8 @@ def test_hotel_and_cover_before_budget(catalog):
 
 def test_day_trip_skips_hotel_but_asks_cover(catalog):
     t = chat(catalog, "Lahore", "Already there", "Only Lahore", "1 day", "tomorrow", "Solo")
+    assert t.awaiting == "include_food"
+    t = chat(catalog, "Lahore", "Already there", "Only Lahore", "1 day", "tomorrow", "Solo", "Include food")
     assert t.awaiting == "budget_scope"
 
 

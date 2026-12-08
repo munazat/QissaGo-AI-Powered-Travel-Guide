@@ -5,6 +5,8 @@ starting a new chat after a plan (A10)."""
 
 import datetime as dt
 
+import pytest
+
 from app.agents.intake import details
 from app.agents.intake.clarifier import floor
 from app.agents.intake.conversation import handle_turn, recommend, wants_new_plan
@@ -27,6 +29,7 @@ def base(**kw):
         more_answered=True,
         home_city="islamabad",
         start_answered=True,
+        include_food=True,
     )
     return TripPreferences(**{**p, **kw})
 
@@ -346,3 +349,41 @@ def test_deleted_chat_keeps_saved_plans(client, auth):
     saved = client.get(f"{API}/itineraries", headers=auth).json()
     assert [p["id"] for p in saved] == [plans[0]["id"]]
     assert client.get(f"{API}/itineraries/{plans[1]['id']}", headers=auth).status_code == 404
+
+
+# ------------------------------------------------------------------ "anything" for interests
+def test_anything_for_interests_is_understood(catalog):
+    p = base(include_travel=False, interests_answered=False, budget=150000, include_food=True)
+    p.stay_answered, p.hotel_tier, p.include_stay, p.travel_mode_answered = True, "mid", True, True
+    t = say(catalog, p, "interests", "anything")
+    assert t.preferences.interests_answered
+    assert not t.reply.startswith("Sorry")
+
+
+# ------------------------------------------------------------------ food in the cost
+def test_asks_about_food_for_every_trip(catalog):
+    for p in (base(include_food=None, include_travel=False, days=1), base(include_food=None, include_travel=True)):
+        p.stay_answered, p.hotel_tier, p.include_stay = True, "mid", True
+        t = ask_next(catalog, p)
+        assert t.awaiting == "include_food"
+        assert t.reply.endswith("Should food be in the plan and its cost, or only places?")
+        assert t.suggestions == ["Include food", "Only places"]
+
+
+@pytest.mark.parametrize(
+    "answer,value",
+    [("Only places", False), ("no food", False), ("Include food", True), ("Places and food only", True), ("yes", True)],
+)
+def test_food_answers(catalog, answer, value):
+    t = say(catalog, base(include_food=None), "include_food", answer)
+    assert t.preferences.include_food is value
+
+
+def test_only_places_lowers_the_minimum(catalog):
+    p = base(include_travel=False)
+    assert floor(p.model_copy(update={"include_food": False}), catalog) < floor(p, catalog)
+
+
+def test_only_places_from_free_text(catalog):
+    assert extract_rules("2 days in Lahore, only places please", catalog, TODAY)["include_food"] is False
+    assert extract_rules("don't include food", catalog, TODAY)["include_food"] is False

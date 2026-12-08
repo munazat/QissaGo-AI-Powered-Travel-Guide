@@ -262,11 +262,17 @@ def test_no_dinner_after_a_very_late_place():
     assert len(day["items"]) == 1
 
 
-def test_every_day_gets_a_named_dinner(catalog, fake_osm):
+def test_every_evening_gets_a_named_dinner(catalog, fake_osm):
+    from app.agents.base import hm_to_min
+
     for p in build(catalog, trip()):
         for d in p["plan"]["days"]:
             dinners = items(d, type_="dinner")
             lunches = items(d, type_="lunch")
+            last = [i for i in d["items"] if i["kind"] == "stop"][-1]
+            if hm_to_min(last["end"]) < 17 * 60:  # no dinner before the evening
+                assert not dinners
+                continue
             assert len(dinners) == 1 and dinners[0]["title"].startswith("Dinner at ")
             if lunches and "place" in lunches[0]:
                 assert dinners[0]["place"]["name"] != lunches[0]["place"]["name"]  # a different place

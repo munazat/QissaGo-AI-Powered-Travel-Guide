@@ -18,6 +18,8 @@ LONG_ROAD_KM = 150  # suggest food on the way for longer road trips
 LATE_LUNCH = 15 * 60  # free time that starts before this can hold lunch
 DINNER_MIN = 60
 LAST_DINNER = 22 * 60  # no dinner suggestion after a place that ends later than this
+DINNER_FROM = 17 * 60  # a meal after the last place before this is lunch (if the day has none), not dinner
+LUNCH_FROM = 11 * 60 + 30
 EXTRAS_SECONDS = 10  # longest wait for hotel and food lookups
 WORKERS = 4  # lookups at once (public Overpass servers allow only a few per user)
 
@@ -110,22 +112,38 @@ def _last_stop(day: dict) -> dict | None:
     return stops[-1]
 
 
-def add_dinner(day: dict, place: dict, size: int) -> None:
-    """Dinner near the last place, right after it; the trip back to the hotel moves after dinner."""
+def after_last_meal(day: dict) -> str:
+    """Which meal fits right after the last place: "dinner" in the evening, "lunch" around midday
+    when the day has no lunch yet, else "" (no "dinner" at 10:30 in the morning)."""
     last = _last_stop(day)
     if not last:
+        return ""
+    end = hm_to_min(last["end"])
+    if end >= DINNER_FROM:
+        return "dinner"
+    has_lunch = any(it.get("type") == "lunch" for it in day["items"])
+    return "lunch" if LUNCH_FROM <= end < DINNER_FROM and not has_lunch else ""
+
+
+def add_dinner(day: dict, place: dict, size: int) -> None:
+    """A meal near the last place, right after it: dinner in the evening, lunch around midday.
+    The trip back to the hotel moves after it."""
+    kind = after_last_meal(day)
+    if not kind:
         return
+    last = _last_stop(day)
     items = day["items"]
     at = items.index(last) + 1
     start = hm_to_min(last["end"])
-    dinner = brk("dinner", f"Dinner at {place['name']}", start, start + DINNER_MIN)
+    length = DINNER_MIN if kind == "dinner" else LUNCH_MIN
+    dinner = brk(kind, f"{kind.title()} at {place['name']}", start, start + length)
     _meal(dinner, place, last["name"], size)
     items.insert(at, dinner)
     for it in items[at + 1 :]:
         if it["kind"] == "return" and it.get("start"):
-            length = hm_to_min(it["end"]) - hm_to_min(it["start"])
-            it["start"] = min_to_hm(start + DINNER_MIN)
-            it["end"] = min_to_hm(start + DINNER_MIN + length)
+            back = hm_to_min(it["end"]) - hm_to_min(it["start"])
+            it["start"] = min_to_hm(start + length)
+            it["end"] = min_to_hm(start + length + back)
 
 
 def _meal(item: dict, place: dict, near: str, size: int) -> None:
@@ -171,10 +189,11 @@ def add_extras(plans: list[dict], prefs: dict, look: Lookup | None = None) -> No
     look = look or Lookup()
     city, days = prefs["city"], prefs["days"]
     wants_hotel = days >= 2 and "no_stay" not in prefs["needs"] and not prefs.get("stay")
+    wants_food = prefs.get("include_food") is not False
     for p in plans:
         for d in p["plan"]["days"]:
             lunch_from_free_time(d)
-    look.prefetch(_jobs(plans, prefs, wants_hotel))
+    look.prefetch(_jobs(plans, prefs, wants_hotel, wants_food))
     for p in plans:
         plan = p["plan"]
         stops = [s for d in plan["days"] for s in d["items"] if s["kind"] == "stop"]
@@ -183,6 +202,13 @@ def add_extras(plans: list[dict], prefs: dict, look: Lookup | None = None) -> No
             plan["hotels"] = look.get(nearby.hotels, city, *centre, plan["totals"]["hotel"])[:5]
             if plan["hotels"]:
                 stay_at(plan, plan["hotels"][0])
+        if not wants_food:  # only places: no restaurants named
+            for d in plan["days"]:
+                d["food"] = []
+            plan["on_the_way"] = []
+            if look.failed and not plan.get("hotels") and wants_hotel:
+                plan["extras_note"] = UNAVAILABLE
+            continue
         for d in plan["days"]:
             at = food_point(d)
             found = look.get(nearby.food, city, at["lat"], at["lon"], prefs.get("food_pref")) if at else []
@@ -207,7 +233,7 @@ def add_extras(plans: list[dict], prefs: dict, look: Lookup | None = None) -> No
             plan["extras_note"] = UNAVAILABLE
 
 
-def _jobs(plans: list[dict], prefs: dict, wants_hotel: bool) -> list[tuple]:
+def _jobs(plans: list[dict], prefs: dict, wants_hotel: bool, wants_food: bool = True) -> list[tuple]:
     """Every lookup add_extras will need, so they can run together."""
     city, food_pref, jobs = prefs["city"], prefs.get("food_pref"), []
     for p in plans:
@@ -215,6 +241,8 @@ def _jobs(plans: list[dict], prefs: dict, wants_hotel: bool) -> list[tuple]:
         centre = _centre([s for d in plan["days"] for s in d["items"] if s["kind"] == "stop"])
         if wants_hotel and centre:
             jobs.append((nearby.hotels, city, *centre, plan["totals"]["hotel"]))
+        if not wants_food:
+            continue
         for d in plan["days"]:
             at = food_point(d)
             if at:
@@ -223,6 +251,8 @@ def _jobs(plans: list[dict], prefs: dict, wants_hotel: bool) -> list[tuple]:
             if last:
                 jobs.append((nearby.food, city, last["lat"], last["lon"], food_pref))
     way = prefs.get("way_city")
+    if not wants_food:
+        return jobs
     if _halfway(prefs) and way:
         jobs.append((nearby.food, way, way["lat"], way["lon"], food_pref))
     elif _halfway(prefs):

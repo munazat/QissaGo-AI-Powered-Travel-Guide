@@ -45,6 +45,7 @@ def floor(prefs: TripPreferences, cat: Catalog, count_travel: bool | None = None
         count_stay=prefs.include_stay is not False,
         count_travel=travel_counted(prefs) if count_travel is None else count_travel,
         fuel_type=prefs.fuel_type or "petrol",
+        count_food=prefs.include_food is not False,
     )
 
 
@@ -220,6 +221,8 @@ def summary(prefs: TripPreferences, cat: Catalog) -> str:
             parts.append(f"{what} not in the total")
     if prefs.include_stay is False and "no_stay" not in prefs.needs and (prefs.days or 1) >= 2:
         parts.append("hotels not in the total")
+    if prefs.include_food is False:
+        parts.append("only places, food not in the total")
     if prefs.food_pref and prefs.food_pref != "anything":
         parts.append(f"{prefs.food_pref} food")
     return "; ".join(parts) + "."

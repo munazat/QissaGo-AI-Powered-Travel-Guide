@@ -115,6 +115,7 @@ class IntakeAgent(Agent):
             "include_travel": prefs.include_travel,
             "include_fuel": prefs.include_fuel,
             "include_stay": prefs.include_stay,
+            "include_food": prefs.include_food,
             "fuel_type": prefs.fuel_type or "petrol",
             "city_names": {cid: c["name"] for cid, c in cat.cities.items()},
             "stay": stay_point(prefs, cat),

@@ -21,6 +21,11 @@ def counts_travel(p: dict) -> bool:
     return not (p.get("travel_mode") == "car" and p.get("include_fuel") is False)
 
 
+def counts_food(p: dict) -> bool:
+    """Food is in the total unless the user asked for places only."""
+    return p.get("include_food") is not False
+
+
 def _travel(prefs: dict) -> int:
     """Cost of the road trip there and back (whether or not it is in the total)."""
     if prefs.get("include_travel") is False:
@@ -39,7 +44,7 @@ def _travel(prefs: dict) -> int:
 def fixed_spend(prefs: dict, hotel: str) -> int:
     """Money reserved before any place is picked: food, plus hotel and travel when they are in the total."""
     c, days, size = prefs["city"], prefs["days"], prefs["size"]
-    spend = costs.meals(c, days, size)
+    spend = costs.meals(c, days, size) if counts_food(prefs) else 0
     if counts_stay(prefs):
         spend += costs.stay(c, days, size, hotel, "no_stay" in prefs["needs"])
     if counts_travel(prefs):
@@ -117,7 +122,7 @@ def per_day(days_out: list[dict], prefs: dict, hotel: str, jeep: set[int]) -> li
             "entries": sum(costs.entry_pp(s, traveller) * size for s in d["items"] if s["kind"] == "stop"),
             "transport": 0 if d["day"] in jeep else sum((s.get("leg") or {}).get("cost", 0) for s in moving),
             "jeep": costs.jeep_cost(city, 1, size) if d["day"] in jeep else 0,
-            "meals": costs.meals(city, 1, size),
+            "meals": costs.meals(city, 1, size) if counts_food(prefs) else 0,
             "stay": night if d["day"] < prefs["days"] else 0,  # no hotel after the last day
         }
         row["total"] = sum(row[k] for k in ("entries", "transport", "jeep", "meals", "stay"))
@@ -137,15 +142,16 @@ def trip_totals(days_out: list[dict], prefs: dict, hotel: str) -> dict:
     )
     jeep_hire = costs.jeep_cost(city, len(jeep), size)
     meals = costs.meals(city, days, size)
+    food_in = counts_food(prefs)
     stay = costs.stay(city, days, size, hotel, "no_stay" in prefs["needs"])
     travel = _travel(prefs)
     # One set of lines for the total, the budget check and "left over": what the user left out
     # is listed under not_included and is in none of them.
     stay_in, travel_in = counts_stay(prefs), counts_travel(prefs)
-    total = entries + transport + jeep_hire + meals + (stay if stay_in else 0) + (travel if travel_in else 0)
-    not_included = {
-        k: v for k, v, inc in (("stay", stay, stay_in), ("travel_to_city", travel, travel_in)) if v and not inc
-    }
+    total = entries + transport + jeep_hire + (meals if food_in else 0)
+    total += (stay if stay_in else 0) + (travel if travel_in else 0)
+    lines = (("meals", meals, food_in), ("stay", stay, stay_in), ("travel_to_city", travel, travel_in))
+    not_included = {k: v for k, v, inc in lines if v and not inc}
     return {
         "entries": entries,
         "transport": transport,

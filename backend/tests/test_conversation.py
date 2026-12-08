@@ -11,7 +11,7 @@ from app.services.llm import NoLLM
 TODAY = dt.date(2026, 10, 13)
 # answers to the trip-detail questions asked before confirming
 START = ["Already there", "Only this city"]  # asked right after the city
-STAY = ["Recommend for me", "Budget", "Everything", "Public transport"]  # asked before the budget
+STAY = ["Recommend for me", "Budget", "Everything", "Include food", "Public transport"]  # asked before the budget
 DETAILS = [*START, *STAY, "Anything"]
 
 
@@ -42,7 +42,8 @@ def test_asks_for_missing_fields_in_order(catalog):
         ("5 people", "stay"),  # hotel and what the budget covers come before the budget
         ("Recommend for me", "hotel_tier"),
         ("Budget", "include_stay"),  # hotels in the cost replaces what the budget covers
-        ("Everything", "travel_mode"),
+        ("Everything", "include_food"),
+        ("Include food", "travel_mode"),
         ("Public transport", "budget"),
         ("100k", "interests"),
         ("Anything", "food_pref"),
@@ -52,7 +53,7 @@ def test_asks_for_missing_fields_in_order(catalog):
         sent.append(text)
         t = chat(catalog, sent)
         assert t.awaiting == expected, (text, t.reply)
-    assert len(chat(catalog, sent[:11]).suggestions) == 3  # budget suggestions
+    assert len(chat(catalog, sent[:12]).suggestions) == 3  # budget suggestions
     t = chat(catalog, [*sent, "Anything"])
     assert t.ready and t.awaiting == "confirm"
 

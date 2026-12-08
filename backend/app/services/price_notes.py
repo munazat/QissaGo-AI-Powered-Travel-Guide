@@ -43,6 +43,7 @@ def notes(plan: dict, city: dict) -> list[dict]:
     if t.get("stay"):
         rate = costs.hotel_rate(city, t.get("hotel") or "budget")
         out.append({"kind": "hotel", "text": f"Hotels: ~Rs {rate:,} a night."})
-    out.append({"kind": "food", "text": f"Food: ~Rs {city['meal_pp_day']:,} per person a day."})
+    left_out = ", not in the total" if "meals" in t.get("not_included", {}) else ""
+    out.append({"kind": "food", "text": f"Food: ~Rs {city['meal_pp_day']:,} per person a day{left_out}."})
     out.append({"kind": "estimate", "text": ESTIMATES})
     return out

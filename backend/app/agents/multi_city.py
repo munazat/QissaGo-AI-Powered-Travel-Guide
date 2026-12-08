@@ -12,7 +12,7 @@ from app.services.plan_extras import Lookup, add_extras
 
 from . import costs
 from .base import hm_to_min, min_to_hm
-from .budget import counts_stay, counts_travel
+from .budget import counts_food, counts_stay, counts_travel
 from .destination import VARIANTS
 from .orchestrator import Orchestrator
 from .scheduling import DEPART
@@ -115,9 +115,15 @@ def run_multi(prefs: TripPreferences, cat: Catalog, extras: bool = True) -> dict
                 extra_nights += night
             per_day += rows
         sums["stay"] += extra_nights
-        total = sum(sums[k] for k in ("entries", "transport", "jeep", "meals"))
+        pays_food = counts_food(prefs.model_dump())
+        total = sum(sums[k] for k in ("entries", "transport", "jeep"))
+        total += sums["meals"] if pays_food else 0
         total += (sums["stay"] if pays_stay else 0) + (travel if pays_travel else 0)
-        left_out = (("stay", sums["stay"], pays_stay), ("travel_to_city", travel, pays_travel))
+        left_out = (
+            ("meals", sums["meals"], pays_food),
+            ("stay", sums["stay"], pays_stay),
+            ("travel_to_city", travel, pays_travel),
+        )
         not_included = {k: v for k, v, inc in left_out if v and not inc}
         first = next(p for p in results[0][1]["plans"] if p["variant"] == variant)
         totals = {

@@ -24,7 +24,7 @@ List<CostPart> costParts(Totals t) {
   final parts = [
     if (!t.notIncluded.containsKey('stay')) CostPart(hotelLabel(t), t.stay, Palette.slate),
     if (!t.notIncluded.containsKey('travel_to_city')) CostPart(travelLabel(t), t.travelToCity, Palette.primaryDeep),
-    CostPart('Food', t.meals, Palette.primary),
+    if (!t.notIncluded.containsKey('meals')) CostPart('Food', t.meals, Palette.primary),
     CostPart('Entry', t.entries, Palette.terracotta),
     CostPart('Local transport', t.transport, Palette.terracottaDeep),
     CostPart('Jeep hire', t.jeep, Palette.stone),
@@ -35,6 +35,7 @@ List<CostPart> costParts(Totals t) {
 
 /// Lines the user left out of the total, shown apart under "Not in total".
 List<CostPart> leftOutParts(Totals t) => [
+      if ((t.notIncluded['meals'] ?? 0) > 0) CostPart('Food', t.notIncluded['meals']!, Palette.muted),
       if ((t.notIncluded['stay'] ?? 0) > 0) CostPart(hotelLabel(t), t.notIncluded['stay']!, Palette.muted),
       if ((t.notIncluded['travel_to_city'] ?? 0) > 0)
         CostPart(travelLabel(t), t.notIncluded['travel_to_city']!, Palette.muted),

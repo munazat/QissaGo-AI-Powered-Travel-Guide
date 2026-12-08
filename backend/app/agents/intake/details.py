@@ -23,6 +23,7 @@ BEFORE_BUDGET = (
     "stay",
     "hotel_tier",
     "include_stay",
+    "include_food",
     "budget_scope",
     "travel_mode",
     "fuel_type",
@@ -206,6 +207,12 @@ def detail(field: str, prefs: TripPreferences, cat: Catalog) -> tuple[str, str, 
         return "hotel_tier", "Which kind of hotel?", ["Budget", "Mid-range", "Luxury"]
     if field == "include_stay" and needs_hotel(prefs) and prefs.include_stay is None:
         return "include_stay", "Do you want hotels and night stays included in the cost?", ["Yes", "No"]
+    if field == "include_food" and prefs.include_food is None:
+        return (
+            "include_food",
+            "Should food be in the plan and its cost, or only places?",
+            ["Include food", "Only places"],
+        )
     if field == "budget_scope" and not prefs.budget_scope and prefs.include_stay is None:
         return (
             "budget_scope",
@@ -343,6 +350,19 @@ def answer(field: str, text: str, prefs: TripPreferences, cat: Catalog, geocode:
             return True, "", ""
         if NO.search(t) or re.search(r"\b(without|exclude|leave)\b", t):
             prefs.include_stay, prefs.budget_scope = False, prefs.budget_scope or "all"
+            return True, "", ""
+        return False, "", ""
+
+    if field == "include_food":
+        negative = re.search(r"\b(no|not|without|exclude|skip|don'?t|dont)\b", t)
+        if re.search(r"\bfood\b|\bmeals\b", t) and not negative:
+            prefs.include_food = True  # "Include food", "Places and food only"
+            return True, "", ""
+        if negative or re.search(r"\b(only|just)\b", t) or NO.search(t):
+            prefs.include_food = False
+            return True, "", ""
+        if YES.search(t) or re.search(r"\b(include|everything|all|anything)\b", t):
+            prefs.include_food = True
             return True, "", ""
         return False, "", ""
 

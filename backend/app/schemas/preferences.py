@@ -68,6 +68,7 @@ class TripPreferences(BaseModel):
     fuel_type: FuelType | None = None  # own car
     include_fuel: bool | None = None  # False = fuel left out of the total
     include_stay: bool | None = None  # False = hotels and night stays left out of the total
+    include_food: bool | None = None  # False = only places: food left out of the total, no restaurants named
     trip_ok: bool = False  # the user chose to continue with a long drive on a short trip
 
     def multi_missing(self) -> str | None:
@@ -115,3 +116,4 @@ class PreferencesPatch(BaseModel):
     fuel_type: FuelType | None = None
     include_fuel: bool | None = None
     include_stay: bool | None = None
+    include_food: bool | None = None
