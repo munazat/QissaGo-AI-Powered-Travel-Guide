@@ -267,3 +267,10 @@ def test_a_far_outing_is_ordered_by_location():
     day = [place("fort", 28.70, "morning"), place("mosque", 28.701, "evening"), place("city", 29.40, "any")]
     order = order_day(day, {"hot": False, "rainy": False}, {"lat": 29.39, "lon": 71.3})
     assert [p["name"] for p in order] == ["city", "mosque", "fort"]
+
+
+@pytest.mark.parametrize(
+    "text, amount", [("budget one lakh", 100_000), ("around fifty five thousand", 55_000), ("a lakh", 100_000)]
+)
+def test_money_in_words(catalog, text, amount):
+    assert say(catalog, ["Lahore for 3 days", text]).preferences.budget == amount

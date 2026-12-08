@@ -148,7 +148,28 @@ def normalise(text: str) -> str:
     t = re.sub(r"(\d),(?=\d{3}\b)", r"\1", t)  # 50,000 -> 50000
     t = re.sub(r"(\d),(?=\d{2},\d{3}\b)", r"\1", t)  # 1,50,000 -> 150000 (lakh style)
     t = re.sub(r"(\d),(?=\d{3}\b)", r"\1", t)
-    return t
+    return _spoken_money(t)
+
+
+def _spoken_money(t: str) -> str:
+    """ "one lakh" -> "1 lakh", "fifty five thousand" -> "55 thousand"."""
+    tens = {
+        "twenty": 20,
+        "thirty": 30,
+        "forty": 40,
+        "fifty": 50,
+        "sixty": 60,
+        "seventy": 70,
+        "eighty": 80,
+        "ninety": 90,
+    }
+    numbers = {**NUM_WORDS, **tens}
+    word = "|".join(sorted(numbers, key=len, reverse=True))
+    return re.sub(
+        rf"\b({word})(?:[ -]({word}))?(?=\s+(?:thousand|lakhs?|lacs?|hazaa?r)\b)",
+        lambda m: str(numbers[m[1]] + (numbers[m[2]] if m[2] else 0)),
+        t,
+    )
 
 
 class Text:
