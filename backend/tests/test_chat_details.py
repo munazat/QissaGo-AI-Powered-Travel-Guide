@@ -143,6 +143,11 @@ def test_day_trip_has_no_hotel_questions(catalog):
         ("food_pref", "veg only", "food_pref", "vegetarian"),
         ("food_pref", "bbq and karahi", "food_pref", "desi"),
         ("food_pref", "no preference", "food_pref", "anything"),
+        ("food_pref", "I like Chinese food", "food_pref", "chinese"),
+        ("food_pref", "I’d love Japanese food", "food_pref", "japanese"),
+        ("food_pref", "We would prefer Lebanese cuisine", "food_pref", "lebanese"),
+        ("food_pref", "Can we have Thai food?", "food_pref", "thai"),
+        ("food_pref", "Mediterranean cuisine", "food_pref", "mediterranean"),
     ],
 )
 def test_detail_answers(catalog, awaiting, text, field, value):
@@ -204,3 +209,56 @@ def test_location_patch_from_the_app(catalog):
 def test_location_patch_with_vague_text_still_asks_again(catalog):
     t = handle_turn(TripPreferences(), "city", catalog, TODAY, NoLLM(), text="hmm", patch={"current_city": "lahore"})
     assert t.awaiting == "city" and t.preferences.current_city == "lahore"
+
+
+def test_food_prompt_does_not_turn_a_dislike_into_a_preference(catalog):
+    prefs = base(
+        food_pref=None,
+        start_answered=True,
+        stay_answered=True,
+        hotel_tier="budget",
+        include_stay=True,
+        budget_scope="all",
+        travel_mode_answered=True,
+    )
+    turn = handle_turn(prefs, "food_pref", catalog, TODAY, NoLLM(), text="I don't like Chinese food")
+    assert turn.awaiting == "food_pref"
+    assert turn.preferences.food_pref is None
+
+
+def test_named_sightseeing_preferences_are_used_by_the_planner(catalog):
+    from app.agents.orchestrator import Orchestrator
+
+    prefs = base(
+        city="lahore",
+        days=1,
+        budget=300000,
+        group_type="solo",
+        group_size=1,
+        home_city=None,
+        interests_answered=False,
+    )
+    turn = handle_turn(
+        prefs,
+        "interests",
+        catalog,
+        TODAY,
+        NoLLM(),
+        text="We’d love to see Shalimar Gardens and Lahore Fort, but skip Lahore Zoo.",
+    )
+    assert len(turn.preferences.preferred_places) == 2
+    assert turn.preferences.excluded_places == ["lhr_zoo"]
+    assert "Shalimar Gardens" in turn.reply and "Lahore Fort" in turn.reply
+    generated = Orchestrator().run(turn.preferences, catalog)
+    wanted = set(turn.preferences.preferred_places)
+    stops = {
+        item["id"] for day in generated["plans"][0]["plan"]["days"] for item in day["items"] if item["kind"] == "stop"
+    }
+    assert wanted <= stops and "lhr_zoo" not in stops
+
+
+def test_food_prompt_still_accepts_an_unrelated_trip_edit(catalog):
+    prefs = base(food_pref=None)
+    turn = handle_turn(prefs, "food_pref", catalog, TODAY, NoLLM(), text="I want to change the budget")
+    assert turn.awaiting == "budget"
+    assert turn.preferences.food_pref is None

@@ -13,7 +13,7 @@ from app.services import distances
 from app.services.catalog import Catalog
 from app.services.geo import haversine_km
 
-from .extractor import Text, find_city, normalise
+from .extractor import NEGATION, Text, find_city, normalise
 
 # Asked in three groups: where the trip starts (right after the city), what the money covers
 # (before the budget, because it changes the minimum), and food (at the end).
@@ -66,11 +66,48 @@ MODES = [
 FOODS = [
     ("vegetarian", re.compile(r"\b(veg|vegetarian|vegan|no meat)\b")),
     ("fast food", re.compile(r"\b(fast ?food|burgers?|pizza|fries)\b")),
-    ("chinese", re.compile(r"\b(chinese|asian)\b")),
+    ("chinese", re.compile(r"\b(chinese|cantonese|sichuan|szechuan)\b")),
     ("cafe", re.compile(r"\b(cafe|coffee|bakery|tea)\b")),
     ("desi", re.compile(r"\b(desi|pakistani|local|traditional|bbq|barbecue|karahi|biryani|tikka|street food)\b")),
-    ("anything", re.compile(r"\b(anything|any|no preference|whatever|all|none|no|nothing|everything)\b")),
+    (
+        "anything",
+        re.compile(
+            r"\b(anything|any|no preferences?|whatever|doesn'?t matter|don'?t mind|all|none|no|nothing|everything)\b"
+        ),
+    ),
 ]
+
+
+def food_preference(text: str) -> str | None:
+    text = " ".join(normalise(text).split()).strip(" .!?")
+    for food, pattern in FOODS:
+        for match in pattern.finditer(text):
+            if NEGATION.search(text[: match.start()]):
+                continue
+            if food == "anything" and match[0] in {"any", "no", "none", "all", "nothing"} and match[0] != text:
+                continue
+            if food == "anything" and re.search(r"\b(?:but|except|other than)\b", text[match.end() :]):
+                continue
+            return food
+    if re.search(r"\b(?:no|not|avoid|without|skip|don'?t|never)\b", text):
+        return None
+    phrase = re.fullmatch(
+        r"(?:(?:i|we)(?: (?:like|love|prefer|want|would (?:like|love|prefer))|'d (?:like|love|prefer))|can we have)\s+(.+)",
+        text,
+    )
+    if phrase is None:
+        phrase = re.fullmatch(r"(.+?)\s+(?:food|cuisine)(?: please)?", text)
+    if phrase is None:
+        return None
+    query = re.sub(r"\s+(?:food|cuisine|please)$", "", phrase[1])
+    query = re.sub(r"\s+(?:food|cuisine)$", "", query).strip()
+    if query in {"food", "cuisine", "restaurants", "a restaurant", "something", "good food"}:
+        return None
+    if query.startswith(("to ", "my ", "our ")):
+        return None
+    return query if len(query) <= 30 and re.fullmatch(r"[a-z]+(?:[ -][a-z]+)*", query) else None
+
+
 Geocoder = Callable[[str], dict | None]
 WORD_NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
 
@@ -231,7 +268,7 @@ def detail(field: str, prefs: TripPreferences, cat: Catalog) -> tuple[str, str, 
                 f"You are travelling from {home} to {dest}. Should I include the fuel cost?",
                 ["Yes", "No"],
             )
-    if field == "food_pref" and not prefs.food_pref:
+    if field == "food_pref" and prefs.include_food is not False and not prefs.food_pref:
         return "food_pref", "Any food preference?", ["Desi", "Fast food", "Vegetarian", "Anything"]
     return None
 
@@ -434,7 +471,7 @@ def answer(field: str, text: str, prefs: TripPreferences, cat: Catalog, geocode:
         return bool(mode), "", ""
 
     if field == "food_pref":
-        food = _first(FOODS, t)
+        food = food_preference(t)
         if food:
             prefs.food_pref = food
         return bool(food), "", ""

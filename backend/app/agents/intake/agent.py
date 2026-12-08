@@ -100,6 +100,7 @@ class IntakeAgent(Agent):
             "interests": [i for i in prefs.interests if i in valid],
             "exclusions": [i for i in prefs.exclusions if i in valid],
             "excluded_places": set(prefs.excluded_places),
+            "preferred_places": set(prefs.preferred_places),
             "pace": prefs.pace,
             "stops_per_day": stops,
             "day_start": start,

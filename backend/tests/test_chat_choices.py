@@ -387,3 +387,53 @@ def test_only_places_lowers_the_minimum(catalog):
 def test_only_places_from_free_text(catalog):
     assert extract_rules("2 days in Lahore, only places please", catalog, TODAY)["include_food"] is False
     assert extract_rules("don't include food", catalog, TODAY)["include_food"] is False
+
+
+def test_anything_answers_interests_and_food_in_successive_turns(catalog):
+    prefs = base(
+        city="lahore",
+        days=5,
+        budget=255000,
+        group_type="friends",
+        group_size=4,
+        interests_answered=False,
+        include_travel=False,
+        include_stay=True,
+        include_food=True,
+        budget_scope="all",
+        stay_answered=True,
+        hotel_tier="luxury",
+        travel_mode="car",
+        travel_mode_answered=True,
+        fuel_type="petrol",
+        include_fuel=True,
+    )
+    interests = say(catalog, prefs, "interests", "Anything")
+    assert interests.preferences.interests_answered and interests.preferences.interests == []
+    assert interests.awaiting == "food_pref"
+    assert interests.reply == "Any food preference?"
+    for reply in ["Anything", "I don't mind", "No preferences", "whatever works"]:
+        food = say(catalog, interests.preferences, "food_pref", reply)
+        assert food.awaiting == "confirm" and food.ready
+        assert food.preferences.food_pref == "anything"
+        assert "Rs 315,000" in food.reply
+        assert "lower-priced hotel" in food.reply
+
+
+def test_luxury_conflict_excludes_meals_when_food_is_outside_the_budget(catalog):
+    from app.agents.intake.clarifier import summary
+
+    prefs = base(
+        city="lahore",
+        days=5,
+        budget=295000,
+        group_type="friends",
+        group_size=4,
+        hotel_tier="luxury",
+        include_stay=True,
+        include_travel=False,
+        include_food=False,
+    )
+    reply = summary(prefs, catalog)
+    assert "food not in the total" in reply
+    assert "lower-priced hotel" not in reply

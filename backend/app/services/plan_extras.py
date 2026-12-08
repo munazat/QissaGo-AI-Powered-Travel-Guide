@@ -231,6 +231,18 @@ def add_extras(plans: list[dict], prefs: dict, look: Lookup | None = None) -> No
         found = plan.get("hotels") or any(d.get("food") for d in plan["days"])
         if look.failed and not found:  # partial results are shown without a note
             plan["extras_note"] = UNAVAILABLE
+        preference = prefs.get("food_pref")
+        if preference and preference != "anything":
+            meals = [
+                item["place"]
+                for day in plan["days"]
+                for item in day["items"]
+                if item.get("type") in ("lunch", "dinner") and item.get("place")
+            ]
+            suggestions = meals + plan["on_the_way"] + [food for day in plan["days"] for food in day["food"]]
+            if not suggestions or any(not nearby.matches(food, preference) for food in suggestions):
+                note = f"Some stops have limited map results for {preference}. Other meal options may be shown."
+                plan.setdefault("fit_notes", []).append(note)
 
 
 def _jobs(plans: list[dict], prefs: dict, wants_hotel: bool, wants_food: bool = True) -> list[tuple]:

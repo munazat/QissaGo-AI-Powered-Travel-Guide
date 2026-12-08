@@ -445,7 +445,10 @@ def find_interests(t: Text, cat: Catalog) -> tuple[list[str], list[str]]:
     want, avoid = [], []
     s = t.s
     for iid, info in cat.interests.items():
-        words = sorted({info["label"].lower(), *info["keywords"]}, key=len, reverse=True)
+        keywords = set(info["keywords"])
+        if iid == "nature":
+            keywords.update(("green spaces", "somewhere green"))
+        words = sorted({info["label"].lower(), *keywords}, key=len, reverse=True)
         for w in words:
             m = re.search(rf"\b{re.escape(w)}\b", s)
             if m:
@@ -490,12 +493,20 @@ def extract_rules(message: str, cat: Catalog, today: dt.date, awaiting: str = ""
     excluded = find_excluded_places(t, cat, city or city_hint)
     if excluded:
         out["excluded_places"] = excluded
+    if awaiting == "interests" and (target_city := city or city_hint):
+        wanted_places = []
+        for place in cat.pois(target_city):
+            name = normalise(place["name"]).removeprefix("the ")
+            if (hit := re.search(rf"\b{re.escape(name)}\b", t.s)) and not NEGATION.search(t.s[: hit.start()]):
+                wanted_places.append(place["id"])
+        if wanted_places:
+            out["preferred_places"] = wanted_places
     want, avoid = find_interests(t, cat)
     if want:
         out["interests"] = want
     if avoid:
         out["exclusions"] = avoid
-    if want or avoid or (awaiting == "interests" and ANYTHING.search(t.s)):
+    if want or avoid or out.get("preferred_places") or (awaiting == "interests" and ANYTHING.search(t.s)):
         out["interests_answered"] = True
     for pace, rx in PACE_PATTERNS:
         if rx.search(t.s):
@@ -596,6 +607,7 @@ def extract(
             "cities": list(cat.cities),
             "interests": list(cat.interests),
             "awaiting": awaiting,
+            "sightseeing_only": awaiting == "interests" and not found,
         }
         for key, value in clean_llm(llm.extract(message, ctx), cat, today).items():
             found.setdefault(key, value)  # rules win; the LLM only fills gaps

@@ -131,6 +131,7 @@ def apply_patch(prefs: TripPreferences, patch: dict) -> list[str]:
 def reset_place(prefs: TripPreferences) -> None:
     """A new destination: places, hotel and start answers belonged to the old one."""
     prefs.excluded_places = []
+    prefs.preferred_places = []
     prefs.stay_name = prefs.stay_lat = prefs.stay_lon = None
     prefs.stay_answered = prefs.start_answered = prefs.more_answered = False
 
@@ -182,7 +183,13 @@ def merge(prefs: TripPreferences, found: dict) -> list[str]:
     if found.get("interests_answered") and not prefs.interests_answered:
         prefs.interests_answered = True
         changed.append("interests_answered")  # "anything" is an answer, not a miss
+    if found.get("preferred_places"):
+        preferred = set(found["preferred_places"]) - set(found.get("excluded_places", []))
+        prefs.preferred_places = sorted(set(prefs.preferred_places) | preferred)
+        prefs.excluded_places = [place for place in prefs.excluded_places if place not in preferred]
+        changed.append("preferred_places")
     if found.get("excluded_places"):
+        prefs.preferred_places = [place for place in prefs.preferred_places if place not in found["excluded_places"]]
         prefs.excluded_places = sorted(set(prefs.excluded_places) | set(found["excluded_places"]))
         changed.append("excluded_places")
     if found.get("needs"):
@@ -240,6 +247,10 @@ def acknowledge(prefs: TripPreferences, changed: list[str], cat: Catalog) -> str
         bits.append(
             "no " + ", ".join(cat.interests[i]["label"].lower() for i in prefs.exclusions if i in cat.interests)
         )
+    if "preferred_places" in changed and prefs.city in cat.cities:
+        names = [place["name"] for place in cat.pois(prefs.city) if place["id"] in prefs.preferred_places]
+        if names:
+            bits.append("prioritising " + ", ".join(names))
     if "excluded_places" in changed and prefs.excluded_places:
         bits.append(f"skipping {len(prefs.excluded_places)} {'place' if len(prefs.excluded_places) == 1 else 'places'}")
     if "pace" in changed:
@@ -288,6 +299,12 @@ def handle_turn(
             return Turn(prefs, reply, ["Create plans", "Change budget", "Change dates"], "confirm", True)
     if text and text.strip():
         found = extract(text, cat, today, llm, awaiting, prefs.city)
+        if awaiting == "food_pref":
+            for key in ("interests", "exclusions"):
+                if found.get(key) == ["food"]:
+                    found.pop(key)
+            if not (found.get("interests") or found.get("exclusions")):
+                found.pop("interests_answered", None)
         if FEWER_DAYS.search(text.lower()):
             found["change"] = "days"
         cities = details.find_cities(text, cat)
@@ -313,6 +330,13 @@ def handle_turn(
             reply, sug = recommend(prefs, q.field, cat)
             return Turn(prefs, reply, sug or q.suggestions, q.field, False, "", found)
         if not changed and text:
+            if awaiting == "food_pref" and q.field == "food_pref":
+                return Turn(
+                    prefs,
+                    "I couldn’t identify a cuisine or type of food in that reply. What would you prefer?",
+                    q.suggestions,
+                    q.field,
+                )
             if awaiting == "city" and not prefs.city:
                 names = ", ".join(c["name"] for c in cat.cities.values())
                 return Turn(

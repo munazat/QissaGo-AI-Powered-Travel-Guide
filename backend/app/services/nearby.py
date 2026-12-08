@@ -16,7 +16,7 @@ FOOD_PREFS = {
     "desi": ("pakistani", "regional", "indian", "barbecue", "bbq", "kebab", "biryani", "karahi", "tikka", "haleem"),
     "fast food": ("burger", "pizza", "fried_chicken", "sandwich", "fast_food"),
     "vegetarian": ("vegetarian", "vegan"),
-    "chinese": ("chinese", "asian"),
+    "chinese": ("chinese", "cantonese", "sichuan", "szechuan"),
     "cafe": ("coffee_shop", "cafe", "tea", "bakery"),
 }
 GENERIC = {"hotel", "restaurant", "cafe", "guest house", "hostel", "motel", "fast food", "dhaba"}  # not real names
@@ -161,10 +161,10 @@ def meal_price(city: dict, kind: str) -> int:
 def matches(p: dict, pref: str | None) -> bool:
     if not pref or pref == "anything":
         return True
-    if pref == "vegetarian" and p["vegetarian"]:
+    if pref == "vegetarian" and p.get("vegetarian"):
         return True
     words = FOOD_PREFS.get(pref, (pref,))
-    text = f"{p['cuisine']} {p['kind']} {p['name']}".lower()
+    text = " ".join(p.get(key) or "" for key in ("cuisine", "kind", "name")).lower()
     return any(w in text for w in words)
 
 

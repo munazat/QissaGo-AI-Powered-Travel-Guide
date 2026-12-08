@@ -34,6 +34,12 @@ EXTRACT_SCHEMA = {
     "required": ["city", "start_date", "days", "budget_pkr", "group_type", "group_size", "interests", "avoid", "pace"],
 }
 
+SIGHTSEEING_SCHEMA = {
+    "type": "object",
+    "properties": {key: {"type": "array", "items": {"type": "string"}} for key in ("interests", "avoid")},
+    "required": ["interests", "avoid"],
+}
+
 SYSTEM_PROMPT = """You extract trip details from a traveller's message for a Pakistan travel planner.
 Return ONLY JSON matching the schema. Use null or [] when the message does not say it. Never guess.
 Today is {today}. Known cities: {cities}. Known interests: {interests}.
@@ -114,17 +120,30 @@ class OllamaLLM:
             interests=", ".join(context.get("interests", [])),
             awaiting=context.get("awaiting") or "nothing",
         )
+        schema = EXTRACT_SCHEMA
+        options = {"temperature": 0}
+        timeout = self.timeout
+        if context.get("sightseeing_only"):
+            schema = SIGHTSEEING_SCHEMA
+            options["num_predict"] = 64
+            timeout = max(timeout, 50)
+            allowed = ", ".join(context["interests"])
+            prompt = (
+                f"Classify the traveler's sightseeing preferences. Allowed categories: {allowed}. "
+                "Return JSON with interests (categories they want) and avoid (categories they reject). "
+                "Infer from plain descriptions. Use empty arrays for unrelated or unclear requests."
+            )
         try:
             r = requests.post(
                 f"{self.url}/api/chat",
                 json={
                     "model": self.model,
                     "stream": False,
-                    "format": EXTRACT_SCHEMA,
-                    "options": {"temperature": 0},
+                    "format": schema,
+                    "options": options,
                     "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": message}],
                 },
-                timeout=self.timeout,
+                timeout=timeout,
             )
             r.raise_for_status()
             return json.loads(r.json()["message"]["content"])

@@ -155,3 +155,9 @@ def test_geocode_empty_or_unknown(monkeypatch):
     monkeypatch.setattr(osm.requests, "get", lambda *a, **k: Resp([]))
     assert osm.geocode("   ") is None
     assert osm.geocode("zzzz nowhere") is None
+
+
+def test_chinese_cuisine_requires_chinese_or_a_matching_regional_label():
+    assert nearby.matches({"cuisine": "cantonese", "kind": "restaurant", "name": "Jade"}, "chinese")
+    assert not nearby.matches({"cuisine": "asian", "kind": "restaurant", "name": "Jade"}, "chinese")
+    assert nearby.matches({"cuisine": "lebanese", "kind": "restaurant", "name": "Cedars"}, "lebanese")

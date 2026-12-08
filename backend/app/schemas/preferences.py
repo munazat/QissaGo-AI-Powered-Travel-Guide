@@ -43,6 +43,7 @@ class TripPreferences(BaseModel):
     interests_answered: bool = False  # true once the user picked interests or said "anything"
     exclusions: list[str] = []  # interest ids the user does not want
     excluded_places: list[str] = []  # place ids the user does not want
+    preferred_places: list[str] = []  # catalogue places the user mentioned by name
     pace: Pace = "balanced"
     needs: list[Need] = []
     traveller_type: TravellerType = "local"  # foreign visitors pay foreign entry fees

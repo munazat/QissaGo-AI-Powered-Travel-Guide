@@ -94,7 +94,7 @@ NEAR_BONUS = 0.15
 
 def near_bonus(poi: dict, prefs: dict) -> float:
     """Up to NEAR_BONUS for places near where the day starts: the hotel, or the traveller's location."""
-    base = prefs.get("stay") or prefs.get("start_point")
+    base = prefs.get("start_point") or prefs.get("stay")
     if not base:
         return 0.0
     km = haversine_km(base["lat"], base["lon"], poi["lat"], poi["lon"])
@@ -120,6 +120,8 @@ def score(poi: dict, v: dict, prefs: dict, wet_trip: bool, hot_trip: bool) -> fl
         s *= 0.85
     if hot_trip and poi["outdoor"] and poi["best_time"] == "midday":
         s *= 0.9
+    if poi["id"] in prefs.get("preferred_places", ()):
+        s += 1.0
     s += near_bonus(poi, prefs)
     return round(s, 4)
 
