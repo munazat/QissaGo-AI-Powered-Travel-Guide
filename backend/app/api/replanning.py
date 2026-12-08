@@ -23,6 +23,7 @@ from app.replanning.parser import UnsupportedReplanWording, _normalise
 from app.replanning.service import apply_changes, city_for_day, reroute_from_current_location, restore_journey_end
 from app.replanning.trip_language import itinerary_changes
 from app.replanning.trip_updates import PREFERENCES_KEY, operational_prefs
+from app.replanning.understand import Ask, answer, ask_model, read_offline, small_talk, to_changes
 from app.schemas.preferences import TripPreferences
 from app.schemas.replanning import (
     ProgressBody,
@@ -144,6 +145,13 @@ def _preview(
         changes = body.changes
     elif body.change:
         changes = [body.change]
+    elif actions := read_offline(body.request_text, cat, None):
+        try:
+            changes = to_changes(actions, itinerary.plan, _prefs(itinerary), cat, None)
+        except Ask as asked:
+            if asked.reply.choices:
+                raise ReplanClarification(asked.reply.message, asked.reply.choices) from None
+            raise ValueError(asked.reply.message) from None
     else:
         try:
             changes = itinerary_changes(body.request_text, cat)
@@ -189,7 +197,13 @@ def _refresh_totals(itinerary: Itinerary, next_plan: dict, diff: ReplanDiff, cat
             f"That change needs Rs {totals['total'] - current_total:,}, but only Rs {remaining_budget:,} remains."
         )
     if remaining_budget is None and not totals["within"] and additional_cost:
-        raise ValueError("That change would exceed the trip budget.")
+        if not diff.allow_over_budget:
+            raise ValueError(
+                f"That would cost Rs {totals['total']:,}, which is over your Rs {totals['budget']:,} budget. "
+                "Raise the budget first, or ask for something cheaper."
+            )
+        diff.message = f"Heads up: this is Rs {-totals['left']:,} over your budget."
+
     if remaining_budget is not None:
         totals["budget"] = remaining_budget
         totals["left"] = remaining_budget - additional_cost
@@ -378,26 +392,48 @@ def replan_chat(
             if day < 1 or day > itinerary.days:
                 raise ValueError("That day is outside this itinerary.")
             return ReplanChatResponse(share_location_day=day)
-        guided_proposal = lighten_day(body, itinerary.plan)
-        proposal = (
-            guided_proposal if guided_proposal is not None else conversational_reply(body, itinerary.plan, prefs, cat)
-        )
 
         def preview(edits):
             edits = _with_live_origin(body, itinerary, prefs, edits, cat)
             return _preview(itinerary, ReplanBody(request_text=body.request_text, changes=edits), cat)
 
-        try:
-            if proposal is None:
-                proposal = itinerary_changes(contextual_text(body, itinerary.plan), cat, selected_day=body.selected_day)
-            if isinstance(proposal, ReplanChatResponse):
-                return proposal
-            next_plan, diff, changes = preview(proposal)
-        except (UnsupportedReplanWording, StopLookupError):
-            proposal = follow_up(body, itinerary.plan, prefs, cat, model)
-            if isinstance(proposal, ReplanChatResponse):
-                return proposal
-            next_plan, diff, changes = preview(proposal)
+        guided_proposal = None
+        understood = None
+        if getattr(model, "name", "") == "gemini":
+            understood = ask_model(body, itinerary.plan, prefs, cat, model)
+        if understood is not None:  # the model read it; the app checks, applies and replies
+            if understood.intent != "change" or not understood.actions:
+                return answer(understood, itinerary.plan, body.selected_day)
+            edits = to_changes(understood.actions, itinerary.plan, prefs, cat, body.selected_day)
+            next_plan, diff, changes = preview(edits)
+        else:
+            guided_proposal = lighten_day(body, itinerary.plan)
+            proposal = (
+                guided_proposal
+                if guided_proposal is not None
+                else conversational_reply(body, itinerary.plan, prefs, cat)
+            )
+            try:
+                if proposal is None:
+                    if reply := small_talk(body.request_text, itinerary.plan, body.selected_day):
+                        return reply
+                    message = contextual_text(body, itinerary.plan)
+                    if actions := read_offline(message, cat, body.selected_day):
+                        proposal = to_changes(actions, itinerary.plan, prefs, cat, body.selected_day)
+                    else:
+                        proposal = itinerary_changes(message, cat, selected_day=body.selected_day)
+                if isinstance(proposal, ReplanChatResponse):
+                    return proposal
+                next_plan, diff, changes = preview(proposal)
+            except (UnsupportedReplanWording, StopLookupError) as unread:
+                if isinstance(unread, StopLookupError) and getattr(model, "name", "") in ("none", "ollama"):
+                    return ReplanChatResponse(message=f"{unread} Your plan is unchanged.")
+                proposal = follow_up(body, itinerary.plan, prefs, cat, model)
+                if isinstance(proposal, ReplanChatResponse):
+                    return proposal
+                next_plan, diff, changes = preview(proposal)
+    except Ask as asked:
+        return asked.reply
     except ValueError as exc:
         raise _invalid_replan(exc) from exc
     return ReplanChatResponse(

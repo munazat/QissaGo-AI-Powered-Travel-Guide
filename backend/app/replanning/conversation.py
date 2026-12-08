@@ -150,7 +150,8 @@ def conversational_reply(body: ReplanChatBody, plan: dict, prefs: dict, catalog:
             totals = plan.get("totals", {})
             remaining = plan.get("execution", {}).get("remaining_budget", totals.get("left"))
             if remaining is not None:
-                return ReplanChatResponse(message=f"Your plan shows Rs {remaining:,} remaining.")
+                total = f" The estimated total is Rs {totals['total']:,}." if "total" in totals else ""
+                return ReplanChatResponse(message=f"Your plan shows Rs {remaining:,} remaining.{total}")
         day_number = _day_reference(text, days, body.selected_day)
         if day_number is not None and re.search(r"\b(?:on day|today|tomorrow|stops|visiting|scheduled)\b", text):
             day = next((day for day in days if day["day"] == day_number), None)

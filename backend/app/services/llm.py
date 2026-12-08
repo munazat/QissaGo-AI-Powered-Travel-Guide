@@ -1,5 +1,6 @@
 """Language model used by the chatbot's preference extractor.
 
+- GeminiLLM: Google's hosted model, used when GEMINI_API_KEY is set.
 - OllamaLLM: a free open-source model running on your own laptop (https://ollama.com).
 - NoLLM: rules only (used when LLM_PROVIDER=none or Ollama is not running).
 - FakeLLM: returns fixed answers, used in automated tests.
@@ -10,12 +11,15 @@ The chatbot always works without an LLM; the LLM only helps understand messy mes
 from __future__ import annotations
 
 import json
+import logging
 import time
 from typing import Protocol
 
 import requests
 
 from app.core.config import get_settings
+
+log = logging.getLogger(__name__)
 
 # JSON shape the model must return (Ollama "structured outputs")
 EXTRACT_SCHEMA = {
@@ -204,6 +208,87 @@ class OllamaLLM:
             return None
 
 
+def _plain(schema: dict) -> dict:
+    """["string", "null"] becomes "string", and such fields are no longer required."""
+    out = dict(schema)
+    if isinstance(out.get("type"), list):
+        out["type"] = out["type"][0]
+    if "enum" in out:
+        out["enum"] = [value for value in out["enum"] if value is not None]
+    if "items" in out:
+        out["items"] = _plain(out["items"])
+    if "properties" in out:
+        nullable = {k for k, v in out["properties"].items() if isinstance(v.get("type"), list)}
+        out["properties"] = {k: _plain(v) for k, v in out["properties"].items()}
+        out["required"] = [k for k in out.get("required", []) if k not in nullable]
+    return out
+
+
+class GeminiLLM:
+    """Google's Interactions API. Every failure returns None, so the built-in rules take over."""
+
+    name = "gemini"
+    URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
+    _down_until = 0.0
+
+    def __init__(self, key: str, model: str, timeout: float):
+        self._key, self.model, self.timeout = key, model, timeout
+
+    def _ask(self, text: str, schema: dict | None, timeout: float | None) -> str | None:
+        if time.time() < GeminiLLM._down_until:
+            return None
+        body = {"model": self.model, "input": text, "generation_config": {"thinking_level": "minimal"}}
+        if schema:
+            body["response_format"] = {"type": "text", "mime_type": "application/json", "schema": _plain(schema)}
+        try:
+            r = requests.post(
+                self.URL,
+                json=body,
+                headers={"x-goog-api-key": self._key, "Api-Revision": "2026-05-20"},
+                timeout=min(timeout or self.timeout, self.timeout),
+            )
+            if r.status_code != 200:
+                log.warning("Gemini answered %s: %s", r.status_code, r.text[:300])
+                GeminiLLM._down_until = time.time() + 20
+                return None
+            for step in r.json().get("steps", []):
+                if step.get("type") == "model_output":
+                    for part in step.get("content", []):
+                        if part.get("type") == "text":
+                            return part["text"]
+            log.warning("Gemini sent no text")
+        except requests.ConnectionError:
+            GeminiLLM._down_until = time.time() + 30
+        except Exception as exc:  # noqa: BLE001 - a model problem must never break a request
+            log.warning("Gemini request failed: %s", type(exc).__name__)
+        return None
+
+    def _json(self, text: str, schema: dict, timeout: float | None = None) -> dict | None:
+        answer = self._ask(text, schema, timeout)
+        try:
+            return json.loads(answer) if answer else None
+        except ValueError:
+            return None
+
+    def extract(self, message: str, context: dict) -> dict | None:
+        prompt = SYSTEM_PROMPT.format(
+            today=context.get("today", ""),
+            cities=", ".join(context.get("cities", [])),
+            interests=", ".join(context.get("interests", [])),
+            awaiting=context.get("awaiting") or "nothing",
+        )
+        return self._json(f"{prompt}\nThe message may be English or Roman Urdu.\nMessage: {message}", EXTRACT_SCHEMA)
+
+    def write(self, prompt: str) -> str | None:
+        answer = self._ask(prompt, None, None)
+        return answer.strip() if answer else None
+
+    def generate_json(
+        self, system: str, user: str, schema: dict, *, temperature: float = 0, timeout: float | None = None
+    ) -> dict | None:
+        return self._json(f"{system}\n\n{user}", schema, timeout)
+
+
 def may_edit_plans(model: LLM) -> bool:
     """The small local model fills in edits nobody asked for, so it never changes a saved plan."""
     return getattr(model, "name", "") != "ollama"
@@ -211,6 +296,9 @@ def may_edit_plans(model: LLM) -> bool:
 
 def get_llm() -> LLM:
     s = get_settings()
-    if s.llm_provider.lower() == "ollama":
+    provider = s.llm_provider.lower()
+    if s.gemini_api_key and provider != "none":
+        return GeminiLLM(s.gemini_api_key, s.gemini_model, s.gemini_timeout_seconds)
+    if provider == "ollama":
         return OllamaLLM(s.ollama_url, s.ollama_model, s.llm_timeout_seconds)
     return NoLLM()

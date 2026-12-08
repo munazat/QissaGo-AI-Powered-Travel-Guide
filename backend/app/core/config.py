@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     llm_provider: str = "ollama"
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:3b"
+    # With a Gemini key (https://aistudio.google.com/apikey) it replaces the local model for
+    # understanding messages. LLM_PROVIDER=none switches every model off.
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_timeout_seconds: float = 20.0
     llm_timeout_seconds: float = 25.0
     llm_plan_overviews: bool = True
     # Writing a narration takes longer than reading a chat message.

@@ -12,6 +12,7 @@ from app.services import distances
 from app.services.catalog import Catalog
 from app.services.plan_extras import add_extras
 
+from . import adjust
 from .contracts import ReplanDiff, TripSettings
 
 PREFERENCES_KEY = "trip_preferences"
@@ -142,6 +143,29 @@ def _changes(old: TripPreferences, update: TripSettings, catalog: Catalog) -> tu
             )
         else:
             notes.append("Sightseeing interests: flexible")
+    if update.travel_mode is not None:
+        data.update(travel_mode=update.travel_mode, travel_mode_answered=True)
+        notes.append("Travel by " + {"bus": "public transport", "car": "own car", "taxi": "taxi"}[update.travel_mode])
+    if update.hotel_tier is not None:
+        data["hotel_tier"] = update.hotel_tier
+        data["needs"] = [need for need in data["needs"] if need != "no_stay"]
+        notes.append(f"Hotel: {'mid-range' if update.hotel_tier == 'mid' else update.hotel_tier}")
+    if update.no_stay is not None:
+        needs = set(data["needs"]) - {"no_stay"}
+        data["needs"] = sorted(needs | ({"no_stay"} if update.no_stay else set()))
+        notes.append("No hotel needed" if update.no_stay else "Hotel nights are included")
+    if update.pace is not None:
+        data["pace"] = update.pace
+        notes.append(f"Pace: {update.pace}")
+    if update.needs:
+        data["needs"] = sorted(set(data["needs"]) | set(update.needs))
+        words = {
+            "kids": "children",
+            "elderly": "older travellers",
+            "indoor": "indoor places",
+            "late_start": "late starts",
+        }
+        notes.append("Plan for " + ", ".join(words[need] for need in update.needs))
     return TripPreferences.model_validate(data), notes
 
 
@@ -262,42 +286,90 @@ def _refresh_food(
     plan["on_the_way"] = []
 
 
+def _splice(plan: dict, revised: TripPreferences, catalog: Catalog) -> tuple[dict, TripPreferences]:
+    """A route or interest change on a trip under way: keep the days already done, rebuild the rest."""
+    done = adjust.locked_days(plan)
+    if done >= revised.days:
+        raise ValueError("Those days are already done. Add days first, or change the upcoming ones.")
+    visited = _stop_map({"days": plan["days"][:done]})
+    revised = revised.model_copy(update={"excluded_places": sorted(set(revised.excluded_places) | visited.keys())})
+    built = _new_plan(plan, revised, catalog)
+    days = copy.deepcopy(plan["days"][:done])
+    for day in days:
+        day["items"] = [item for item in day["items"] if not item.get("journey_return")]
+    built_rows = {row["day"]: row for row in built["totals"]["per_day"]}
+    old_rows = {row["day"]: row for row in plan["totals"]["per_day"]}
+    rows = [old_rows[n] for n in range(1, done + 1)]
+    rows += [built_rows[n] for n in range(done + 1, len(built["days"]) + 1)]
+    built["days"] = days + built["days"][done:]
+    totals = built["totals"]
+    for key in ("entries", "transport", "jeep", "meals", "stay"):
+        totals[key] = sum(row[key] for row in rows)
+    totals["per_day"] = rows
+    totals["total"] = sum(totals[key] for key in ("entries", "transport", "jeep"))
+    for key in ("meals", "stay", "travel_to_city"):
+        if key not in totals.get("not_included", {}):
+            totals["total"] += totals[key]
+    totals.update(counted=totals["total"], left=totals["budget"] - totals["total"])
+    totals.update(within=totals["total"] <= totals["budget"], per_person=round(totals["total"] / revised.size()))
+    built["execution"] = copy.deepcopy(plan.get("execution") or {})
+    return built, revised
+
+
 def revise_trip(
     plan: dict, prefs: dict, update: TripSettings, catalog: Catalog, *, fit_budget: bool = False
 ) -> tuple[dict, ReplanDiff]:
-    old = TripPreferences(**{**prefs, "city": prefs.get("city_id") or prefs["city"], "days": len(plan["days"])})
-    revised, notes = _changes(old, update, catalog)
-    updated = copy.deepcopy(plan)
-    route_changed = (old.city, old.multi) != (revised.city, revised.multi)
-    extending = not route_changed and not revised.multi and revised.days > old.days
-    new_itinerary = (
-        route_changed
-        or old.size() != revised.size()
-        or old.interests != revised.interests
-        or (old.home_city, old.end_city) != (revised.home_city, revised.end_city)
+    """Apply trip-wide settings, changing as little of the plan as they need."""
+    old = TripPreferences(
+        **{
+            **prefs,
+            "city": prefs.get("city_id") or prefs["city"],
+            "days": len(plan["days"]),
+            "start_date": plan["days"][0]["date"],
+        }
     )
+    revised, notes = _changes(old, update, catalog)
+    removed_before = plan.get("removed_places", [])
+    revised = revised.model_copy(update={"excluded_places": sorted(set(revised.excluded_places) | set(removed_before))})
+    updated = copy.deepcopy(plan)
     progress = copy.deepcopy(plan.get("execution") or {})
     started = _already_started(plan)
-    if (
-        fit_budget
-        and not started
-        and (update.budget is not None or update.budget_delta is not None)
-        and revised.budget < plan["totals"]["total"]
-    ):
-        new_itinerary = True
-        notes.append("Rebuild the itinerary to fit the lower budget")
-    if new_itinerary and started:
-        raise ValueError(
-            "This trip has started. Change individual upcoming stops or extend the final stay to preserve recorded days."
-        )
-    if new_itinerary:
-        updated = _new_plan(plan, revised, catalog)
-        if progress.get("remaining_budget") is not None:
-            updated["execution"] = {"remaining_budget": progress["remaining_budget"]}
-    elif extending:
-        _append_same_city(updated, old, revised, catalog)
-    elif revised.days != old.days:
-        if revised.days < old.days:
+    route_changed = (old.city, old.multi) != (revised.city, revised.multi)
+    resized = old.size() != revised.size() or old.travel_mode != revised.travel_mode
+    new_hotel = update.hotel_tier is not None or update.no_stay is not None
+    new_pace = update.pace is not None or bool(update.needs)
+    budget_set = update.budget is not None or update.budget_delta is not None
+    rebuild = (
+        route_changed
+        or old.interests != revised.interests
+        or (old.home_city, old.end_city) != (revised.home_city, revised.end_city)
+        # a multi-city plan prices each leg while it is built
+        or bool(revised.multi and (resized or new_hotel or new_pace))
+    )
+    affected: set[int] = set()
+    hotel = None
+    if rebuild:
+        if started and old.home_city != revised.home_city:
+            raise ValueError("This trip has already started, so its starting city cannot change.")
+        if started and update.destination and adjust.locked_days(plan):
+            done = adjust.locked_days(plan)
+            if done < revised.days:
+                legs = [{"city": old.city, "days": done}, {"city": update.destination, "days": revised.days - done}]
+                revised = TripPreferences.model_validate({**revised.model_dump(), "city": old.city, "multi": legs})
+        if started and adjust.locked_days(plan):
+            updated, revised = _splice(plan, revised, catalog)
+            notes.append("Visited days stay as they are")
+        else:
+            updated = _new_plan(plan, revised, catalog)
+            if progress.get("remaining_budget") is not None:
+                updated["execution"] = {"remaining_budget": progress["remaining_budget"]}
+    else:
+        if revised.days > old.days:
+            if revised.multi:
+                updated, revised = _splice(plan, revised, catalog)
+            else:
+                _append_same_city(updated, old, revised, catalog)
+        elif revised.days < old.days:
             from .contracts import ChangeKind, ChangeRequest
             from .service import apply_change, restore_journey_end
 
@@ -305,27 +377,50 @@ def revise_trip(
                 plan, prefs, ChangeRequest(kind=ChangeKind.SHORTEN_TRIP, days_to_keep=revised.days), catalog
             )
             restore_journey_end(plan, updated)
-        else:
-            raise ValueError("Add the extra time to a particular city when changing a multi-city trip.")
-    if not new_itinerary and (
-        updated_food := (old.food_pref, old.include_food) != (revised.food_pref, revised.include_food)
-    ):
-        ids = set(progress.get("completed_stop_ids", [])) | set(progress.get("skipped_stop_ids", []))
-        locked = {
-            day["day"]
-            for day in updated["days"]
-            if dt.date.fromisoformat(day["date"]) < dt.date.today()
-            or any(item.get("id") in ids for item in day["items"])
-        }
+        current = operational_prefs(prefs, revised.model_dump(mode="json"))
+        hotel = updated.get("totals", {}).get("hotel", "budget")
+        if resized:
+            affected |= adjust.reprice(updated, current, catalog)
+        if new_hotel:
+            hotel = revised.hotel_tier or hotel
+            affected |= {day["day"] for day in updated["days"]}
+        if new_pace:
+            lighter = update.pace == "relaxed" or bool({"kids", "elderly"} & set(update.needs or []))
+            if update.pace != "balanced":
+                adjust.set_pace(updated, current, catalog, lighter)
+            affected |= {day["day"] for day in updated["days"]}
+        if budget_set and fit_budget and not revised.multi:
+            updated.setdefault("totals", {})["hotel"] = hotel
+            trial = copy.deepcopy(updated)
+            fitted = adjust.fit_budget(trial, current, catalog)
+            if fitted:
+                updated, (_, fit_notes, hotel) = trial, fitted
+                notes += fit_notes
+                affected |= {day["day"] for day in updated["days"]}
+            elif not started:
+                updated = _new_plan(plan, revised, catalog)
+                hotel = None
+                affected |= set(range(1, revised.days + 1))
+                notes.append("Rebuild the itinerary to fit the lower budget")
+
+    updated_food = not rebuild and (old.food_pref, old.include_food) != (revised.food_pref, revised.include_food)
+    if updated_food:
+        done = adjust.locked_days(updated)
+        locked = {day["day"] for day in updated["days"][:done]}
         cities = (
             [leg.city for leg in revised.multi for _ in range(leg.days)]
             if revised.multi
             else [revised.city] * revised.days
         )
         _refresh_food(updated, revised, catalog, cities, locked)
-    else:
-        updated_food = False
 
+    if hotel and "totals" in updated:
+        updated["totals"] = {**updated["totals"], "hotel": hotel}
+    for key in ("removed_places", "cost_choices"):
+        if key in plan:
+            updated[key] = copy.deepcopy(plan[key])
+    # removed places are remembered on the plan, not in the saved preferences
+    revised = revised.model_copy(update={"excluded_places": old.excluded_places})
     updated[PREFERENCES_KEY] = revised.model_dump(mode="json")
     updated["trip_city_name"] = (
         " + ".join(catalog.cities[leg.city]["name"] for leg in revised.multi)
@@ -333,15 +428,20 @@ def revise_trip(
         else catalog.cities[revised.city]["name"]
     )
     old_stops, new_stops = _stop_map(plan), _stop_map(updated)
+    if rebuild:
+        affected = set() if started else set(range(1, revised.days + 1))
+    elif updated_food:
+        affected = set(range(1, revised.days + 1))
+    affected |= set(range(old.days + 1, revised.days + 1))
     return updated, ReplanDiff(
-        affected_days=list(range(1, revised.days + 1))
-        if new_itinerary or updated_food
-        else list(range(old.days + 1, revised.days + 1)),
+        affected_days=sorted(day for day in affected if day <= revised.days),
         added_days=list(range(old.days + 1, revised.days + 1)),
         removed_days=list(range(revised.days + 1, old.days + 1)),
         added=[name for stop, name in new_stops.items() if stop not in old_stops],
         removed=[name for stop, name in old_stops.items() if stop not in new_stops],
-        trip_budget=revised.budget if update.budget is not None or update.budget_delta is not None else None,
+        trip_budget=revised.budget if budget_set else None,
         settings=notes,
         reason="trip_settings",
+        allow_over_budget=not budget_set
+        and (resized or new_hotel or update.days is not None or bool(update.days_delta)),
     )

@@ -8,15 +8,25 @@ from difflib import SequenceMatcher
 
 from app.agents.base import hm_to_min, min_to_hm
 from app.agents.costs import cars, local_rate
-from app.agents.intake.agent import IN_CITY_KM
 from app.agents.scheduling import DAY_LIMIT, add_ends, layout_day, order_day
 from app.services.catalog import Catalog
 from app.services.geo import directions_link, google_maps_link, haversine_km, osm_link
 from app.services.plan_extras import add_dinner, lunch_from_free_time
 from app.services.plan_text import directions
 
-from .contracts import ChangeKind, ChangeRequest, ReplanChoice, ReplanClarification, ReplanDiff, StopLookupError
+from . import adjust
+from .contracts import (
+    ChangeKind,
+    ChangeRequest,
+    ReplanChoice,
+    ReplanClarification,
+    ReplanDiff,
+    StopLookupError,
+    TripSettings,
+)
 from .trip_updates import PREFERENCES_KEY, operational_prefs, revise_trip
+
+REROUTE_KM = 100  # how far from the day's city a route can still start
 
 
 def apply_change(
@@ -43,7 +53,30 @@ def apply_change(
         context = change.context
         execution.setdefault("context", {}).update(context)
 
-    if change.kind == ChangeKind.UPDATE_COSTS:
+    if change.kind == ChangeKind.POSTPONE:
+        updated["execution"] = execution
+        message, affected = adjust.postpone(updated, prefs, change)
+    elif change.kind == ChangeKind.SWAP_DAYS:
+        updated["execution"] = execution
+        affected = adjust.swap_days(updated, prefs, change.day, change.target_day, catalog)
+        message = f"Day {change.day} and Day {change.target_day} are swapped."
+    elif change.kind in (ChangeKind.REPLACE, ChangeKind.EXCLUDE):
+        updated["execution"] = execution
+        if change.kind == ChangeKind.REPLACE:
+            added, removed, affected = adjust.replace(updated, prefs, change, catalog)
+        else:
+            added, removed, affected = adjust.exclude_kind(updated, prefs, change.query, catalog)
+            message = (
+                f"{change.query.title()} places are left out."
+                if removed
+                else f"Your plan has no upcoming {change.query} places; they will stay out of later changes."
+            )
+    elif change.kind == ChangeKind.STAY:
+        updated["execution"] = execution
+        place = change.location
+        affected = adjust.set_stay(updated, prefs, change.name, place.lat, place.lon, catalog)
+        message = f"Your days now start from {change.name}."
+    elif change.kind == ChangeKind.UPDATE_COSTS:
         # only what the total counts changes; the places, times and drive stay as they are
         updated["cost_choices"] = {**updated.get("cost_choices", {}), **change.context}
         message = "Your stops stay the same."
@@ -79,7 +112,9 @@ def apply_change(
                 raise ValueError("This day has recorded progress. Delay the upcoming items by a duration instead.")
             delay = hm_to_min(change.start_time) - hm_to_min(first["start"])
         if delay:
-            _shift_day(day, delay, completed)
+            removed.extend(_delay_day(day, delay, completed, prefs, catalog, execution))
+            if removed:
+                message = f"There is no longer time for {', '.join(removed)}."
             first = next((item for item in day["items"] if item.get("start") and item["kind"] != "travel"), None)
             if first:
                 day["start_time_override"] = first["start"]
@@ -181,6 +216,7 @@ def apply_change(
         if not upcoming:
             raise ValueError(f"Day {day['day']} has no upcoming stops to clear.")
         removed.extend(item["name"] for item in upcoming)
+        adjust.remember_removed(updated, [item["id"] for item in upcoming])
         day["items"] = [item for item in day["items"] if item not in upcoming]
         affected.add(day_index + 1)
     elif change.kind in (ChangeKind.REMOVE, ChangeKind.MOVE, ChangeKind.CHANGE_DAY):
@@ -192,6 +228,7 @@ def apply_change(
         days[source_index]["items"].remove(item)
         affected.add(source_index + 1)
         if change.kind == ChangeKind.REMOVE:
+            adjust.remember_removed(updated, [item["id"]])
             removed.append(item["name"])
         else:
             target_index = _index(change.target_day or 1, days)
@@ -253,12 +290,19 @@ def apply_change(
         days[target_index]["items"].append(new_item)
         affected.add(target_index + 1)
         added.append(poi["name"])
+        if poi["id"] in updated.get("removed_places", []):
+            updated["removed_places"].remove(poi["id"])
 
     if change.kind not in (
         ChangeKind.START_LATER,
         ChangeKind.MARK_VISITED,
         ChangeKind.MARK_SKIPPED,
         ChangeKind.ROUTE_LOCATION,
+        ChangeKind.POSTPONE,
+        ChangeKind.SWAP_DAYS,
+        ChangeKind.REPLACE,
+        ChangeKind.EXCLUDE,
+        ChangeKind.STAY,
     ):
         for day_number in sorted(affected):
             _reschedule(
@@ -301,6 +345,7 @@ def apply_changes(
         affected_days=[], added=[], removed=[], visited=[], moved=[], budget_amount=None, context={}, reason="multiple"
     )
     settings = copy.deepcopy(prefs)
+    changes = merge_settings(changes)
     for index, change in enumerate(changes):
         try:
             if len(changes) == 1 and change.kind == ChangeKind.TRIP_SETTINGS and change.trip is not None:
@@ -318,6 +363,7 @@ def apply_changes(
         combined.removed_days.extend(diff.removed_days)
         combined.added_days.extend(diff.added_days)
         combined.settings.extend(diff.settings)
+        combined.allow_over_budget = combined.allow_over_budget or diff.allow_over_budget
         if diff.trip_budget is not None:
             combined.trip_budget = diff.trip_budget
         if current.get(PREFERENCES_KEY):
@@ -347,6 +393,59 @@ def apply_changes(
     combined.affected_days = [day for day in combined.affected_days if day in remaining_days]
     combined.removed_days.sort()
     return current, combined
+
+
+def merge_settings(changes: list[ChangeRequest]) -> list[ChangeRequest]:
+    """Trip-wide settings asked for together are applied together ("5 of us now, budget 80k")."""
+    merged: dict = {}
+    for change in changes:
+        if change.kind == ChangeKind.TRIP_SETTINGS and change.trip is not None:
+            values = change.trip.model_dump(exclude_none=True, exclude_defaults=True)
+            if merged.keys() & values.keys():
+                return changes  # the same setting twice: keep the order given
+            merged.update(values)
+    if sum(change.kind == ChangeKind.TRIP_SETTINGS for change in changes) < 2:
+        return changes
+    first = next(i for i, change in enumerate(changes) if change.kind == ChangeKind.TRIP_SETTINGS)
+    rest = [change for change in changes if change.kind != ChangeKind.TRIP_SETTINGS]
+    try:
+        trip = TripSettings(**merged)
+    except ValueError:
+        return changes
+    rest.insert(first, ChangeRequest(kind=ChangeKind.TRIP_SETTINGS, trip=trip))
+    return rest
+
+
+def _delay_day(
+    day: dict, minutes: int, completed: set[str], prefs: dict, catalog: Catalog, execution: dict
+) -> list[str]:
+    """Shift the day's times. When running late leaves no room, lay the day out again without the last stops."""
+    trial = copy.deepcopy(day)
+    try:
+        _shift_day(trial, minutes, completed)
+    except ValueError as too_late:
+        first = next((i for i in day["items"] if i.get("start") and i["kind"] != "travel"), None)
+        if minutes < 0 or first is None:
+            raise
+        later = min_to_hm(min(hm_to_min(first["start"]) + minutes, DAY_LIMIT - 60))
+        kept, dropped = copy.deepcopy(day), []
+        while True:
+            ahead = [i for i in kept["items"] if i["kind"] == "stop" and i["id"] not in completed]
+            if len(ahead) < 2:
+                raise too_late
+            kept["items"].remove(ahead[-1])
+            dropped.append(ahead[-1]["name"])
+            trial = {**copy.deepcopy(kept), "start_time_override": later}
+            try:
+                _reschedule(trial, prefs, catalog, execution)
+            except ValueError:
+                continue
+            day.clear()
+            day.update(trial)
+            return dropped
+    day.clear()
+    day.update(trial)
+    return []
 
 
 def _index(day: int, days: list[dict]) -> int:
@@ -498,8 +597,8 @@ def reroute_from_current_location(plan: dict, day_number: int, prefs: dict, cata
     if origin is None:
         raise ValueError("Share your location to update the route.")
     city = catalog.cities[city_for_day(prefs, day_number)]
-    if haversine_km(origin["lat"], origin["lon"], city["lat"], city["lon"]) > IN_CITY_KM:
-        raise ValueError(f"To start this day's route from your location, be within {IN_CITY_KM} km of {city['name']}.")
+    if haversine_km(origin["lat"], origin["lon"], city["lat"], city["lon"]) > REROUTE_KM:
+        raise ValueError(f"To start this day's route from your location, be within {REROUTE_KM} km of {city['name']}.")
     locked = set(execution.get("completed_stop_ids", [])) | set(execution.get("skipped_stop_ids", []))
     if not any(item["kind"] == "stop" and item["id"] not in locked for item in day["items"]):
         raise ValueError("This day has no upcoming stops to route to.")

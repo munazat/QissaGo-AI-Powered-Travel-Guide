@@ -1,0 +1,201 @@
+"""Everyday requests on the update screen, offline and through a stand-in for the hosted model."""
+
+import datetime as dt
+
+import pytest
+
+from app.api import deps
+from app.main import app
+from app.services.llm import FakeLLM, GeminiLLM, get_llm
+from tests.test_replanning import _apply_preview, _chat_preview, _generated_itinerary
+
+
+def stops(plan, day=None):
+    return [i["id"] for d in plan["days"] if day in (None, d["day"]) for i in d["items"] if i["kind"] == "stop"]
+
+
+@pytest.fixture
+def trip(client, auth):
+    made = _generated_itinerary(client, auth, days=3, group_type="friends", group_size=4, home_city="islamabad")
+    return made, f"/api/v1/itineraries/{made['id']}"
+
+
+def chat(client, auth, root, text, **body):
+    response = client.post(root + "/replan/chat", headers=auth, json={"request_text": text, **body})
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def apply(client, auth, root, text):
+    preview = _chat_preview(client, auth, root, text)
+    response = _apply_preview(client, auth, root, text, preview)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+@pytest.mark.parametrize(
+    "text,settings",
+    [
+        ("two more friends are joining us", "Travelers: 6"),
+        ("only 2 of us are going now", "Travelers: 2"),
+        ("my brother is coming too", "Travelers: 5"),
+        ("we will go by bus instead", "Travel by public transport"),
+        ("I want a luxury hotel", "Hotel: luxury"),
+        ("we are vegetarian", "Food preference: vegetarian"),
+    ],
+)
+def test_facts_change_the_settings_and_keep_the_places(client, auth, trip, text, settings):
+    made, root = trip
+    preview = _chat_preview(client, auth, root, text)
+    assert settings in preview["diff"]["settings"]
+    assert stops(preview["plan"]) == stops(made["plan"])
+
+
+@pytest.mark.parametrize("text", ["postpone the trip by 2 days", "delay everything by 2 days"])
+def test_postpone_moves_the_dates_only(client, auth, trip, text):
+    made, root = trip
+    saved = apply(client, auth, root, text)["plan"]
+    first = dt.date.fromisoformat(made["plan"]["days"][0]["date"])
+    assert saved["days"][0]["date"] == (first + dt.timedelta(days=2)).isoformat()
+    assert stops(saved) == stops(made["plan"])
+    assert client.get(root, headers=auth).json()["start_date"] == saved["days"][0]["date"]
+
+
+def test_pause_asks_how_long_with_buttons(client, auth, trip):
+    reply = chat(client, auth, trip[1], "pause the trip")
+    assert reply["message"] and [c["label"] for c in reply["choices"]] == ["1 day", "2 days", "3 days", "1 week"]
+
+
+def test_swap_days(client, auth, trip):
+    made, root = trip
+    plan = _chat_preview(client, auth, root, "swap day 1 and day 2")["plan"]
+    assert set(stops(plan, 1)) == set(stops(made["plan"], 2))
+    assert set(stops(plan, 2)) == set(stops(made["plan"], 1))
+
+
+def test_removed_places_never_come_back(client, auth, trip):
+    made, root = trip
+    gone = stops(made["plan"])[0]
+    name = next(i["name"] for d in made["plan"]["days"] for i in d["items"] if i.get("id") == gone)
+    apply(client, auth, root, f"remove {name}")
+    for text in ("my budget is now 90k", "change destination to Islamabad", "change destination to Lahore"):
+        preview = _chat_preview(client, auth, root, text)
+        assert gone not in stops(preview["plan"])
+        assert _apply_preview(client, auth, root, text, preview).status_code == 200
+
+
+def test_lower_budget_trims_instead_of_replacing_the_trip(client, auth, trip):
+    made, root = trip
+    total = made["plan"]["totals"]["total"]
+    preview = _chat_preview(client, auth, root, "make it cheaper")
+    assert preview["plan"]["totals"]["total"] <= total * 0.85 + 100
+    assert set(stops(preview["plan"])) <= set(stops(made["plan"]))
+
+
+def test_group_and_mode_change_after_a_visit(client, auth, trip):
+    made, root = trip
+    seen = stops(made["plan"], 1)[0]
+    client.put(root + "/progress", headers=auth, json={"day": 1, "completed_stop_ids": [seen]})
+    preview = _chat_preview(client, auth, root, "two more friends are joining us")
+    assert stops(preview["plan"]) == stops(made["plan"])
+    assert preview["plan"]["totals"]["total"] > made["plan"]["totals"]["total"]
+
+
+def test_destination_change_after_a_visit_keeps_the_visited_day(client, auth, trip):
+    made, root = trip
+    seen = stops(made["plan"], 1)[0]
+    client.put(root + "/progress", headers=auth, json={"day": 1, "completed_stop_ids": [seen]})
+    plan = _chat_preview(client, auth, root, "change destination to Islamabad")["plan"]
+    assert stops(plan, 1) == stops(made["plan"], 1)
+    assert all(not stop.startswith("lhr_") for stop in stops(plan, 2) + stops(plan, 3))
+
+
+def test_dislikes_remove_that_kind_everywhere(client, auth, trip):
+    made, root = trip
+    preview = _chat_preview(client, auth, root, "no more mosques please")
+    names = [i["name"].lower() for d in preview["plan"]["days"] for i in d["items"] if i["kind"] == "stop"]
+    assert not any("mosque" in name for name in names)
+
+
+@pytest.mark.parametrize("text", ["hi", "thanks", "what's the plan for day 2?", "what is my total cost?"])
+def test_talk_never_changes_the_plan(client, auth, trip, text):
+    reply = chat(client, auth, trip[1], text)
+    assert reply["message"] and reply["preview"] is None
+
+
+# ----------------------------------------------------------------- the hosted model path
+class Hosted(FakeLLM):
+    name = "gemini"
+
+
+def action(kind, **values):
+    return {"type": kind, "place": None, "day": None, "to_day": None, "number": None, "value": None, **values}
+
+
+def use(answer):
+    app.dependency_overrides[deps.llm] = lambda: Hosted(json_answer=answer)
+
+
+def test_model_actions_are_applied_by_the_planner(client, auth, trip):
+    made, root = trip
+    use({"intent": "change", "actions": [action("add_people", number=2)], "about": None, "day": None})
+    preview = _chat_preview(client, auth, root, "yaar do dost aur aa rahe hain")
+    assert "Travelers: 6" in preview["diff"]["settings"]
+
+
+@pytest.mark.parametrize("intent", ["chat", "question", "unclear"])
+def test_model_talk_never_edits(client, auth, trip, intent):
+    use({"intent": intent, "actions": [action("remove", day=1)], "about": "cost", "day": None})
+    reply = chat(client, auth, trip[1], "tell me a joke")
+    assert reply["preview"] is None and reply["message"]
+
+
+def test_model_cannot_add_a_place_the_app_does_not_know(client, auth, trip):
+    use({"intent": "change", "actions": [action("add", place="Eiffel Tower")], "about": None, "day": None})
+    reply = chat(client, auth, trip[1], "add the eiffel tower")
+    assert reply["preview"] is None and "Eiffel Tower" in reply["message"]
+
+
+def test_rules_take_over_when_the_model_is_unreachable(client, auth, trip):
+    use(None)
+    preview = _chat_preview(client, auth, trip[1], "we will go by bus instead")
+    assert "Travel by public transport" in preview["diff"]["settings"]
+
+
+def test_key_selects_gemini_unless_models_are_off(monkeypatch):
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    monkeypatch.setattr(settings, "llm_provider", "ollama")
+    assert isinstance(get_llm(), GeminiLLM)
+    monkeypatch.setattr(settings, "llm_provider", "none")
+    assert get_llm().name == "none"
+
+
+def test_gemini_reads_the_reply_and_survives_errors(monkeypatch):
+    sent = {}
+
+    class Reply:
+        status_code = 200
+
+        def json(self):
+            return {"steps": [{"type": "model_output", "content": [{"type": "text", "text": '{"ok": 1}'}]}]}
+
+    def post(url, **kwargs):
+        sent.update(kwargs)
+        return Reply()
+
+    monkeypatch.setattr(GeminiLLM, "_down_until", 0.0)
+    monkeypatch.setattr("app.services.llm.requests.post", post)
+    model = GeminiLLM("test-key", "m", 5)
+    schema = {"type": "object", "properties": {"a": {"type": ["string", "null"]}}, "required": ["a"]}
+    assert model.generate_json("s", "u", schema) == {"ok": 1}
+    assert sent["json"]["response_format"]["schema"] == {
+        "type": "object",
+        "properties": {"a": {"type": "string"}},
+        "required": [],
+    }
+    Reply.status_code = 429
+    assert model.generate_json("s", "u", schema) is None
+    monkeypatch.setattr(GeminiLLM, "_down_until", 0.0)

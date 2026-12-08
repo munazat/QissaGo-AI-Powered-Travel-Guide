@@ -23,6 +23,11 @@ class ChangeKind(StrEnum):
     START_LATER = "start_later"
     CHANGE_DAY = "change_day"
     UPDATE_COSTS = "update_costs"  # what the total includes: fuel, travel to the city, hotels
+    POSTPONE = "postpone"  # move the upcoming days to other dates
+    SWAP_DAYS = "swap_days"
+    REPLACE = "replace"  # another place instead of a stop, or a fresh set for a day
+    EXCLUDE = "exclude"  # no more places of one kind
+    STAY = "stay"  # where the traveller sleeps
 
 
 class RouteLocation(BaseModel):
@@ -46,6 +51,11 @@ class TripSettings(BaseModel):
     food_pref: str | None = Field(default=None, max_length=30)
     interests: list[str] | None = Field(default=None, max_length=20)
     include_food: bool | None = None
+    travel_mode: Literal["bus", "car", "taxi"] | None = None
+    hotel_tier: Literal["budget", "mid", "luxury"] | None = None
+    no_stay: bool | None = None
+    pace: Literal["relaxed", "balanced", "packed"] | None = None
+    needs: list[Literal["kids", "elderly", "indoor", "late_start"]] | None = None
 
     @model_validator(mode="after")
     def validate_settings(self) -> TripSettings:
@@ -74,6 +84,10 @@ class ChangeRequest(BaseModel):
     start_time: str | None = Field(default=None, pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
     budget_amount: int | None = Field(default=None, ge=0)
     context: dict[str, str | int | float | bool] = Field(default_factory=dict)
+    shift_days: int | None = Field(default=None, ge=-60, le=60)
+    new_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    query: str | None = Field(default=None, max_length=60)
+    name: str | None = Field(default=None, max_length=80)
 
     @model_validator(mode="after")
     def validate_fields(self) -> ChangeRequest:
@@ -109,6 +123,16 @@ class ChangeRequest(BaseModel):
             raise ValueError("budget_amount is required for this change")
         if self.kind in (ChangeKind.UPDATE_CONTEXT, ChangeKind.UPDATE_COSTS) and not self.context:
             raise ValueError("context is required for this change")
+        if self.kind == ChangeKind.POSTPONE and self.shift_days is None and not self.new_date:
+            raise ValueError("Say by how many days, or to which date, the trip should move.")
+        if self.kind == ChangeKind.SWAP_DAYS and not (self.day and self.target_day):
+            raise ValueError("Which two days should be swapped?")
+        if self.kind == ChangeKind.REPLACE and not (self.place_id or self.day):
+            raise ValueError("Which stop or day should change?")
+        if self.kind == ChangeKind.EXCLUDE and not self.query:
+            raise ValueError("Which kind of place should be left out?")
+        if self.kind == ChangeKind.STAY and not (self.location and self.name):
+            raise ValueError("Where will you stay?")
         return self
 
 
@@ -153,6 +177,7 @@ class ReplanDiff(BaseModel):
     context: dict[str, str | int | float | bool] = Field(default_factory=dict)
     reason: str
     message: str = ""  # plain words for the traveller, e.g. "Your stops stay the same."
+    allow_over_budget: bool = False  # a stated fact (more people, a better hotel): warn, do not refuse
 
 
 class ReplanOut(BaseModel):
