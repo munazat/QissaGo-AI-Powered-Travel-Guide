@@ -260,13 +260,15 @@ void main() {
     expect(find.text('Lahore Fort'), findsOneWidget);
   });
 
-  testWidgets('apply updates the itinerary on return without refetching', (tester) async {
+  testWidgets('apply updates the itinerary in place and on return without refetching', (tester) async {
     final backend = ReplanBackend();
     await openReplanning(tester, backend);
     await preview(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
     await tester.pumpAndSettle();
     expect(find.text('Version 1 created'), findsOneWidget);
+    expect(find.text('Updated itinerary'), findsOneWidget);
+    expect(find.text('No stops scheduled'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(backend.applyCalls, 1);

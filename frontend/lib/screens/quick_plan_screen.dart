@@ -35,6 +35,7 @@ class _QuickPlanScreenState extends State<QuickPlanScreen> {
   String _traveller = 'local';
   String? _from;
   bool _fromPicked = false; // the user chose where they start
+  Point? _devicePoint;
   String? _here; // city the device location is in
   String _hereName = '';
   String _mode = 'bus';
@@ -69,7 +70,8 @@ class _QuickPlanScreenState extends State<QuickPlanScreen> {
   Future<void> _findLocation() async {
     final api = context.read<AppState>().api;
     final point = await locate();
-    if (point == null) return;
+    if (point == null || !mounted) return;
+    _devicePoint = point;
     try {
       final place = await api.resolveLocation(point.lat, point.lon);
       if (place['in_city'] == true && place['city_id'] != null && mounted) {
@@ -152,6 +154,7 @@ class _QuickPlanScreenState extends State<QuickPlanScreen> {
       'needs': [..._needs, if (!stays) 'no_stay'],
       'traveller_type': _traveller,
       if (_from != null && _from != _city) 'home_city': _from,
+      if (_devicePoint case final point?) ...{'current_lat': point.lat, 'current_lon': point.lon},
       if (_here != null) 'current_city': _here,
       'start_answered': true,
       'stay_answered': true,

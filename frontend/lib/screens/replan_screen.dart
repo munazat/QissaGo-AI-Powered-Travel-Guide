@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
 
 import '../core/api.dart';
 import '../core/app_state.dart';
 import '../core/models.dart';
+import '../core/location.dart';
 import '../widgets/common.dart';
 
 class ReplanScreen extends StatefulWidget {
@@ -18,6 +22,7 @@ class ReplanScreen extends StatefulWidget {
 }
 
 class _ReplanScreenState extends State<ReplanScreen> {
+  final _updatedPlan = GlobalKey();
   final _input = TextEditingController();
   bool _busy = false;
   String? _error;
@@ -97,7 +102,6 @@ class _ReplanScreenState extends State<ReplanScreen> {
       _error = null;
       _retry = null;
       _clarification = null;
-      _result = null;
       _latestReply = null;
       if (!retry) _messages.add(message);
     });
@@ -112,9 +116,14 @@ class _ReplanScreenState extends State<ReplanScreen> {
           text,
           messages: recent,
           lighterDay: _lighterDay,
+          selectedDay: _day,
           draft: _draft,
         );
         if (!mounted) return;
+        if (reply['share_location_day'] case final int day) {
+          await _shareLocation(day: day);
+          return;
+        }
         _lighterDay = reply['lighter_day'] as Map<String, dynamic>?;
         if (reply['message'] case final String answer) {
           final choices = ReplanChoice.fromList(reply['choices'] as List? ?? []);
@@ -149,12 +158,20 @@ class _ReplanScreenState extends State<ReplanScreen> {
           ('removed', 'Remove'),
           ('added', 'Add'),
           ('moved', 'Move'),
-          ('visited', 'Mark visited')
+          ('visited', 'Mark visited'),
+          ('skipped', 'Mark skipped')
         ])
           if (preview.diff[key] case final List names when names.isNotEmpty) '$label: ${names.join(', ')}',
+        if (preview.diff['cost_before'] case final int before)
+          if (preview.diff['cost_after'] case final int after when after != before)
+            'Estimated trip cost: Rs $before → Rs $after',
         if (preview.diff['budget_amount'] case final int budget) 'Remaining budget: Rs $budget',
         for (final change in preview.resolvedChanges)
-          if (change['kind'] == 'start_later') 'Day ${change['day']} starts ${change['minutes']} minutes later.',
+          if (change['kind'] == 'start_later')
+            if (change['start_time'] case final String time)
+              'Day ${change['day']} starts at $time.'
+            else
+              'Day ${change['day']} starts ${change['minutes']} minutes later.',
         for (final change in preview.resolvedChanges) ...costChangeLines(change),
         if (preview.diff['message'] case final String note when note.isNotEmpty) note,
         'Completed stops stay locked.',
@@ -163,7 +180,7 @@ class _ReplanScreenState extends State<ReplanScreen> {
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Apply this change?'),
-          content: Text(changes.join('\n')),
+          content: SingleChildScrollView(child: Text(changes.join('\n'))),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
             FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Apply')),
@@ -195,6 +212,10 @@ class _ReplanScreenState extends State<ReplanScreen> {
           if (result.plan.isNotEmpty) {
             _plan = result.plan;
             final dayCount = (_plan['days'] as List?)?.length ?? _day;
+            final changedDays = result.diff['affected_days'] as List? ?? [];
+            if (changedDays.isNotEmpty && !changedDays.contains(_day)) {
+              _day = changedDays.first as int;
+            }
             _day = _day.clamp(1, dayCount > 0 ? dayCount : 1);
           }
           _messages.add(
@@ -209,6 +230,8 @@ class _ReplanScreenState extends State<ReplanScreen> {
           );
         });
       }
+      _showUpdatedPlan();
+      unawaited(_loadSuggestions());
       await _loadVersions();
     } catch (e) {
       if (mounted) {
@@ -217,6 +240,7 @@ class _ReplanScreenState extends State<ReplanScreen> {
             _clarification = (requestText: text, inputAtResponse: _input.text.trim(), detail: e);
             final response = ChatMessage(fromUser: false, text: e.message);
             _latestReply = response;
+            _thread.addAll([message, response]);
             _messages.add(response);
           } else {
             _error = e.toString();
@@ -232,12 +256,89 @@ class _ReplanScreenState extends State<ReplanScreen> {
     }
   }
 
+  void _showUpdatedPlan() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final card = _updatedPlan.currentContext;
+      if (card != null) {
+        unawaited(Scrollable.ensureVisible(card, duration: const Duration(milliseconds: 250)));
+      }
+    });
+  }
+
+  Future<void> _shareLocation({int? day}) async {
+    final routeDay = day ?? _day;
+    final api = context.read<AppState>().api;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _retry = null;
+    });
+    try {
+      final location = await locate();
+      if (!mounted) return;
+      if (location == null) {
+        setState(() => _error = 'Enable location access to route from where you are.');
+        return;
+      }
+      final now = DateTime.now();
+      final hour = now.hour.toString().padLeft(2, '0');
+      final minute = now.minute.toString().padLeft(2, '0');
+      final updated = await api.updateProgress(widget.itinerary.id, {
+        'day': routeDay,
+        'current_lat': location.lat,
+        'current_lon': location.lon,
+        'current_time': '$hour:$minute',
+        'reroute': true,
+      });
+      if (!mounted) return;
+      final plan = (updated['plan'] as Map).cast<String, dynamic>();
+      final result = ReplanResult(
+        itineraryId: widget.itinerary.id,
+        version: 0,
+        plan: plan,
+        diff: {
+          'affected_days': [routeDay]
+        },
+      );
+      widget.onApplied?.call(result);
+      _input.clear();
+      setState(() {
+        _day = routeDay;
+        _plan = plan;
+        _result = result;
+        _draft = [];
+        _thread.clear();
+        _lighterDay = null;
+        _clarification = null;
+        _latestReply = null;
+        _messages.add(ChatMessage(fromUser: false, text: 'Day $routeDay now routes from your location.'));
+      });
+      _showUpdatedPlan();
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _restore(int version) async {
     try {
       final result = await context.read<AppState>().api.restoreVersion(widget.itinerary.id, version);
       if (mounted) {
         widget.onApplied?.call(result);
-        Navigator.of(context).pop();
+        setState(() {
+          _plan = result.plan;
+          _result = result;
+          _day = _day.clamp(1, (_plan['days'] as List).length);
+          _draft = [];
+          _thread.clear();
+          _clarification = null;
+          _lighterDay = null;
+          _latestReply = null;
+        });
+        _showUpdatedPlan();
+        unawaited(_loadVersions());
+        unawaited(_loadSuggestions());
       }
     } catch (e) {
       if (mounted) showError(context, e);
@@ -267,42 +368,6 @@ class _ReplanScreenState extends State<ReplanScreen> {
               const SizedBox(height: 8),
               const Text('Choose a stop below or describe a change. Youâ€™ll see a preview before anything is saved.'),
               const SizedBox(height: 12),
-              if (days.length > 1) ...[
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final day in days)
-                      ChoiceChip(
-                        label: Text('Day ${day.day}'),
-                        selected: _day == day.day,
-                        onSelected: _busy ? null : (_) => setState(() => _day = day.day),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-              ],
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final stop in upcoming)
-                    ActionChip(
-                      label: Text('Remove ${stop.name}'),
-                      onPressed: _busy ? null : () => _input.text = 'Remove stop ${stop.id} on day $_day',
-                    ),
-                  if (days.length > 1 && _day == days.last.day)
-                    ActionChip(
-                      label: Text('Remove Day $_day'),
-                      onPressed: _busy ? null : () => _input.text = 'Remove day $_day',
-                    ),
-                  if (upcoming.isNotEmpty)
-                    ActionChip(
-                      label: Text('Clear Day $_day stops'),
-                      onPressed: _busy ? null : () => _input.text = 'Clear stops on day $_day',
-                    ),
-                ],
-              ),
-              const SizedBox(height: 16),
               if (_latestReply case final reply?) ...[
                 Text(reply.text),
                 const SizedBox(height: 12),
@@ -356,17 +421,86 @@ class _ReplanScreenState extends State<ReplanScreen> {
               if (_result != null) ...[
                 const SizedBox(height: 20),
                 Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.check_circle_outline),
-                    title: Text('Version ${_result!.version} created'),
-                    subtitle: Text(
-                      (_result!.diff['removed_days'] as List? ?? []).isNotEmpty
-                          ? 'Trip days: ${(_result!.plan['days'] as List).length}'
-                          : 'Affected days: ${(_result!.diff['affected_days'] as List? ?? []).join(', ')}',
-                    ),
+                  key: _updatedPlan,
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.check_circle_outline),
+                        title: const Text('Updated itinerary'),
+                        trailing: _result!.version == 0 ? null : Text('Version ${_result!.version} created'),
+                        subtitle: Text(
+                          (_result!.diff['removed_days'] as List? ?? []).isNotEmpty
+                              ? 'Trip days: ${(_result!.plan['days'] as List).length}'
+                              : 'Affected days: ${(_result!.diff['affected_days'] as List? ?? []).join(', ')}',
+                        ),
+                      ),
+                      if (activeDay != null) ...[
+                        ListTile(
+                          title: Text('Day ${activeDay.day}'),
+                          subtitle: Text(activeDay.stops.isEmpty ? 'No stops scheduled' : ''),
+                        ),
+                        for (final stop in activeDay.stops)
+                          ListTile(
+                            dense: true,
+                            leading: Icon(locked.contains(stop.id) ? Icons.check_circle_outline : Icons.place_outlined),
+                            title: Text(stop.name),
+                            trailing: Text(stop.start),
+                          ),
+                        if (activeDay.routeUrl.isNotEmpty)
+                          TextButton.icon(
+                            onPressed: () =>
+                                launchUrl(Uri.parse(activeDay.routeUrl), mode: LaunchMode.externalApplication),
+                            icon: const Icon(Icons.directions_outlined),
+                            label: const Text('Open updated route'),
+                          ),
+                      ],
+                    ],
                   ),
                 ),
               ],
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: _busy || activeDay == null ? null : () => _shareLocation(),
+                icon: const Icon(Icons.my_location),
+                label: const Text('Share current location'),
+              ),
+              const SizedBox(height: 8),
+              if (days.length > 1) ...[
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final day in days)
+                      ChoiceChip(
+                        label: Text('Day ${day.day}'),
+                        selected: _day == day.day,
+                        onSelected: _busy ? null : (_) => setState(() => _day = day.day),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ],
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final stop in upcoming)
+                    ActionChip(
+                      label: Text('Remove ${stop.name}'),
+                      onPressed: _busy ? null : () => _input.text = 'Remove stop ${stop.id} on day $_day',
+                    ),
+                  if (days.length > 1 && _day == days.last.day)
+                    ActionChip(
+                      label: Text('Remove Day $_day'),
+                      onPressed: _busy ? null : () => _input.text = 'Remove day $_day',
+                    ),
+                  if (upcoming.isNotEmpty)
+                    ActionChip(
+                      label: Text('Clear Day $_day stops'),
+                      onPressed: _busy ? null : () => _input.text = 'Clear stops on day $_day',
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
               if (_messages.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 const Text('Conversation', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),

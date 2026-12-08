@@ -184,6 +184,7 @@ class ApiClient {
     String text, {
     required List<ChatMessage> messages,
     Map<String, dynamic>? lighterDay,
+    int? selectedDay,
     required List<Map<String, dynamic>> draft,
   }) async {
     final path = '/itineraries/$id/replan';
@@ -193,6 +194,7 @@ class ApiClient {
         'messages': [
           for (final message in messages) {'role': message.fromUser ? 'user' : 'assistant', 'text': message.text},
         ],
+        if (selectedDay != null) 'selected_day': selectedDay,
         if (lighterDay != null) 'lighter_day': lighterDay,
         if (draft.isNotEmpty) 'draft': draft,
       }) as Map<String, dynamic>;
