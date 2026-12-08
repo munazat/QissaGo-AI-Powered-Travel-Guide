@@ -34,6 +34,9 @@ def travel_counted(prefs: TripPreferences) -> bool:
 
 def floor(prefs: TripPreferences, cat: Catalog, count_travel: bool | None = None) -> int:
     """Lowest sensible total for the trip, with the same lines as the plan total."""
+    counted = travel_counted(prefs) if count_travel is None else count_travel
+    if len(prefs.multi) > 1 and not prefs.multi_missing():
+        return _multi_floor(prefs, cat, counted)
     home = prefs.home_city if prefs.include_travel is not False else None
     return costs.minimum_trip_cost(
         cat.cities[prefs.city],
@@ -48,6 +51,38 @@ def floor(prefs: TripPreferences, cat: Catalog, count_travel: bool | None = None
         fuel_type=prefs.fuel_type or "petrol",
         count_food=prefs.include_food is not False,
     )
+
+
+def _multi_floor(prefs: TripPreferences, cat: Catalog, counted: bool) -> int:
+    """Every city's own minimum, the nights before moving on, and the drives between them."""
+    size, fuel, total = prefs.size(), prefs.fuel_type or "petrol", 0
+    sleeps = "no_stay" not in prefs.needs and prefs.include_stay is not False and prefs.budget_scope != "places_food"
+    for index, c in enumerate(prefs.multi):
+        city = cat.cities[c.city]
+        total += costs.minimum_trip_cost(
+            city,
+            c.days,
+            size,
+            "no_stay" in prefs.needs,
+            None,
+            prefs.travel_mode,
+            prefs.budget_scope,
+            count_stay=prefs.include_stay is not False,
+            count_travel=counted,
+            fuel_type=fuel,
+            count_food=prefs.include_food is not False,
+        )
+        if sleeps and index < len(prefs.multi) - 1:
+            total += costs.hotel_rate(city, "budget") * costs.rooms(size)
+    if counted:
+        route = [c.city for c in prefs.multi]
+        stops = [prefs.home_city, *route, prefs.end_city or prefs.home_city]
+        total += sum(
+            costs.one_way_cost(a, b, size, prefs.travel_mode, fuel)
+            for a, b in zip(stops, stops[1:], strict=False)
+            if a and b and a != b
+        )
+    return int(total)
 
 
 def trip_cost(prefs: TripPreferences, cat: Catalog, mode: str | None = None) -> int:
@@ -116,6 +151,10 @@ def ask(field_name: str, prefs: TripPreferences, cat: Catalog) -> Question:
     return Question("", "Anything else?", [])
 
 
+def _places(prefs: TripPreferences, cat: Catalog) -> str:
+    return " and ".join(cat.cities[c.city]["name"] for c in prefs.multi) or cat.cities[prefs.city]["name"]
+
+
 def check_conflicts(prefs: TripPreferences, cat: Catalog, today: dt.date) -> Question | None:
     """Contradictions are fixed before anything else. The bad value is cleared."""
     if prefs.city in cat.cities and not cat.pois(prefs.city):
@@ -146,7 +185,7 @@ def check_conflicts(prefs: TripPreferences, cat: Catalog, today: dt.date) -> Que
             return Question(
                 "budget",
                 f"For {prefs.size()} {'person' if prefs.size() == 1 else 'people'} over {prefs.days} "
-                f"{'day' if prefs.days == 1 else 'days'} in {cat.cities[prefs.city]['name']}, "
+                f"{'day' if prefs.days == 1 else 'days'} in {_places(prefs, cat)}, "
                 f"the minimum is about {money(low)}. What budget should I use?",
                 [money(low), money(costs.round_up(int(low * 1.5))), "Fewer days"],
             )

@@ -10,8 +10,9 @@ from concurrent.futures import ThreadPoolExecutor
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.agents.intake.clarifier import floor
 from app.agents.multi_city import add_journey, check_time_for_places, run_multi
-from app.agents.orchestrator import Orchestrator, distinct_routes, option_label, viable_options
+from app.agents.orchestrator import Orchestrator, distinct_routes, option_label, plan_for_budget
 from app.core.config import get_settings
 from app.db.models import AgentRun, ChatSession, City, Itinerary, User
 from app.db.session import get_db
@@ -114,15 +115,14 @@ def generate(
     city_name = " + ".join(cat.cities[c.city]["name"] for c in prefs.multi) or cat.cities[prefs.city]["name"]
     try:
         if len(prefs.multi) >= 2:
-            result = run_multi(prefs, cat)
-            result["plans"] = viable_options(result["plans"], prefs.budget)
+            result = plan_for_budget(prefs, lambda p: run_multi(p, cat), floor(prefs, cat))
+            check_time_for_places(result["plans"])
             with ThreadPoolExecutor(max_workers=1) as pool:
                 media = pool.submit(wiki_fill.fill_plans, result["plans"])
                 add_text(result["plans"], city_name, overview_model)
                 media.result()
         else:
-            result = Orchestrator().run(prefs, cat)
-            result["plans"] = viable_options(result["plans"], prefs.budget)
+            result = plan_for_budget(prefs, lambda p: Orchestrator().run(p, cat), floor(prefs, cat))
             add_journey(result["plans"], prefs, cat)
             check_time_for_places(result["plans"])
             # the model writes the overviews while hotels, food and missing photos are looked up

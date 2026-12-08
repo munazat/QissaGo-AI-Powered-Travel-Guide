@@ -280,3 +280,51 @@ def test_running_late_drops_only_what_no_longer_fits(client, auth, trip):
     made, root = trip
     preview = _chat_preview(client, auth, root, "we are running 2 hours late")
     assert len(stops(made["plan"])) - len(stops(preview["plan"])) <= 1
+
+
+# ----------------------------------------------------------------- the chat's minimum must be plannable
+TWO_CITIES = dict(
+    city="islamabad",
+    days=4,
+    group_type="family",
+    group_size=3,
+    travel_mode="car",
+    pace="packed",
+    interests=["adventure"],
+    multi=[{"city": "islamabad", "days": 2}, {"city": "murree", "days": 2}],
+)
+
+
+@pytest.mark.parametrize("tier", ["budget", "mid", "luxury"])
+@pytest.mark.parametrize("extra", [0, 10_000, 45_000, 120_000])
+def test_a_budget_the_chat_accepts_always_gives_a_plan(client, auth, catalog, tier, extra):
+    from app.agents import costs
+    from app.agents.intake.clarifier import floor
+    from app.schemas.preferences import TripPreferences
+
+    start = (dt.date.today() + dt.timedelta(days=3)).isoformat()
+    asked = {**TWO_CITIES, "start_date": start, "hotel_tier": tier, "budget": 1}
+    budget = costs.round_up(floor(TripPreferences(**asked), catalog)) + extra
+    response = client.post(
+        "/api/v1/itineraries/generate", headers=auth, json={"preferences": {**asked, "budget": budget}}
+    )
+    assert response.status_code == 200, response.text
+    for option in response.json()["itineraries"]:
+        totals, notes = option["plan"]["totals"], option["plan"].get("fit_notes", [])
+        assert totals["within"] or any("over your budget" in note for note in notes)
+
+
+@pytest.mark.parametrize(
+    "city, days, size, mode", [("kalam", 5, 1, "car"), ("bahawalpur", 3, 1, "taxi"), ("bahawalpur", 1, 3, "taxi")]
+)
+def test_the_quoted_minimum_works_where_jeeps_or_long_drives_cost_more(client, auth, catalog, city, days, size, mode):
+    from app.agents import costs
+    from app.agents.intake.clarifier import floor
+    from app.schemas.preferences import TripPreferences
+
+    start = (dt.date.today() + dt.timedelta(days=3)).isoformat()
+    asked = dict(city=city, days=days, group_size=size, group_type="solo" if size == 1 else "family")
+    asked.update(travel_mode=mode, start_date=start, hotel_tier="mid", budget=1)
+    asked["budget"] = costs.round_up(floor(TripPreferences(**asked), catalog))
+    response = client.post("/api/v1/itineraries/generate", headers=auth, json={"preferences": asked})
+    assert response.status_code == 200, response.text

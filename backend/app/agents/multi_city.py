@@ -70,12 +70,16 @@ def check_time_for_places(plans: list[dict]) -> None:
     """Refuse a trip that is all driving, with the reason, instead of showing an empty plan."""
     if not plans:
         return
-    long = [h for h in plans[0]["plan"].get("route", []) if h["minutes"] > VERY_LONG_DRIVE_MIN]
+    route = plans[0]["plan"].get("route", [])
     days = len(plans[0]["plan"]["days"])
-    if long and len(long) >= days:
+    nowhere = not any(i["kind"] == "stop" for p in plans for d in p["plan"]["days"] for i in d["items"])
+    long = [h for h in route if h["minutes"] > VERY_LONG_DRIVE_MIN]
+    if route and (nowhere or (long and len(long) >= days)):
+        worst = max(route, key=lambda h: h["minutes"])
+        needed = max(4 if long else 2, days + 1)
         raise ValueError(
-            f"{long[0]['from']} to {long[0]['to']} is about {long[0]['minutes'] / 60:.0f} hours by road, so a "
-            f"{days}-day trip leaves no time to see anything. Please plan at least {max(4, days + 1)} days."
+            f"{worst['from']} to {worst['to']} is about {worst['minutes'] / 60:.0f} hours by road, so a "
+            f"{days}-day trip leaves no time to see anything. Please plan at least {needed} days."
         )
 
 
@@ -112,7 +116,31 @@ def run_multi(prefs: TripPreferences, cat: Catalog, extras: bool = True) -> dict
     total_days = sum(c.days for c in legs)
     flags = prefs.model_dump()
     pays_travel, pays_stay = counts_travel(flags), counts_stay(flags)
-    city_budget = max(0, prefs.budget - (travel if pays_travel else 0))
+    pays_meals, sleeps = counts_food(flags), pays_stay and "no_stay" not in prefs.needs
+    rooms = costs.rooms(prefs.size())
+
+    def nights_cost(tier: str) -> tuple[int, list[int]]:
+        """Transfer nights, and each city's food and hotel, for one kind of hotel."""
+        moving = sum(costs.hotel_rate(cat.cities[c.city], tier) * rooms for c in legs[:-1]) if sleeps else 0
+        per_city = [
+            (costs.meals(cat.cities[c.city], c.days, prefs.size()) if pays_meals else 0)
+            + (costs.stay(cat.cities[c.city], c.days, prefs.size(), tier) if sleeps else 0)
+            for c in legs
+        ]
+        return moving, per_city
+
+    # set money aside for the kind of hotel the budget can actually pay for
+    tiers = ["luxury", "mid", "budget"]
+    for tier in tiers[tiers.index(prefs.hotel_tier or "budget") :]:
+        transfer_nights, fixed = nights_cost(tier)
+        if transfer_nights + sum(fixed) + (travel if pays_travel else 0) <= prefs.budget:
+            break
+    city_budget = max(0, prefs.budget - (travel if pays_travel else 0) - transfer_nights)
+    spare = city_budget - sum(fixed)
+    shares = [
+        need + spare * c.days // total_days if spare >= 0 else city_budget * need // sum(fixed)
+        for c, need in zip(legs, fixed, strict=True)
+    ]
 
     results, start, look = [], prefs.start_date, Lookup()
     for index, c in enumerate(legs):
@@ -121,7 +149,7 @@ def run_multi(prefs: TripPreferences, cat: Catalog, extras: bool = True) -> dict
                 "city": c.city,
                 "days": c.days,
                 "start_date": start,
-                "budget": city_budget * c.days // total_days,
+                "budget": shares[index],
                 "home_city": None,
                 "end_city": None,
                 "multi": [],

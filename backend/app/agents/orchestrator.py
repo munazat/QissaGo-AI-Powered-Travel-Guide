@@ -118,6 +118,49 @@ def viable_options(plans: list[dict], budget: int) -> list[dict]:
     return options
 
 
+OVER_BUDGET_LIMIT = 1.25  # a plan up to this much over the budget is shown, with the amount
+TIER_NAMES = {"budget": "budget", "mid": "mid-range", "luxury": "luxury"}
+
+
+def plan_for_budget(prefs: TripPreferences, build, minimum: int) -> dict:
+    """Run build(prefs), trying cheaper hotels when the asked one does not fit. A budget the chat
+    accepts (at least `minimum`) or one close to the cost always gets a plan, saying how far over
+    it is; only a far smaller budget fails."""
+    wanted = prefs.hotel_tier
+    tiers = [wanted]
+    if wanted in ("mid", "luxury") and "no_stay" not in prefs.needs and prefs.budget_scope != "places_food":
+        order = list(TIER_NAMES)
+        tiers += reversed(order[: order.index(wanted)])
+    for tier in tiers:
+        result = build(prefs.model_copy(update={"hotel_tier": tier}))
+        if any(p["plan"]["totals"]["within"] for p in result["plans"]):
+            result["plans"] = viable_options(result["plans"], prefs.budget)
+            if tier != wanted:
+                _add_note(
+                    result["plans"],
+                    f"A {TIER_NAMES[wanted]} hotel does not fit Rs {prefs.budget:,}, "
+                    f"so a {TIER_NAMES[tier]} hotel is used.",
+                )
+            return result
+    closest = min(result["plans"], key=lambda p: p["plan"]["totals"]["total"])
+    total = closest["plan"]["totals"]["total"]
+    if prefs.budget < minimum and total > prefs.budget * OVER_BUDGET_LIMIT:
+        viable_options(result["plans"], prefs.budget)  # raises, naming the lowest estimate
+    closest["label"] = option_label(0, closest["variant"])
+    closest["plan"].pop("plans_note", None)
+    _add_note(
+        [closest],
+        f"The cheapest version of this trip is about Rs {total:,}, Rs {total - prefs.budget:,} over your budget.",
+    )
+    result["plans"] = [closest]
+    return result
+
+
+def _add_note(plans: list[dict], note: str) -> None:
+    for p in plans:
+        p["plan"]["fit_notes"] = [note, *p["plan"].get("fit_notes", [])]
+
+
 class Orchestrator:
     name = "Orchestrator Agent"
 
