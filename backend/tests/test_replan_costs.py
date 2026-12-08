@@ -34,11 +34,11 @@ def test_place_requests_are_not_cost_changes():
     assert parse_changes("do not include Lahore Fort")[0].kind == ChangeKind.REMOVE
 
 
-def test_unclear_request_gives_examples():
+def test_unclear_request_does_not_prescribe_exact_wording():
     with pytest.raises(UnsupportedReplanWording) as err:
         parse_changes("make it nicer somehow")
     assert str(err.value) == NOT_UNDERSTOOD
-    assert '"Remove Lahore Fort"' in NOT_UNDERSTOOD and '"Do not include fuel"' in NOT_UNDERSTOOD
+    assert "itinerary hasn’t changed" in NOT_UNDERSTOOD
 
 
 def _road_trip(client, auth) -> dict:
@@ -103,9 +103,12 @@ def test_remove_travel_cost(client, auth):
     assert _stop_ids(preview["plan"]) == _stop_ids(it["plan"])
 
 
-def test_unclear_replan_says_what_to_try(client, auth):
+def test_unclear_replan_leaves_the_saved_itinerary_untouched(client, auth):
     it = _road_trip(client, auth)
     r = client.post(
         f"{API}/itineraries/{it['id']}/replan/preview", headers=auth, json={"request_text": "make it nicer somehow"}
     )
-    assert r.status_code == 400 and "Try:" in str(r.json()["detail"])
+    assert r.status_code == 400
+    assert r.json()["detail"] == NOT_UNDERSTOOD
+    saved = client.get(f"{API}/itineraries/{it['id']}", headers=auth)
+    assert _stop_ids(saved.json()["plan"]) == _stop_ids(it["plan"])

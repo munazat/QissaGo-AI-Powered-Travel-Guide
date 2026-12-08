@@ -8,12 +8,14 @@ import datetime as dt
 from app.schemas.preferences import TripPreferences
 from app.services import distances
 from app.services.catalog import Catalog
+from app.services.geo import directions_link
 from app.services.plan_extras import Lookup, add_extras
 
 from . import costs
 from .base import hm_to_min, min_to_hm
 from .budget import counts_food, counts_stay, counts_travel
 from .destination import VARIANTS
+from .intake.agent import start_point
 from .orchestrator import Orchestrator
 from .scheduling import DEPART
 
@@ -58,9 +60,20 @@ def travel_item(h: dict) -> dict:
     }
 
 
+def _ground_departure(day: dict, item: dict, origin: dict | None) -> None:
+    if origin is None:
+        return
+    point = origin["lat"], origin["lon"]
+    day["journey_origin"] = list(point)
+    item["title"] = f"Your location to {item['title'].split(' to ', 1)[-1]}"
+    points = [(stop["lat"], stop["lon"]) for stop in day["items"] if stop["kind"] in ("start", "stop", "return")]
+    day["route_url"] = directions_link([point, *points])
+
+
 def run_multi(prefs: TripPreferences, cat: Catalog, extras: bool = True) -> dict:
     legs = prefs.multi
     into, back = hops(prefs)
+    departure = start_point(prefs.model_copy(update={"city": into[0][0]}), cat) if into[0] else None
     arrive = [hop_info(*h, cat, prefs) if h else None for h in into]
     infos = [h for h in arrive if h] + ([hop_info(*back, cat, prefs)] if back else [])
     travel = sum(h["cost"] for h in infos)
@@ -104,7 +117,10 @@ def run_multi(prefs: TripPreferences, cat: Catalog, extras: bool = True) -> dict
             for j, d in enumerate(plan["plan"]["days"]):
                 day = {**d, "day": len(days) + 1, "city": cat.cities[c.city]["name"]}
                 if j == 0 and hop:
-                    day["items"] = [travel_item(hop), *d["items"]]
+                    item = travel_item(hop)
+                    day["items"] = [item, *d["items"]]
+                    if i == 0:
+                        _ground_departure(day, item, departure)
                 days.append(day)
             rows = [{**row, "day": row["day"] + len(per_day)} for row in t["per_day"]]
             if i < len(results) - 1 and "no_stay" not in prefs.needs and pays_stay:
@@ -178,6 +194,7 @@ def add_journey(plans: list[dict], prefs: TripPreferences, cat: Catalog) -> None
         return
     if prefs.include_travel is False:
         return
+    departure = start_point(prefs.model_copy(update={"city": home}), cat)
     there, back = hop_info(home, city, cat, prefs), hop_info(city, home, cat, prefs)
     for p in plans:
         days = p["plan"]["days"]
@@ -185,10 +202,11 @@ def add_journey(plans: list[dict], prefs: TripPreferences, cat: Catalog) -> None
             continue
         out = travel_item(there)
         out["start"], out["end"] = min_to_hm(DEPART), min_to_hm(DEPART + there["minutes"])
-        home_trip = travel_item(back)
+        home_trip = {**travel_item(back), "journey_return": True}
         ends = [hm_to_min(i["end"]) for i in days[-1]["items"] if i.get("end")]
         leave = max(ends) if ends else (hm_to_min(out["end"]) if len(days) == 1 else DEPART)
         home_trip["start"], home_trip["end"] = min_to_hm(leave), min_to_hm(leave + back["minutes"])
         days[0]["items"] = [out, *days[0]["items"]]
+        _ground_departure(days[0], out, departure)
         days[-1]["items"] = [*days[-1]["items"], home_trip]
         p["plan"]["route"] = [there, back]

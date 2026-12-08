@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import re
+import unicodedata
+from difflib import SequenceMatcher
 
 from app.agents.base import hm_to_min, min_to_hm
-from app.agents.costs import cars
+from app.agents.costs import cars, local_rate
 from app.agents.intake.agent import IN_CITY_KM
 from app.agents.scheduling import DAY_LIMIT, add_ends, layout_day, order_day
 from app.services.catalog import Catalog
@@ -12,7 +15,7 @@ from app.services.geo import directions_link, google_maps_link, haversine_km, os
 from app.services.plan_extras import add_dinner, lunch_from_free_time
 from app.services.plan_text import directions
 
-from .contracts import ChangeKind, ChangeRequest, ReplanChoice, ReplanClarification, ReplanDiff
+from .contracts import ChangeKind, ChangeRequest, ReplanChoice, ReplanClarification, ReplanDiff, StopLookupError
 
 
 def apply_change(
@@ -28,6 +31,7 @@ def apply_change(
     removed: list[str] = []
     removed_days: list[int] = []
     visited: list[str] = []
+    skipped: list[str] = []
     moved: list[str] = []
     budget_amount: int | None = None
     context: dict[str, str | int | float | bool] = {}
@@ -62,33 +66,66 @@ def apply_change(
             execution["fatigue"] = "high"
     elif change.kind == ChangeKind.START_LATER:
         day_index = _index(change.day or 1, days)
-        _shift_day(days[day_index], change.minutes, completed)
+        day = days[day_index]
+        delay = change.minutes
+        if change.start_time is not None:
+            first = next((item for item in day["items"] if item.get("start")), None)
+            if first is None:
+                raise ValueError("This day has no scheduled start time.")
+            if any(item.get("id") in completed for item in day["items"]):
+                raise ValueError("This day has recorded progress. Delay the upcoming items by a duration instead.")
+            delay = hm_to_min(change.start_time) - hm_to_min(first["start"])
+            if delay < 0:
+                raise ValueError(f"This day already starts later than {change.start_time}. Choose a later start time.")
+        if delay:
+            _shift_day(day, delay, completed)
         affected.add(change.day or 1)
-    elif change.kind == ChangeKind.MARK_VISITED:
+    elif change.kind in (ChangeKind.MARK_VISITED, ChangeKind.MARK_SKIPPED):
         source_index, item = _find_stop(days, change)
         if item is None:
-            raise ValueError(f"Stop '{change.place_id}' was not found in this itinerary.")
-        completed_ids = set(execution.get("completed_stop_ids", []))
-        completed_ids.add(item["id"])
-        execution["completed_stop_ids"] = sorted(completed_ids)
+            raise StopLookupError(f"Stop '{change.place_id}' was not found in this itinerary.")
+        visiting = change.kind == ChangeKind.MARK_VISITED
+        state = "completed_stop_ids" if visiting else "skipped_stop_ids"
+        other = "skipped_stop_ids" if visiting else "completed_stop_ids"
+        execution[state] = sorted(set(execution.get(state, [])) | {item["id"]})
+        if other in execution:
+            execution[other] = [stop for stop in execution[other] if stop != item["id"]]
         affected.add(source_index + 1)
-        visited.append(item["name"])
+        (visited if visiting else skipped).append(item["name"])
     elif change.kind == ChangeKind.SHORTEN_TRIP:
-        if change.day is not None and change.day != len(days):
-            raise ValueError(
-                f"Only the last day can be removed individually. Use 'shorten the trip to N days' to keep the first N days, or clear stops on Day {change.day}."
-            )
         keep = change.days_to_keep if change.days_to_keep is not None else len(days) - 1
+        index = _index(change.day, days) if change.day is not None else keep
+        middle = index < keep
+        if middle and len(prefs.get("multi") or []) > 1:
+            raise ValueError(
+                "Removing this day would change the city transfers. You can remove the final day or clear this day's upcoming stops."
+            )
         if not 1 <= keep < len(days):
             raise ValueError(f"Choose a shorter trip with at least one day. This trip has {len(days)} day(s).")
         earlier_legs = sum(leg["days"] for leg in (prefs.get("multi") or [])[:-1])
         if keep <= earlier_legs:
             raise ValueError("Keep at least one day in the final city when shortening a multi-city trip.")
-        if any(item["id"] in completed for day in days[keep:] for item in day["items"] if item["kind"] == "stop"):
-            raise ValueError("A day with recorded progress cannot be removed.")
-        removed_days = [day["day"] for day in days[keep:]]
-        del days[keep:]
-        if (execution.get("day") or 0) > keep:
+        if any(item["id"] in completed for day in days[index:] for item in day["items"] if item["kind"] == "stop"):
+            raise ValueError("A day with recorded progress cannot be removed or moved to another date.")
+        if middle:
+            removed_days = [days[index]["day"]]
+            date = dt.date.fromisoformat(days[index]["date"])
+            inbound = [
+                item for item in days[index]["items"] if item["kind"] == "travel" and not item.get("journey_return")
+            ]
+            origin = days[index].get("journey_origin")
+            del days[index]
+            for offset, day in enumerate(days[index:]):
+                new_date = date + dt.timedelta(days=offset)
+                day.update(day=index + offset + 1, date=new_date.isoformat(), weekday=new_date.strftime("%a"))
+            if inbound:
+                days[index]["items"] = inbound + days[index]["items"]
+            if origin:
+                days[index]["journey_origin"] = origin
+        else:
+            removed_days = [day["day"] for day in days[keep:]]
+            del days[keep:]
+        if (execution.get("day") or 0) > index:
             for key in ("day", "current_lat", "current_lon", "current_time"):
                 execution.pop(key, None)
             updated["execution"] = execution
@@ -104,7 +141,7 @@ def apply_change(
     elif change.kind in (ChangeKind.REMOVE, ChangeKind.MOVE, ChangeKind.CHANGE_DAY):
         source_index, item = _find_stop(days, change, completed)
         if item is None:
-            raise ValueError(f"Stop '{change.place_id}' was not found in this itinerary.")
+            raise StopLookupError(f"Stop '{change.place_id}' was not found in this itinerary.")
         if item.get("id") in completed:
             raise ValueError("That stop is already completed and cannot be changed.")
         days[source_index]["items"].remove(item)
@@ -127,7 +164,7 @@ def apply_change(
         city_id = city_for_day(prefs, target_index + 1)
         poi = _find_poi(catalog.pois(city_id), change.place_id or "", days)
         if poi is None:
-            raise ValueError(f"Place '{change.place_id}' is not available in this city.")
+            raise StopLookupError(f"Place '{change.place_id}' is not available in this city.")
         if any(item.get("id") == poi["id"] for day in days for item in day.get("items", [])):
             raise ValueError("That place is already in the itinerary.")
         new_item = copy.deepcopy(poi)
@@ -137,9 +174,15 @@ def apply_change(
         affected.add(target_index + 1)
         added.append(poi["name"])
 
-    if change.kind != ChangeKind.START_LATER:
+    if change.kind not in (ChangeKind.START_LATER, ChangeKind.MARK_VISITED, ChangeKind.MARK_SKIPPED):
         for day_number in sorted(affected):
-            _reschedule(days[day_number - 1], prefs, catalog, execution)
+            _reschedule(
+                days[day_number - 1],
+                prefs,
+                catalog,
+                execution,
+                keep_order=change.kind in (ChangeKind.REMOVE, ChangeKind.CLEAR_STOPS),
+            )
 
     diff = ReplanDiff(
         affected_days=sorted(affected),
@@ -148,6 +191,7 @@ def apply_change(
         added=added,
         removed=removed,
         visited=visited,
+        skipped=skipped,
         moved=moved,
         budget_amount=budget_amount,
         context=context,
@@ -155,7 +199,11 @@ def apply_change(
         message=message,
     )
     updated["days"] = days
-    if change.kind in (ChangeKind.MARK_VISITED, ChangeKind.UPDATE_BUDGET, ChangeKind.UPDATE_CONTEXT) or context:
+    if (
+        change.kind
+        in (ChangeKind.MARK_VISITED, ChangeKind.MARK_SKIPPED, ChangeKind.UPDATE_BUDGET, ChangeKind.UPDATE_CONTEXT)
+        or context
+    ):
         updated["execution"] = execution
     return updated, diff
 
@@ -182,6 +230,7 @@ def apply_changes(
         combined.added.extend(diff.added)
         combined.removed.extend(diff.removed)
         combined.visited.extend(diff.visited)
+        combined.skipped.extend(diff.skipped)
         combined.moved.extend(diff.moved)
         if diff.budget_amount is not None:
             combined.budget_amount = diff.budget_amount
@@ -231,6 +280,8 @@ def _find_stop(days: list[dict], change: ChangeRequest, locked: set[str] | None 
     else:
         matches = _match_places(candidates, change.place_id or "")
         question = f"Which stop did you mean by '{change.place_id}'?"
+        if not matches:
+            matches = [entry for entry in _similar_places(candidates, query) if entry[1]["id"] not in locked]
     if len(matches) > 1:
         choices = [
             ReplanChoice(
@@ -247,19 +298,34 @@ def _find_stop(days: list[dict], change: ChangeRequest, locked: set[str] | None 
 
 
 def _clean_place(value: str) -> str:
-    return " ".join(value.lower().replace("-", " ").replace("’", "'").split()).removeprefix("the ").strip(".")
+    plain = unicodedata.normalize("NFKD", value.casefold())
+    plain = "".join(c for c in plain if not unicodedata.combining(c))
+    return " ".join(re.findall(r"[^\W_]+", plain)).removeprefix("the ")
 
 
 def _match_places(candidates: list[tuple[int, dict]], place_id: str) -> list[tuple[int, dict]]:
     query = _clean_place(place_id)
     if not query:
         return []
-    if exact_id := [entry for entry in candidates if entry[1].get("id") == place_id]:
+    if exact_id := [entry for entry in candidates if entry[1].get("id", "").casefold() == place_id.casefold()]:
         return exact_id
     named = [(entry, _clean_place(entry[1]["name"])) for entry in candidates]
     return [entry for entry, name in named if name == query] or [
         entry for entry, name in named if f" {query} " in f" {name} "
     ]
+
+
+def _similar_places(candidates: list[tuple[int, dict]], query: str) -> list[tuple[int, dict]]:
+    if len(query) < 4:
+        return []
+    scored = []
+    for entry in candidates:
+        name = _clean_place(entry[1]["name"])
+        score = max(SequenceMatcher(None, query, form).ratio() for form in [name, *name.split()])
+        if score >= 0.78:
+            scored.append((score, entry))
+    best = max((score for score, _ in scored), default=0)
+    return [entry for score, entry in scored if best - score < 0.08]
 
 
 def _find_poi(pois: list[dict], query: str, days: list[dict]) -> dict | None:
@@ -287,7 +353,8 @@ def _find_poi(pois: list[dict], query: str, days: list[dict]) -> dict | None:
             ),
             None,
         )
-    matches = _match_places(list(enumerate(pois)), query)
+    candidates = list(enumerate(pois))
+    matches = _match_places(candidates, query) or _similar_places(candidates, cleaned)
     if len(matches) > 1:
         names = ", ".join(poi["name"] for _, poi in matches)
         raise ValueError(f"Which place did you mean by '{query}'? {names}.")
@@ -329,7 +396,9 @@ def reroute_from_current_location(plan: dict, day_number: int, prefs: dict, cata
     _reschedule(day, prefs, catalog, execution)
 
 
-def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None = None) -> None:
+def _reschedule(
+    day: dict, prefs: dict, catalog: Catalog, execution: dict | None = None, *, keep_order: bool = False
+) -> None:
     execution = execution or {}
     completed = set(execution.get("completed_stop_ids", [])) | set(execution.get("skipped_stop_ids", []))
     locked = [item for item in day.get("items", []) if item.get("kind") == "stop" and item.get("id") in completed]
@@ -350,7 +419,7 @@ def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None
     shared = _current_location(execution) if execution.get("day") == day.get("day") else None
     origin = shared or endpoint("start")
     back = endpoint("return")
-    ordered = order_day(remaining, weather, origin)
+    ordered = remaining if keep_order else order_day(remaining, weather, origin)
     day_start = prefs.get("day_start", "09:00")
     if execution.get("day") == day.get("day") and execution.get("current_time"):
         day_start = max(day_start, execution["current_time"])
@@ -358,14 +427,20 @@ def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None
         day_start = min_to_hm(min(hm_to_min(day_start) + 60, DAY_LIMIT - 60))
     size = prefs.get("group_size") or prefs.get("size") or 1
     vehicles = cars(size)
+    rate = local_rate(
+        city, prefs.get("travel_mode", "bus"), prefs.get("fuel_type"), prefs.get("include_fuel") is not False
+    )
+    # Previously unpriced suggested hotel markers should not add travel charges on removal.
+    priced_origin = None if keep_order and origin and origin.get("hotel") else origin
+    priced_return = None if keep_order and back and not back.get("leg") else back
     items, dropped = layout_day(
         ordered,
         weather,
         day_start,
-        city["transport_per_km"],
+        rate,
         vehicles,
         city,
-        origin,
+        priced_origin,
     )
     if dropped:
         raise ValueError(f"These stops no longer fit the day: {', '.join(dropped)}")
@@ -378,16 +453,19 @@ def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None
                 item[key] = old[key]
         item["map_url"] = google_maps_link(item["lat"], item["lon"])
         item["osm_url"] = osm_link(item["lat"], item["lon"])
-    travel = [item for item in day.get("items", []) if item.get("kind") == "travel"]
+    travel = [item for item in day["items"] if item["kind"] == "travel" and not item.get("journey_return")]
+    return_journey = [item for item in day["items"] if item.get("journey_return")]
     if origin:
-        items = add_ends(items, origin, back, city["transport_per_km"], vehicles, city, day_start)
+        items = add_ends(items, origin, priced_return, rate, vehicles, city, day_start)
     for item in items:
         source = origin if item["kind"] == "start" else back if item["kind"] == "return" else None
         if source:
             item.update({key: source[key] for key in ("hotel", "place") if key in source})
     scheduled = {"items": items}
     meals = {
-        item["type"]: item for item in day["items"] if item.get("type") in ("lunch", "dinner") and item.get("place")
+        item["type"]: item
+        for item in day["items"]
+        if prefs.get("include_food") is not False and item.get("type") in ("lunch", "dinner") and item.get("place")
     }
     if lunch := meals.get("lunch"):
         lunch_from_free_time(scheduled)
@@ -396,15 +474,40 @@ def _reschedule(day: dict, prefs: dict, catalog: Catalog, execution: dict | None
             slot.update({key: lunch[key] for key in ("title", "place", "near", "meal_cost") if key in lunch})
     if dinner := meals.get("dinner"):
         add_dinner(scheduled, dinner["place"], size)
-    day["items"] = travel + locked + items
+    day["items"] = travel + locked + items + return_journey
     points = [(item["lat"], item["lon"]) for item in items if item["kind"] in ("start", "stop", "return")]
+    if not shared and day.get("journey_origin") and points:
+        points.insert(0, tuple(day["journey_origin"]))
     day["route_url"] = directions_link(points)
-    day["directions"] = directions({"items": travel + items})
+    day["directions"] = directions({"items": travel + items + return_journey})
     day["km"] = round(sum((item.get("leg") or {}).get("km", 0) for item in items), 1)
     day["travel_minutes"] = sum((item.get("leg") or {}).get("minutes", 0) for item in items)
     day["stops"] = len(locked) + sum(item["kind"] == "stop" for item in items)
     date = dt.date.fromisoformat(day["date"])
     day["weekday"] = date.strftime("%a")
+
+
+def restore_journey_end(previous: dict, next_plan: dict) -> None:
+    last = previous["days"][-1]
+    returning = next((item for item in last["items"] if item.get("journey_return")), None)
+    route = previous.get("route", [])
+    if returning is None and len(route) == 2 and route[0].get("from") == route[1].get("to"):
+        item = last["items"][-1] if last["items"] else {}
+        if item.get("kind") == "travel" and item.get("title") == f"{route[1]['from']} to {route[1]['to']}":
+            returning = item
+    if returning:
+        day = next_plan["days"][-1]
+        if not any(item.get("journey_return") for item in day["items"]):
+            day["items"] = [
+                item
+                for item in day["items"]
+                if not (item.get("kind") == "travel" and item.get("title") == returning.get("title"))
+            ]
+            home = {**returning, "journey_return": True}
+            end = max((hm_to_min(item["end"]) for item in day["items"] if item.get("end")), default=9 * 60)
+            home.update(start=min_to_hm(end), end=min_to_hm(end + home["leg"]["minutes"]))
+            day["items"].append(home)
+            day["directions"] = directions(day)
 
 
 def _current_location(execution: dict) -> dict | None:

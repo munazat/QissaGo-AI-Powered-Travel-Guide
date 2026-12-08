@@ -54,13 +54,15 @@ def _grounded(change: ChangeRequest, days: dict[int, dict]) -> bool:
         return False
     if change.kind == ChangeKind.UPDATE_BUDGET:
         return change.budget_amount is not None
+    if change.kind == ChangeKind.SHORTEN_TRIP:
+        return change.day in days or (change.days_to_keep is not None and 1 <= change.days_to_keep < len(days))
     if change.day not in days:
         return False
-    if change.kind == ChangeKind.START_LATER:
+    if change.kind in (ChangeKind.START_LATER, ChangeKind.CLEAR_STOPS):
         return True
     day = days[change.day]
     if change.kind == ChangeKind.ADD:
         return change.place_id in day["available"]
-    if change.kind in (ChangeKind.REMOVE, ChangeKind.MARK_VISITED, ChangeKind.MOVE):
+    if change.kind in (ChangeKind.REMOVE, ChangeKind.MARK_VISITED, ChangeKind.MARK_SKIPPED, ChangeKind.MOVE):
         return change.place_id in day["scheduled"] and (change.kind != ChangeKind.MOVE or change.target_day in days)
     return False

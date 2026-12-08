@@ -46,11 +46,13 @@ class LighterDay(BaseModel):
 class ReplanChatBody(BaseModel):
     request_text: str = Field(min_length=1, max_length=1000)
     messages: list[ReplanChatMessage] = Field(default_factory=list, max_length=6)
+    selected_day: int | None = Field(default=None, ge=1, le=31)
     lighter_day: LighterDay | None = None
     draft: list[ChangeRequest] = Field(default_factory=list, max_length=10)
 
 
 class ReplanChatResponse(BaseModel):
+    share_location_day: int | None = None
     message: str | None = None
     choices: list[ReplanChoice] = Field(default_factory=list)
     lighter_day: LighterDay | None = None

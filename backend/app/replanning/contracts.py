@@ -11,6 +11,7 @@ class ChangeKind(StrEnum):
     CLEAR_STOPS = "clear_stops"
     SHORTEN_TRIP = "shorten_trip"
     MARK_VISITED = "mark_visited"
+    MARK_SKIPPED = "mark_skipped"
     UPDATE_BUDGET = "update_budget"
     UPDATE_CONTEXT = "update_context"
     MOVE = "move"
@@ -26,6 +27,7 @@ class ChangeRequest(BaseModel):
     target_day: int | None = Field(default=None, ge=1, le=31)
     days_to_keep: int | None = Field(default=None, ge=1, le=31)
     minutes: int = Field(default=60, ge=15, le=240)
+    start_time: str | None = Field(default=None, pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
     budget_amount: int | None = Field(default=None, ge=0)
     context: dict[str, str | int | float | bool] = Field(default_factory=dict)
 
@@ -36,6 +38,7 @@ class ChangeRequest(BaseModel):
             in (
                 ChangeKind.ADD,
                 ChangeKind.MARK_VISITED,
+                ChangeKind.MARK_SKIPPED,
                 ChangeKind.MOVE,
                 ChangeKind.CHANGE_DAY,
             )
@@ -65,6 +68,10 @@ class ReplanChoice(ChangeSet):
     label: str
 
 
+class StopLookupError(ValueError):
+    """The requested stop could not be located."""
+
+
 class ReplanClarification(ValueError):
     def __init__(self, message: str, choices: list[ReplanChoice]):
         super().__init__(message)
@@ -83,6 +90,9 @@ class ReplanDiff(BaseModel):
     added: list[str] = Field(default_factory=list)
     removed: list[str] = Field(default_factory=list)
     visited: list[str] = Field(default_factory=list)
+    skipped: list[str] = Field(default_factory=list)
+    cost_before: int | None = None
+    cost_after: int | None = None
     moved: list[str] = Field(default_factory=list)
     budget_amount: int | None = None
     context: dict[str, str | int | float | bool] = Field(default_factory=dict)

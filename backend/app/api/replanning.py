@@ -2,22 +2,24 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import re
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.agents import costs
-from app.agents.budget import counts_stay, counts_travel, jeep_days, per_day, trip_totals
+from app.agents.budget import counts_food, counts_stay, counts_travel, jeep_days, per_day, trip_totals
 from app.agents.intake.agent import PACE
 from app.agents.multi_city import SUM_KEYS
 from app.agents.orchestrator import plan_stats
 from app.db.models import Itinerary, ItineraryVersion, ReplanRequest, User
 from app.db.session import get_db
-from app.replanning.contracts import ReplanClarification, ReplanDiff
-from app.replanning.conversation import follow_up, lighten_day
+from app.replanning.contracts import ReplanClarification, ReplanDiff, StopLookupError
+from app.replanning.conversation import contextual_text, conversational_reply, follow_up, lighten_day
 from app.replanning.interpretation import interpret_changes
-from app.replanning.parser import UnsupportedReplanWording, parse_changes
-from app.replanning.service import apply_changes, city_for_day, reroute_from_current_location
+from app.replanning.parser import UnsupportedReplanWording, _normalise, parse_changes
+from app.replanning.service import apply_changes, city_for_day, reroute_from_current_location, restore_journey_end
+from app.schemas.preferences import TripPreferences
 from app.schemas.replanning import (
     ProgressBody,
     ReplanBody,
@@ -51,7 +53,11 @@ def _prefs(itinerary: Itinerary) -> dict:
     prefs = copy.deepcopy(itinerary.preferences)
     prefs["city_id"] = itinerary.city_id
     prefs["city"] = itinerary.city_id
-    prefs["size"] = prefs.get("group_size") or 1
+    prefs["size"] = (
+        TripPreferences(group_type=prefs.get("group_type"), group_size=prefs.get("group_size")).size()
+        if prefs.get("group_type")
+        else prefs.get("group_size") or 1
+    )
     prefs["days"] = itinerary.days
     prefs["day_start"] = (
         "11:00" if "late_start" in prefs.get("needs", []) else PACE.get(prefs.get("pace"), PACE["balanced"])["start"]
@@ -98,14 +104,25 @@ def _multi_city_totals(plan: dict, prefs: dict, cat: Catalog, diff: ReplanDiff) 
     travel = old["travel_to_city"]
     if not counts_stay(prefs):
         sums["stay"] = old["stay"]  # left out of the total; the day rows show no hotel
-    total = sum(v for k, v in sums.items() if k != "stay")
-    total += (sums["stay"] if counts_stay(prefs) else 0) + (travel if counts_travel(prefs) else 0)
+    food_in = counts_food(prefs)
+    not_included = dict(old.get("not_included", {}))
+    if not food_in:
+        sums["meals"] = sum(
+            costs.meals(cat.cities[city_for_day(prefs, day["day"])], 1, prefs["size"]) for day in plan["days"]
+        )
+        not_included["meals"] = sums["meals"]
+    else:
+        not_included.pop("meals", None)
+    total = sum(sums[k] for k in ("entries", "transport", "jeep"))
+    total += (sums["meals"] if food_in else 0) + (sums["stay"] if counts_stay(prefs) else 0)
+    total += travel if counts_travel(prefs) else 0
     counted = total
     return {
         **old,
         **sums,
         "jeep_days": len(jeep),
         "per_day": rebuilt,
+        "not_included": not_included,
         "total": total,
         "counted": counted,
         "budget": prefs["budget"],
@@ -127,6 +144,8 @@ def _preview(
     else:
         changes = parse_changes(body.request_text)
     next_plan, diff = apply_changes(itinerary.plan, _prefs(itinerary), changes, cat, _execution(itinerary))
+    if diff.removed_days and len(_prefs(itinerary).get("multi") or []) <= 1:
+        restore_journey_end(itinerary.plan, next_plan)
     _refresh_totals(itinerary, next_plan, diff, cat)
     if diff.removed_days or diff.removed or diff.added:
         next_plan["overview"] = template(cat.cities[itinerary.city_id]["name"], next_plan["days"])
@@ -148,14 +167,15 @@ def _refresh_totals(itinerary: Itinerary, next_plan: dict, diff: ReplanDiff, cat
         totals = trip_totals(next_plan["days"], p, next_plan.get("totals", {}).get("hotel", "budget"))
     remaining_budget = next_plan.get("execution", {}).get("remaining_budget")
     current_total = itinerary.plan.get("totals", {}).get("total", itinerary.total_cost)
-    if remaining_budget is not None and totals["total"] - current_total > remaining_budget:
+    diff.cost_before, diff.cost_after = current_total, totals["total"]
+    additional_cost = max(0, totals["total"] - current_total)
+    if remaining_budget is not None and additional_cost > remaining_budget:
         raise ValueError(
             f"That change needs Rs {totals['total'] - current_total:,}, but only Rs {remaining_budget:,} remains."
         )
-    if remaining_budget is None and not totals["within"]:
+    if remaining_budget is None and not totals["within"] and additional_cost:
         raise ValueError("That change would exceed the trip budget.")
     if remaining_budget is not None:
-        additional_cost = max(0, totals["total"] - current_total)
         totals["budget"] = remaining_budget
         totals["left"] = remaining_budget - additional_cost
         totals["remaining_budget"] = totals["left"]
@@ -268,18 +288,42 @@ def replan_chat(
 ) -> ReplanChatResponse:
     itinerary = _owned(db, itinerary_id, user)
     try:
+        prefs = _prefs(itinerary)
+        text = _normalise(body.request_text)
+        if re.search(
+            r"\b(?:from|use|share)\s+(?:my\s+)?(?:current\s+)?location\b|\bfrom where i am\b|\b(?:start|route|reroute|begin|leave)(?:\s+me)?\s+from here\b",
+            text,
+        ):
+            if re.search(r"\b(?:do not|don't|never|no longer|rather not)\b", text):
+                return ReplanChatResponse(message="I’ll keep your route as it is.")
+            if re.search(r"\b(?:remove|skip|add|move|shorten|delay|clear)\b", text):
+                return ReplanChatResponse(
+                    message="I can route the day from your location and preview itinerary edits separately. Your plan is unchanged."
+                )
+            day_match = re.search(r"\bday\s+(\d+)\b", _normalise(contextual_text(body, itinerary.plan)))
+            day = int(day_match[1]) if day_match else (body.selected_day or 1)
+            if day < 1 or day > itinerary.days:
+                raise ValueError("That day is outside this itinerary.")
+            return ReplanChatResponse(share_location_day=day)
         guided_proposal = lighten_day(body, itinerary.plan)
-        proposal = guided_proposal
-        if proposal is None:
-            try:
-                proposal = parse_changes(body.request_text)
-            except UnsupportedReplanWording:
-                proposal = follow_up(body, itinerary.plan, _prefs(itinerary), cat, model)
-        if isinstance(proposal, ReplanChatResponse):
-            return proposal
-        next_plan, diff, changes = _preview(
-            itinerary, ReplanBody(request_text=body.request_text, changes=proposal), cat
+        proposal = (
+            guided_proposal if guided_proposal is not None else conversational_reply(body, itinerary.plan, prefs, cat)
         )
+
+        def preview(edits):
+            return _preview(itinerary, ReplanBody(request_text=body.request_text, changes=edits), cat)
+
+        try:
+            if proposal is None:
+                proposal = parse_changes(contextual_text(body, itinerary.plan), selected_day=body.selected_day)
+            if isinstance(proposal, ReplanChatResponse):
+                return proposal
+            next_plan, diff, changes = preview(proposal)
+        except (UnsupportedReplanWording, StopLookupError):
+            proposal = follow_up(body, itinerary.plan, prefs, cat, model)
+            if isinstance(proposal, ReplanChatResponse):
+                return proposal
+            next_plan, diff, changes = preview(proposal)
     except ValueError as exc:
         raise _invalid_replan(exc) from exc
     return ReplanChatResponse(
@@ -346,7 +390,11 @@ def update_progress(
     if execution.get("day") != body.day:
         for key in ("current_lat", "current_lon", "current_time"):
             execution.pop(key, None)
-    execution.update(body.model_dump(exclude_none=True, exclude={"reroute"}))
+    updates = body.model_dump(exclude_none=True, exclude={"reroute"})
+    if body.reroute:
+        for field in {"completed_stop_ids", "skipped_stop_ids"} - body.model_fields_set:
+            updates.pop(field)
+    execution.update(updates)
     plan = {**itinerary.plan, "execution": execution}
     if body.reroute:
         if body.current_lat is None or body.current_lon is None:
