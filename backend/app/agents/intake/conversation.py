@@ -297,11 +297,11 @@ def handle_turn(
                 return Turn(prefs, note + q.text, q.suggestions, q.field)
             reply = note + "Here is your trip: " + summary(prefs, cat) + " Shall I create your plans?"
             return Turn(prefs, reply, ["Create plans", "Change budget", "Change dates"], "confirm", True)
-        # Keep an unanswered follow-up attached to its question. If a city such as
-        # Hyderabad is not in the current catalogue, the general preference extractor
-        # must not reinterpret that reply and mark unrelated fields as answered.
-        q = ask(awaiting, prefs, cat)
-        return Turn(prefs, "I couldn't add that city yet. " + q.text, q.suggestions, q.field)
+        if awaiting == "more_cities":
+            # Keep an unrecognized city attached to this question. The general
+            # preference extractor must not mark unrelated fields as answered.
+            q = ask(awaiting, prefs, cat)
+            return Turn(prefs, "I couldn't add that city yet. " + q.text, q.suggestions, q.field)
     if text and text.strip():
         found = extract(text, cat, today, llm, awaiting, prefs.city)
         if awaiting == "food_pref":
