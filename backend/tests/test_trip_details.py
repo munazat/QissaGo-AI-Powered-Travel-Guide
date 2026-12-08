@@ -37,6 +37,16 @@ def test_taxi_costs_more_than_bus_for_two():
     assert taxi > bus > 0
 
 
+@pytest.mark.parametrize("people,vehicles", [(1, 1), (4, 1), (5, 2), (6, 2), (8, 2), (9, 3)])
+def test_taxi_cost_is_shared_by_group_and_scales_by_four_seat_vehicle(people, vehicles, monkeypatch):
+    monkeypatch.setattr(costs.distances, "road_km", lambda _home, _destination: 100)
+
+    fare = costs.travel_to_city("islamabad", "lahore", people, "taxi", 50)
+
+    assert costs.cars(people) == vehicles
+    assert fare == 10_000 * vehicles
+
+
 def test_chosen_hotel_tier_used_by_every_plan(catalog):
     result = run(catalog, hotel_tier="luxury", budget=600_000)
     assert {p["plan"]["totals"]["hotel"] for p in result["plans"]} == {"luxury"}

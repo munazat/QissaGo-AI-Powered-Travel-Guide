@@ -32,6 +32,7 @@ LUXURY_FACTOR = 2.5  # 4-5 star hotels compared with the city's mid-range rate (
 
 
 def cars(size: int) -> int:
+    """Number of shared cars/taxis, allowing at most four travellers per vehicle."""
     return max(1, math.ceil(size / 4))
 
 
