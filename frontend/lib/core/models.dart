@@ -523,21 +523,22 @@ class Itinerary {
 
   Itinerary withPlan(Map<String, dynamic> updated) {
     final dayCount = (updated['days'] as List?)?.length ?? days;
+    final settings = (updated['trip_preferences'] as Map?)?.cast<String, dynamic>();
     return Itinerary(
       id: id,
       batchId: batchId,
-      cityId: cityId,
-      cityName: cityName,
+      cityId: settings?['city'] as String? ?? cityId,
+      cityName: updated['trip_city_name'] as String? ?? cityName,
       variant: variant,
       title: title,
       label: label,
       matchScore: matchScore,
       totalCost: (updated['totals'] as Map?)?['total'] as int? ?? totalCost,
-      startDate: startDate,
+      startDate: DateTime.tryParse(_str(settings?['start_date'])) ?? startDate,
       days: dayCount,
       saved: saved,
-      image: image,
-      preferences: {...preferences, 'days': dayCount},
+      image: updated['image'] as String? ?? image,
+      preferences: {...(settings ?? preferences), 'days': dayCount},
       plan: updated,
     );
   }
@@ -594,6 +595,7 @@ class ReplanResult {
   final Map<String, dynamic> plan;
   final Map<String, dynamic> diff;
   final List<Map<String, dynamic>> resolvedChanges;
+  final String? previewToken;
 
   ReplanResult({
     required this.itineraryId,
@@ -601,6 +603,7 @@ class ReplanResult {
     required this.plan,
     required this.diff,
     this.resolvedChanges = const [],
+    this.previewToken,
   });
 
   factory ReplanResult.fromJson(Map<String, dynamic> j) => ReplanResult(
@@ -608,6 +611,7 @@ class ReplanResult {
         version: _int(j['version']),
         plan: (j['plan'] as Map?)?.cast<String, dynamic>() ?? {},
         diff: (j['diff'] as Map?)?.cast<String, dynamic>() ?? {},
+        previewToken: j['preview_token'] as String?,
         resolvedChanges: (j['resolved_changes'] as List? ?? []).cast<Map<String, dynamic>>(),
       );
 }

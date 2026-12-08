@@ -111,12 +111,15 @@ class _ReplanScreenState extends State<ReplanScreen> {
       if (choice != null) {
         preview = await api.previewReplan(itineraryId, text, changes: choice.changes);
       } else {
+        final location = await _freshLocation();
+        if (!mounted) return;
         final reply = await api.replanChat(
           itineraryId,
           text,
           messages: recent,
           lighterDay: _lighterDay,
           selectedDay: _day,
+          location: location,
           draft: _draft,
         );
         if (!mounted) return;
@@ -148,7 +151,10 @@ class _ReplanScreenState extends State<ReplanScreen> {
       if (!mounted) return;
       _draft = preview.resolvedChanges;
       final affected = (preview.diff['affected_days'] as List? ?? []).join(', ');
+      final settings = (preview.diff['settings'] as List? ?? []);
       final changes = [
+        for (final setting in settings) setting.toString(),
+        if (preview.diff['added_days'] case final List days when days.isNotEmpty) 'Add trip days ${days.join(', ')}.',
         if (affected.isNotEmpty) 'Days to update: $affected',
         if (preview.diff['removed_days'] case final List days when days.isNotEmpty)
           'Remove trip days ${days.join(', ')}. The trip will be ${(preview.plan['days'] as List).length} day(s).',
@@ -171,7 +177,7 @@ class _ReplanScreenState extends State<ReplanScreen> {
             if (change['start_time'] case final String time)
               'Day ${change['day']} starts at $time.'
             else
-              'Day ${change['day']} starts ${change['minutes']} minutes later.',
+              'Day ${change['day']} starts ${change['minutes']} minutes ${change['earlier'] == true ? 'earlier' : 'later'}.',
         for (final change in preview.resolvedChanges) ...costChangeLines(change),
         if (preview.diff['message'] case final String note when note.isNotEmpty) note,
         'Completed stops stay locked.',
@@ -180,7 +186,22 @@ class _ReplanScreenState extends State<ReplanScreen> {
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Apply this change?'),
-          content: SingleChildScrollView(child: Text(changes.join('\n'))),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(changes.join('\n')),
+                if (settings.isNotEmpty)
+                  for (final item in (preview.plan['days'] as List? ?? []))
+                    if (item is Map<String, dynamic>) ...[
+                      const SizedBox(height: 8),
+                      Text('Day ${item['day']}  ·  ${item['date']}', style: Theme.of(context).textTheme.titleSmall),
+                      Text(PlanDay.fromJson(item).stops.map((stop) => stop.name).join(', ')),
+                    ],
+              ],
+            ),
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
             FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Apply')),
@@ -198,7 +219,8 @@ class _ReplanScreenState extends State<ReplanScreen> {
         });
         return;
       }
-      final result = await api.replan(itineraryId, text, changes: preview.resolvedChanges);
+      final result =
+          await api.replan(itineraryId, text, changes: preview.resolvedChanges, previewToken: preview.previewToken);
       onApplied?.call(result);
       if (mounted) {
         final affected = (result.diff['affected_days'] as List? ?? []).join(', ');
@@ -263,6 +285,16 @@ class _ReplanScreenState extends State<ReplanScreen> {
         unawaited(Scrollable.ensureVisible(card, duration: const Duration(milliseconds: 250)));
       }
     });
+  }
+
+  Future<Map<String, double>?> _freshLocation() async {
+    final execution = _plan['execution'] as Map?;
+    if (execution?['uses_live_location'] != true) return null;
+    final date = DateTime.now().toIso8601String().split('T').first;
+    final today = (_plan['days'] as List? ?? []).any((day) => day is Map && day['day'] == _day && day['date'] == date);
+    if (!today) return null;
+    final point = await locate().timeout(const Duration(seconds: 2), onTimeout: () => null);
+    return point == null ? null : {'lat': point.lat, 'lon': point.lon};
   }
 
   Future<void> _shareLocation({int? day}) async {

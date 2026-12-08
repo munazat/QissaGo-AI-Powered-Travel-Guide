@@ -166,9 +166,11 @@ class ApiClient {
 
   Future<void> unsave(String id) => delete('/itineraries/$id/save');
 
-  Future<ReplanResult> replan(String id, String requestText, {List<Map<String, dynamic>> changes = const []}) async =>
+  Future<ReplanResult> replan(String id, String requestText,
+          {List<Map<String, dynamic>> changes = const [], String? previewToken}) async =>
       ReplanResult.fromJson(await post('/itineraries/$id/replan', {
         'request_text': requestText,
+        if (previewToken != null) 'preview_token': previewToken,
         if (changes.isNotEmpty) 'changes': changes,
       }));
 
@@ -185,6 +187,7 @@ class ApiClient {
     required List<ChatMessage> messages,
     Map<String, dynamic>? lighterDay,
     int? selectedDay,
+    Map<String, double>? location,
     required List<Map<String, dynamic>> draft,
   }) async {
     final path = '/itineraries/$id/replan';
@@ -195,6 +198,7 @@ class ApiClient {
           for (final message in messages) {'role': message.fromUser ? 'user' : 'assistant', 'text': message.text},
         ],
         if (selectedDay != null) 'selected_day': selectedDay,
+        if (location != null) 'location': location,
         if (lighterDay != null) 'lighter_day': lighterDay,
         if (draft.isNotEmpty) 'draft': draft,
       }) as Map<String, dynamic>;
