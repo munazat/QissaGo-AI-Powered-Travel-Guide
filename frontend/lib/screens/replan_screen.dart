@@ -265,11 +265,12 @@ class _ReplanScreenState extends State<ReplanScreen> {
             _thread.addAll([message, response]);
             _messages.add(response);
           } else {
-            _error = e.toString();
-            if (e is! ApiException || e.status == 0 || e.status >= 500) {
+            final reply = e is ApiException ? e.message : e.toString();
+            final canRetry = e is! ApiException || e.status == 0 || e.status >= 500;
+            _error = canRetry ? 'Your plan is unchanged. You can retry this request.' : 'Your plan is unchanged.';
+            if (canRetry) {
               _retry = () => _submit(choice: choice, submittedText: text, retry: true);
             }
-            final reply = e is ApiException ? e.message : e.toString();
             _messages.add(ChatMessage(fromUser: false, text: reply));
           }
         });
