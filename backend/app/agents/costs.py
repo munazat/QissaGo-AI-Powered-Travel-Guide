@@ -140,6 +140,12 @@ def travel_to_city(
     return int(round(2 * km * BUS_PKR_PER_KM * size, -2))
 
 
+def one_way_cost(start: str | None, end: str | None, size: int, mode: str, rate: int, fuel: str | None) -> int:
+    if not start or not end:
+        return 0
+    return int(round(travel_to_city(start, end, size, mode, rate, fuel) / 2, -2))
+
+
 def minimum_trip_cost(
     city: dict,
     days: int,

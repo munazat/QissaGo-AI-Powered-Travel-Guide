@@ -33,6 +33,12 @@ def _travel(prefs: dict) -> int:
     if prefs.get("include_travel") is False:
         return 0
     city = prefs["city"] if isinstance(prefs["city"], dict) else {"transport_per_km": 0}
+    if end := prefs.get("end_city"):
+        here, size, mode = prefs["city_id"], prefs["size"], prefs.get("travel_mode", "bus")
+        rate, fuel = city["transport_per_km"], prefs.get("fuel_type")
+        return costs.one_way_cost(prefs.get("home_city"), here, size, mode, rate, fuel) + costs.one_way_cost(
+            here, end, size, mode, prefs.get("city_rates", {}).get(end, rate), fuel
+        )
     return costs.travel_to_city(
         prefs.get("home_city"),
         prefs["city_id"],
@@ -72,6 +78,13 @@ def jeep_days(days_out: list[dict]) -> set[int]:
 
 def travel_label(prefs: dict) -> str:
     """Plain label for the road trip line, e.g. "Fuel, Islamabad to Bahawalpur and back (1,244 km)"."""
+    if prefs.get("end_city") and prefs.get("include_travel") is not False:
+        names = prefs.get("city_names") or {}
+        points = [
+            names.get(point, point) for point in (prefs.get("home_city"), prefs["city_id"], prefs["end_city"]) if point
+        ]
+        route = [point for index, point in enumerate(points) if index == 0 or points[index - 1] != point]
+        return "Intercity travel, " + " to ".join(route) if len(route) > 1 else ""
     km = (
         costs.road_trip_km(prefs.get("home_city"), prefs["city_id"])
         if prefs.get("include_travel") is not False

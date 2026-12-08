@@ -110,6 +110,7 @@ class IntakeAgent(Agent):
             if prefs.home_city in cat.cities and prefs.home_city != prefs.city and prefs.include_travel is not False
             else None,
             "travel_mode": prefs.travel_mode,
+            "end_city": prefs.end_city if prefs.end_city in cat.cities and prefs.include_travel is not False else None,
             "budget_scope": prefs.budget_scope or "all",
             "hotel_tier": prefs.hotel_tier,
             "food_pref": prefs.food_pref,
@@ -118,6 +119,7 @@ class IntakeAgent(Agent):
             "include_stay": prefs.include_stay,
             "include_food": prefs.include_food,
             "fuel_type": prefs.fuel_type or "petrol",
+            "city_rates": {cid: city["transport_per_km"] for cid, city in cat.cities.items()},
             "city_names": {cid: c["name"] for cid, c in cat.cities.items()},
             "stay": stay_point(prefs, cat),
             "start_point": start_point(prefs, cat),
@@ -133,6 +135,10 @@ class IntakeAgent(Agent):
             if hours:
                 p["drive_minutes"] = round(hours * 60)  # one way; the schedule leaves time for it
         p = state["prefs"]
+        if end_city := p["end_city"]:
+            p["return_drive_minutes"] = round((distances.road_hours(prefs.city, end_city) or 0) * 60)
+        if (transfers := state.get("transfer_minutes")) is not None:
+            p["arrival_drive_minutes"], p["return_drive_minutes"] = transfers
         return (
             f"{p['city']['name']}, {p['days']} days, {p['size']} travellers, Rs {p['budget']:,}, "
             f"{p['pace']} pace ({stops} stops a day from {start})."

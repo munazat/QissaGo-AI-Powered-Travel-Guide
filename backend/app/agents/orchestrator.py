@@ -121,9 +121,9 @@ def viable_options(plans: list[dict], budget: int) -> list[dict]:
 class Orchestrator:
     name = "Orchestrator Agent"
 
-    def run(self, prefs: TripPreferences, catalog: Catalog) -> dict:
+    def run(self, prefs: TripPreferences, catalog: Catalog, *, transfer_minutes: tuple[int, int] | None = None) -> dict:
         t0 = time.perf_counter()
-        state: dict = {"request": prefs, "catalog": catalog, "trace": []}
+        state: dict = {"request": prefs, "catalog": catalog, "trace": [], "transfer_minutes": transfer_minutes}
         agent: Agent
         for agent_cls in PIPELINE:
             agent = agent_cls()

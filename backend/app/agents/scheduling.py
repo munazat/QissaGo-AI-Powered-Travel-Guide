@@ -24,11 +24,10 @@ def day_window(p: dict, i: int) -> tuple[int, int]:
     With a road trip the first day starts after the drive and the last day ends in time to drive home."""
     start, end = hm_to_min(p["day_start"]), DAY_LIMIT
     drive = p.get("drive_minutes") or 0
-    if drive:
-        if i == 0:
-            start = max(start, DEPART + drive)
-        if i == p["days"] - 1:
-            end = min(end, HOME_BY - drive)
+    if i == 0:
+        start = max(start, DEPART + p.get("arrival_drive_minutes", drive))
+    if i == p["days"] - 1:
+        end = min(end, HOME_BY - p.get("return_drive_minutes", drive))
     return start, end
 
 
@@ -91,6 +90,42 @@ def assign_days(selected: list[dict], days: int, wdays: list[dict]) -> list[list
             pool.remove(nxt)
         result[di] = group
     return result
+
+
+def sequence_days(groups: list[list[dict]], weather: list[dict], prefs: dict) -> list[list[dict]]:
+    """Reduce long jumps between sightseeing areas while keeping weather and travel windows."""
+    if len(groups) < 2:
+        return groups
+    groups = list(groups)
+
+    def centre(group):
+        return {key: sum(stop[key] for stop in group) / len(group) for key in ("lat", "lon")}
+
+    route = [centre(group) if group else None for group in groups]
+    anchor = prefs.get("start_point") or prefs.get("stay")
+
+    def distance():
+        points = [point for point in [anchor, *route] if point]
+        return sum(
+            haversine_km(a["lat"], a["lon"], b["lat"], b["lon"]) for a, b in zip(points, points[1:], strict=False)
+        )
+
+    best = distance()
+    windows = [day_window(prefs, n) for n in range(len(groups))]
+    for i, group in enumerate(groups):
+        for j in range(i + 1, len(groups)):
+            if not group or len(group) != len(groups[j]) or windows[i] != windows[j]:
+                continue
+            if any(weather[i][key] != weather[j][key] for key in ("hot", "rainy")):
+                continue
+            route[i], route[j] = route[j], route[i]
+            proposed = distance()
+            if proposed + 0.1 < best:
+                groups[i], groups[j] = groups[j], groups[i]
+                best = proposed
+            else:
+                route[i], route[j] = route[j], route[i]
+    return groups
 
 
 def order_day(group: list[dict], day_w: dict, origin: dict | None = None) -> list[dict]:
@@ -209,16 +244,30 @@ class SchedulingAgent(Agent):
 
     def build_days(self, chosen: list[dict], p: dict, wdays: list[dict]) -> tuple[list[dict], list[str]]:
         rate, cars = leg_rate(p), costs.cars(p["size"])
-        groups = assign_days(chosen, p["days"], wdays)
+        groups = sequence_days(assign_days(chosen, p["days"], wdays), wdays, p)
         days_out, dropped = [], []
         stay = p.get("stay")
+        previous = None
         for i, group in enumerate(groups):
             origin = (p.get("start_point") if i == 0 else None) or stay
+            linked = origin is None and previous is not None and bool(group)
+            if linked:
+                origin = {
+                    "name": f"Planned start near {previous['name']}",
+                    "lat": previous["lat"],
+                    "lon": previous["lon"],
+                }
             ordered = order_day(group, wdays[i], origin)
             start, end = day_window(p, i)
             items, drop = layout_day(ordered, wdays[i], min_to_hm(start), rate, cars, p["city"], origin, end)
+            items = [item for item in items if item["kind"] == "stop" or hm_to_min(item["end"]) <= end]
             if origin:
-                items = add_ends(items, origin, stay, rate, cars, p["city"], p["day_start"])
+                if end < DAY_LIMIT:
+                    items = add_ends(items, origin, None, rate, cars, p["city"], min_to_hm(start))
+                else:
+                    items = add_ends(items, origin, stay, rate, cars, p["city"], min_to_hm(start))
+            if last := next((item for item in reversed(items) if item["kind"] == "stop"), None):
+                previous = last
             dropped += drop
             date = p["start_date"] + dt.timedelta(days=i)
             days_out.append(
@@ -228,6 +277,8 @@ class SchedulingAgent(Agent):
                     "weekday": date.strftime("%a"),
                     "weather": wdays[i],
                     "items": items,
+                    "visit_window": [start, end],
+                    **({"linked_origin": True} if linked and any(item["kind"] == "start" for item in items) else {}),
                 }
             )
         return days_out, dropped

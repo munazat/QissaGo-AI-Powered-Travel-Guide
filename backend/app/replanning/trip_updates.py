@@ -1,0 +1,347 @@
+"""Replan trip settings using the same catalogue and pricing as initial generation."""
+
+from __future__ import annotations
+
+import copy
+import datetime as dt
+
+from app.agents.multi_city import add_journey, run_multi
+from app.agents.orchestrator import Orchestrator, viable_options
+from app.schemas.preferences import MAX_DAYS, TripPreferences
+from app.services import distances
+from app.services.catalog import Catalog
+from app.services.plan_extras import add_extras
+
+from .contracts import ReplanDiff, TripSettings
+
+PREFERENCES_KEY = "trip_preferences"
+
+
+def operational_prefs(previous: dict, updated: dict) -> dict:
+    """Add saved settings to the operational metadata needed by stop edits."""
+    merged = {**previous, **updated}
+    if updated:
+        from app.agents.intake.agent import PACE
+
+        merged["city_id"] = merged["city"]
+        merged["size"] = TripPreferences(**updated).size()
+        merged["day_start"] = (
+            "11:00" if "late_start" in merged.get("needs", []) else PACE[merged.get("pace", "balanced")]["start"]
+        )
+    return merged
+
+
+def _changes(old: TripPreferences, update: TripSettings, catalog: Catalog) -> tuple[TripPreferences, list[str]]:
+    data = old.model_dump()
+    notes = []
+    routed = bool(update.destination or update.append_city or update.remove_city)
+    if routed and (update.days is not None or update.days_delta is not None):
+        raise ValueError("Specify the duration for each city when changing the route.")
+    if update.days is not None or update.days_delta is not None:
+        days = update.days if update.days is not None else old.days + update.days_delta
+        if not 1 <= days <= MAX_DAYS:
+            raise ValueError(f"The trip must be between 1 and {MAX_DAYS} days.")
+        if data["multi"]:
+            if days < old.days:
+                kept, remaining = [], days
+                for leg in data["multi"]:
+                    take = min(leg["days"], remaining)
+                    if take:
+                        kept.append({"city": leg["city"], "days": take})
+                    remaining -= take
+                if len(kept) < len(data["multi"]):
+                    omitted = data["multi"][len(kept) :]
+                    notes.append(
+                        "Remove later cities: " + ", ".join(catalog.cities[leg["city"]]["name"] for leg in omitted)
+                    )
+                data["multi"] = kept if len(kept) > 1 else []
+            else:
+                data["multi"][-1]["days"] += days - old.days
+        data["days"] = days
+        notes.append(f"Trip length: {days} day(s)")
+    if update.group_size is not None or update.group_delta is not None:
+        group = update.group_size if update.group_size is not None else old.size() + update.group_delta
+        if not 1 <= group <= 30:
+            raise ValueError("A trip needs between 1 and 30 travelers.")
+        data.update(
+            group_size=group,
+            group_type={1: "solo", 2: "couple"}.get(group, "family" if old.group_type == "family" else "friends"),
+        )
+        notes.append(f"Travelers: {group}")
+    if update.budget is not None or update.budget_delta is not None:
+        amount = update.budget if update.budget is not None else old.budget + update.budget_delta
+        if not 0 <= amount <= 100_000_000:
+            raise ValueError("The total budget must be a positive amount or zero.")
+        data["budget"] = amount
+        notes.append(f"Total trip budget: Rs {amount:,}")
+    if routed:
+        candidate = update.destination or update.append_city or update.remove_city
+        if candidate not in catalog.cities:
+            raise ValueError("That city is outside the supported catalogue.")
+        legs = data["multi"] or [{"city": old.city, "days": old.days}]
+        if update.destination:
+            legs = [{"city": candidate, "days": old.days}]
+        elif update.append_city:
+            match = next((leg for leg in legs if leg["city"] == candidate), None)
+            if match:
+                match["days"] += update.city_days
+            else:
+                legs.append({"city": candidate, "days": update.city_days})
+        elif update.remove_city:
+            if not any(leg["city"] == candidate for leg in legs):
+                raise ValueError("That city is not in this trip.")
+            legs = [leg for leg in legs if leg["city"] != candidate]
+            if not legs:
+                raise ValueError("The trip needs at least one destination.")
+        days = sum(leg["days"] for leg in legs)
+        if days > MAX_DAYS:
+            raise ValueError(f"The combined route cannot exceed {MAX_DAYS} days.")
+        for a, b in zip(legs, legs[1:], strict=False):
+            if not distances.road_km(a["city"], b["city"]):
+                raise ValueError("The planner has no verified road distance between those cities.")
+        data.update(city=legs[0]["city"], days=days, multi=legs if len(legs) > 1 else [])
+        if data["city"] != old.city:
+            data.update(stay_name=None, stay_lat=None, stay_lon=None)
+        notes.append(
+            "Destinations: " + ", ".join(f"{catalog.cities[leg['city']]['name']} ({leg['days']} days)" for leg in legs)
+        )
+    if update.departure_city is not None or update.arrival_city is not None:
+        start = update.departure_city or data.get("home_city")
+        end = update.arrival_city or data.get("end_city")
+        first = data["city"]
+        last = data["multi"][-1]["city"] if data["multi"] else first
+        for a, b in ((start, first), (last, end)):
+            if (
+                a is not None
+                and b is not None
+                and (a not in catalog.cities or b not in catalog.cities or (a != b and not distances.road_km(a, b)))
+            ):
+                raise ValueError("The catalogue has no road route for the requested trip endpoint.")
+        data.update(home_city=start, end_city=end, include_travel=True)
+        if update.departure_city:
+            notes.append(f"Depart from: {catalog.cities[start]['name']}")
+        if update.arrival_city:
+            notes.append(f"Finish in: {catalog.cities[end]['name']}")
+    if update.food_pref is not None:
+        data["food_pref"] = update.food_pref.strip().lower()
+        notes.append(f"Food preference: {data['food_pref']}")
+        if data.get("include_food") is False and update.include_food is not True:
+            notes.append("Food suggestions are off for this trip.")
+    if update.include_food is not None:
+        data["include_food"] = update.include_food
+        notes.append("Include meals in the plan" if update.include_food else "Exclude meals from the plan and budget")
+    if update.interests is not None:
+        if unknown := set(update.interests) - set(catalog.interests):
+            raise ValueError(f"Unknown sightseeing preferences: {', '.join(sorted(unknown))}.")
+        data["interests"] = list(dict.fromkeys(update.interests))
+        data["interests_answered"] = True
+        data["exclusions"] = [interest for interest in data["exclusions"] if interest not in data["interests"]]
+        if data["interests"]:
+            notes.append(
+                "Sightseeing interests: " + ", ".join(catalog.interests[i]["label"] for i in data["interests"])
+            )
+        else:
+            notes.append("Sightseeing interests: flexible")
+    return TripPreferences.model_validate(data), notes
+
+
+def _stop_map(plan: dict) -> dict[str, str]:
+    return {item["id"]: item["name"] for day in plan["days"] for item in day["items"] if item["kind"] == "stop"}
+
+
+def _already_started(plan: dict) -> bool:
+    progress = plan.get("execution") or {}
+    return (
+        bool(progress.get("completed_stop_ids") or progress.get("skipped_stop_ids"))
+        or dt.date.fromisoformat(plan["days"][0]["date"]) < dt.date.today()
+    )
+
+
+def _append_same_city(updated: dict, old: TripPreferences, revised: TripPreferences, catalog: Catalog) -> None:
+    previous_ids = _stop_map(updated)
+    previous = next(
+        (item for day in reversed(updated["days"]) for item in reversed(day["items"]) if item["kind"] == "stop"), None
+    )
+    segment = revised.model_copy(
+        update={
+            "days": revised.days - old.days,
+            "start_date": revised.start_date + dt.timedelta(days=old.days),
+            "home_city": None,
+            "end_city": None,
+            "multi": [],
+            "current_lat": previous["lat"] if previous and revised.stay_lat is None else None,
+            "current_lon": previous["lon"] if previous and revised.stay_lon is None else None,
+            "excluded_places": sorted(set(revised.excluded_places) | previous_ids.keys()),
+        }
+    )
+    result = Orchestrator().run(segment, catalog)
+    original = updated["days"]
+    options = [
+        candidate
+        for candidate in result["plans"]
+        if all(any(i["kind"] == "stop" for i in d["items"]) for d in candidate["plan"]["days"])
+    ]
+    if not options:
+        raise ValueError("There are not enough unvisited catalogue stops that fit the extra days.")
+    days = copy.deepcopy(options[0]["plan"]["days"])
+    first = next((item for item in days[0]["items"] if item["kind"] == "start"), None)
+    if previous and first and first["title"] == "Your location":
+        first["title"] = f"Planned start near {previous['name']}"
+        days[0]["linked_origin"] = True
+    for day in days:
+        day["day"] += old.days
+    returning = next((item for item in original[-1]["items"] if item.get("journey_return")), None)
+    if returning:
+        from app.agents.base import hm_to_min, min_to_hm
+
+        original[-1]["items"].remove(returning)
+        endpoint = original[-1].pop("journey_end", None)
+        finish = max((hm_to_min(item["end"]) for item in days[-1]["items"] if item.get("end")), default=540)
+        end = finish + returning["leg"]["minutes"]
+        if end > 23 * 60:
+            raise ValueError("The last day leaves too little time for the return journey.")
+        days[-1]["items"].append({**returning, "start": min_to_hm(finish), "end": min_to_hm(end)})
+        if endpoint:
+            from app.services.geo import directions_link
+
+            points = [
+                (item["lat"], item["lon"]) for item in days[-1]["items"] if item["kind"] in ("start", "stop", "return")
+            ]
+            days[-1]["journey_end"] = endpoint
+            days[-1]["route_url"] = directions_link([*points, tuple(endpoint)])
+    updated["days"] = [*original, *days]
+
+
+def _new_plan(plan: dict, revised: TripPreferences, catalog: Catalog) -> dict:
+    if revised.multi:
+        result = run_multi(revised, catalog)
+    else:
+        result = Orchestrator().run(revised, catalog)
+        add_journey(result["plans"], revised, catalog)
+    proposed = viable_options(result["plans"], revised.budget)[0]
+    selected = proposed["plan"]
+    if not _stop_map(selected):
+        raise ValueError("The trip settings leave no time or budget for sightseeing.")
+    if not revised.multi:
+        add_extras([proposed], result["prefs"])
+    return {**selected, "label": plan.get("label", "Best match"), "image": proposed["image"]}
+
+
+def _refresh_food(
+    plan: dict, revised: TripPreferences, catalog: Catalog, day_cities: list[str], locked_days: set[int]
+) -> None:
+    for day, city in zip(plan["days"], day_cities, strict=True):
+        if day["day"] in locked_days:
+            continue
+        day["items"] = [item for item in day["items"] if item.get("type") != "dinner"]
+        for item in day["items"]:
+            if item.get("type") == "lunch":
+                item["title"] = "Lunch"
+                for key in ("place", "near", "meal_cost"):
+                    item.pop(key, None)
+        if revised.include_food is False:
+            day["food"] = []
+            continue
+        meal_plan = {"days": [day]}
+        add_extras(
+            [{"plan": meal_plan}],
+            {
+                "city": catalog.cities[city],
+                "city_id": city,
+                "days": 1,
+                "size": revised.size(),
+                "needs": revised.needs,
+                "food_pref": revised.food_pref,
+                "include_food": revised.include_food,
+            },
+        )
+        for note in meal_plan.get("fit_notes", []):
+            if note not in plan.setdefault("fit_notes", []):
+                plan["fit_notes"].append(note)
+    # Intercity lunch suggestions also depend on the former preference.
+    plan["on_the_way"] = []
+
+
+def revise_trip(
+    plan: dict, prefs: dict, update: TripSettings, catalog: Catalog, *, fit_budget: bool = False
+) -> tuple[dict, ReplanDiff]:
+    old = TripPreferences(**{**prefs, "city": prefs.get("city_id") or prefs["city"], "days": len(plan["days"])})
+    revised, notes = _changes(old, update, catalog)
+    updated = copy.deepcopy(plan)
+    route_changed = (old.city, old.multi) != (revised.city, revised.multi)
+    extending = not route_changed and not revised.multi and revised.days > old.days
+    new_itinerary = (
+        route_changed
+        or old.size() != revised.size()
+        or old.interests != revised.interests
+        or (old.home_city, old.end_city) != (revised.home_city, revised.end_city)
+    )
+    progress = copy.deepcopy(plan.get("execution") or {})
+    started = _already_started(plan)
+    if (
+        fit_budget
+        and not started
+        and (update.budget is not None or update.budget_delta is not None)
+        and revised.budget < plan["totals"]["total"]
+    ):
+        new_itinerary = True
+        notes.append("Rebuild the itinerary to fit the lower budget")
+    if new_itinerary and started:
+        raise ValueError(
+            "This trip has started. Change individual upcoming stops or extend the final stay to preserve recorded days."
+        )
+    if new_itinerary:
+        updated = _new_plan(plan, revised, catalog)
+        if progress.get("remaining_budget") is not None:
+            updated["execution"] = {"remaining_budget": progress["remaining_budget"]}
+    elif extending:
+        _append_same_city(updated, old, revised, catalog)
+    elif revised.days != old.days:
+        if revised.days < old.days:
+            from .contracts import ChangeKind, ChangeRequest
+            from .service import apply_change, restore_journey_end
+
+            updated, _ = apply_change(
+                plan, prefs, ChangeRequest(kind=ChangeKind.SHORTEN_TRIP, days_to_keep=revised.days), catalog
+            )
+            restore_journey_end(plan, updated)
+        else:
+            raise ValueError("Add the extra time to a particular city when changing a multi-city trip.")
+    if not new_itinerary and (
+        updated_food := (old.food_pref, old.include_food) != (revised.food_pref, revised.include_food)
+    ):
+        ids = set(progress.get("completed_stop_ids", [])) | set(progress.get("skipped_stop_ids", []))
+        locked = {
+            day["day"]
+            for day in updated["days"]
+            if dt.date.fromisoformat(day["date"]) < dt.date.today()
+            or any(item.get("id") in ids for item in day["items"])
+        }
+        cities = (
+            [leg.city for leg in revised.multi for _ in range(leg.days)]
+            if revised.multi
+            else [revised.city] * revised.days
+        )
+        _refresh_food(updated, revised, catalog, cities, locked)
+    else:
+        updated_food = False
+
+    updated[PREFERENCES_KEY] = revised.model_dump(mode="json")
+    updated["trip_city_name"] = (
+        " + ".join(catalog.cities[leg.city]["name"] for leg in revised.multi)
+        if revised.multi
+        else catalog.cities[revised.city]["name"]
+    )
+    old_stops, new_stops = _stop_map(plan), _stop_map(updated)
+    return updated, ReplanDiff(
+        affected_days=list(range(1, revised.days + 1))
+        if new_itinerary or updated_food
+        else list(range(old.days + 1, revised.days + 1)),
+        added_days=list(range(old.days + 1, revised.days + 1)),
+        removed_days=list(range(revised.days + 1, old.days + 1)),
+        added=[name for stop, name in new_stops.items() if stop not in old_stops],
+        removed=[name for stop, name in old_stops.items() if stop not in new_stops],
+        trip_budget=revised.budget if update.budget is not None or update.budget_delta is not None else None,
+        settings=notes,
+        reason="trip_settings",
+    )

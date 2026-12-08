@@ -9,9 +9,13 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, wait
 
-from app.agents.scheduling import LUNCH_MIN, brk, hm_to_min, min_to_hm
-from app.agents.validator import pick_meal
+from app.agents import costs
+from app.agents.budget import leg_rate, trip_totals
+from app.agents.enrichment import EnrichmentAgent
+from app.agents.scheduling import DAY_LIMIT, LUNCH_MIN, add_ends, brk, hm_to_min, layout_day, min_to_hm
+from app.agents.validator import pick_meal, problems
 from app.services import distances, nearby, osm
+from app.services.geo import directions_link
 
 UNAVAILABLE = "Hotel and food suggestions are not available right now."
 LONG_ROAD_KM = 150  # suggest food on the way for longer road trips
@@ -136,14 +140,25 @@ def add_dinner(day: dict, place: dict, size: int) -> None:
     at = items.index(last) + 1
     start = hm_to_min(last["end"])
     length = DINNER_MIN if kind == "dinner" else LUNCH_MIN
+    scheduled = [
+        item for item in items[at:] if (item["kind"] == "return" or item.get("journey_return")) and item.get("start")
+    ]
+    window = day.get("visit_window")
+    if window:
+        local_return = sum(
+            hm_to_min(item["end"]) - hm_to_min(item["start"]) for item in scheduled if item["kind"] == "return"
+        )
+        if start + length + local_return > window[1]:
+            return
     dinner = brk(kind, f"{kind.title()} at {place['name']}", start, start + length)
     _meal(dinner, place, last["name"], size)
     items.insert(at, dinner)
-    for it in items[at + 1 :]:
-        if it["kind"] == "return" and it.get("start"):
-            back = hm_to_min(it["end"]) - hm_to_min(it["start"])
-            it["start"] = min_to_hm(start + length)
-            it["end"] = min_to_hm(start + length + back)
+    departure = start + length
+    for item in scheduled:
+        back = hm_to_min(item["end"]) - hm_to_min(item["start"])
+        item["start"] = min_to_hm(departure)
+        departure += back
+        item["end"] = min_to_hm(departure)
 
 
 def _meal(item: dict, place: dict, near: str, size: int) -> None:
@@ -153,34 +168,62 @@ def _meal(item: dict, place: dict, near: str, size: int) -> None:
     item["meal_cost"] = place.get("meal_pp", 0) * size  # estimate, like the place price
 
 
-def stay_at(plan: dict, hotel: dict) -> None:
-    """Names the suggested hotel in the plan: each day starts there and, except the last, ends there.
-    These items carry no cost: the hotel is already in the totals."""
-    plan["hotel_pick"] = hotel
-    where = {"title": hotel["name"], "lat": hotel.get("lat"), "lon": hotel.get("lon"), "place": hotel, "hotel": True}
-    last = len(plan["days"]) - 1
-    for i, d in enumerate(plan["days"]):
-        items = d["items"]
-        stops = [it for it in items if it["kind"] == "stop"]
-        if not stops or any(it["kind"] in ("start", "return") for it in items):
-            continue  # no places, or the day already starts from a known point
-        lead = 0
-        while lead < len(items) and items[lead]["kind"] == "travel":
-            lead += 1  # after the road trip into the city
-        first = stops[0]["start"]
-        items.insert(lead, {"kind": "start", "type": "start", **where, "start": first, "end": first})
-        if i < last:
-            end = items[-1].get("end") or ""
-            items.append(
-                {
-                    "kind": "return",
-                    "type": "return",
-                    **where,
-                    "title": f"Back to {hotel['name']}",
-                    "start": end,
-                    "end": end,
-                }
-            )
+def stay_at(plan: dict, hotel: dict, prefs: dict) -> None:
+    """Use a suggested hotel when its route fits the stops, travel windows and budget."""
+    if hotel.get("lat") is None or hotel.get("lon") is None:
+        return
+    city, rate, cars = prefs["city"], leg_rate(prefs), costs.cars(prefs["size"])
+    days = list(plan["days"])
+    updated = []
+    for i, day in enumerate(days):
+        stops = [item for item in day["items"] if item["kind"] == "stop"]
+        known_origin = not day.get("linked_origin") and any(
+            item["kind"] in ("start", "return") for item in day["items"]
+        )
+        if not stops or known_origin:
+            continue
+        start, limit = day.get("visit_window", (hm_to_min(stops[0]["start"]), DAY_LIMIT))
+        travel = [item for item in day["items"] if item["kind"] == "travel"]
+        arrivals = [item for item in travel if not item.get("journey_return")]
+        departures = [item for item in travel if item.get("journey_return")]
+        overnight = hotel if i < len(days) - 1 and not departures else None
+        items, dropped = layout_day(stops, day["weather"], min_to_hm(start), rate, cars, city, hotel, limit)
+        if dropped:
+            return
+        items = add_ends(items, hotel, overnight, rate, cars, city, min_to_hm(start))
+        leave = hm_to_min(items[-1]["end"])
+        if (overnight and items[-1]["kind"] != "return") or leave > limit:
+            return
+        departures = [
+            {**item, "start": min_to_hm(leave), "end": min_to_hm(leave + item["leg"]["minutes"])} for item in departures
+        ]
+        local_items = [*arrivals, *items]
+        if problems({"items": local_items}, prefs["stops_per_day"]):
+            return
+        candidate = {**day, "items": [*local_items, *departures]}
+        candidate.pop("linked_origin", None)
+        for item in items:
+            if item["kind"] in ("start", "return"):
+                item.update(place=hotel, hotel=True, priced=True)
+        days[i] = candidate
+        updated.append(candidate)
+    if not updated:
+        return
+    totals = trip_totals(days, prefs, plan["totals"]["hotel"])
+    if totals["total"] > max(plan["totals"]["total"], prefs["budget"]):
+        return
+    EnrichmentAgent().run({"prefs": prefs, "schedules": {"hotel": {"days": updated}}})
+    for day in updated:
+        if day.get("journey_origin") or day.get("journey_end"):
+            points = [(it["lat"], it["lon"]) for it in day["items"] if it["kind"] in ("start", "stop", "return")]
+            if day.get("journey_origin"):
+                points.insert(0, tuple(day["journey_origin"]))
+            if day.get("journey_end"):
+                points.append(tuple(day["journey_end"]))
+            day["route_url"] = directions_link(points)
+        lunch_from_free_time(day)
+    plan.update(days=days, totals=totals, hotel_pick=hotel)
+    plan["stats"]["km"] = round(sum(day["km"] for day in days), 1)
 
 
 def add_extras(plans: list[dict], prefs: dict, look: Lookup | None = None) -> None:
@@ -201,7 +244,7 @@ def add_extras(plans: list[dict], prefs: dict, look: Lookup | None = None) -> No
         if wants_hotel and centre:
             plan["hotels"] = look.get(nearby.hotels, city, *centre, plan["totals"]["hotel"])[:5]
             if plan["hotels"]:
-                stay_at(plan, plan["hotels"][0])
+                stay_at(plan, plan["hotels"][0], prefs)
         if not wants_food:  # only places: no restaurants named
             for d in plan["days"]:
                 d["food"] = []
