@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.agents.multi_city import add_journey, run_multi
+from app.agents.multi_city import add_journey, check_time_for_places, run_multi
 from app.agents.orchestrator import Orchestrator, distinct_routes, option_label, viable_options
 from app.core.config import get_settings
 from app.db.models import AgentRun, ChatSession, City, Itinerary, User
@@ -124,6 +124,7 @@ def generate(
             result = Orchestrator().run(prefs, cat)
             result["plans"] = viable_options(result["plans"], prefs.budget)
             add_journey(result["plans"], prefs, cat)
+            check_time_for_places(result["plans"])
             # the model writes the overviews while hotels, food and missing photos are looked up
             with ThreadPoolExecutor(max_workers=2) as pool:
                 text = pool.submit(add_text, result["plans"], city_name, overview_model)

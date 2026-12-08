@@ -13,10 +13,12 @@ from .budget import leg_rate, trip_totals
 
 BUCKET = {"morning": 0, "any": 1, "midday": 2, "evening": 3}
 LUNCH_AT, LUNCH_MIN = 12 * 60 + 30, 45
+LUNCH_BY = 16 * 60  # later than this it is not lunch any more
 DAY_LIMIT = 21 * 60 + 30
 DEPART = 7 * 60  # road trips into the city leave home at 07:00
 HOME_BY = 23 * 60  # and the drive home should end by 23:00
 LONG_DRIVE_MIN = 6 * 60  # a one-day trip with more driving than this (both ways) gets a warning
+OUTING_KM = 50  # a day spread wider than this is one drive out and back, ordered by location
 
 
 def day_window(p: dict, i: int) -> tuple[int, int]:
@@ -62,6 +64,14 @@ def effective_bucket(poi: dict, day_w: dict) -> str:
     if day_w["hot"] and poi["outdoor"] and poi["best_time"] in ("midday", "any"):
         return "evening"
     return poi["best_time"]
+
+
+def apart_km(a: dict, b: dict) -> float:
+    return haversine_km(a["lat"], a["lon"], b["lat"], b["lon"])
+
+
+def is_outing(places: list[dict]) -> bool:
+    return any(apart_km(a, b) > OUTING_KM for i, a in enumerate(places) for b in places[i + 1 :])
 
 
 def fit_cost(p: dict, group: list[dict], day_w: dict) -> float:
@@ -130,8 +140,9 @@ def sequence_days(groups: list[list[dict]], weather: list[dict], prefs: dict) ->
 
 def order_day(group: list[dict], day_w: dict, origin: dict | None = None) -> list[dict]:
     buckets: dict[int, list[dict]] = {}
+    outing = is_outing(group)
     for p in group:
-        buckets.setdefault(BUCKET[effective_bucket(p, day_w)], []).append(p)
+        buckets.setdefault(0 if outing else BUCKET[effective_bucket(p, day_w)], []).append(p)
     ordered, cur = [], origin
     for b in sorted(buckets):
         cands = list(buckets[b])
@@ -165,13 +176,14 @@ def layout_day(
     items: list[dict] = []
     dropped: list[str] = []
     t, prev, lunch_done = hm_to_min(start), origin, False
+    outing = is_outing(ordered)
     for poi in ordered:
         travel = leg(prev, poi, rate, cars, **speed) if prev else None
         tmin = travel["minutes"] if travel else 0
         arrive = t + tmin
         opens, closes = hm_to_min(poi["open"]), min(hm_to_min(poi["close"]), end_limit or DAY_LIMIT)
         bucket = effective_bucket(poi, day_w)
-        if bucket == "evening":
+        if bucket == "evening" and not outing:
             earliest = 16 * 60 + 30 if day_w["hot"] else 15 * 60
             earliest = max(opens, min(earliest, closes - poi["minutes"]))
             if arrive < earliest:
@@ -183,7 +195,7 @@ def layout_day(
                 if items and earliest - tmin - gap_start >= 60:
                     items.append(brk("rest", "Free time", gap_start, earliest - tmin))
                 arrive = earliest
-        elif not lunch_done and arrive >= LUNCH_AT and items:
+        elif not lunch_done and arrive >= LUNCH_AT and t < LUNCH_BY and items:
             ls = max(t, LUNCH_AT)
             items.append(brk("lunch", "Lunch", ls, ls + LUNCH_MIN))
             lunch_done = True
@@ -250,16 +262,24 @@ class SchedulingAgent(Agent):
         previous = None
         for i, group in enumerate(groups):
             origin = (p.get("start_point") if i == 0 else None) or stay
-            linked = origin is None and previous is not None and bool(group)
-            if linked:
+            city = p["city"]
+            far = any(apart_km(city, place) > OUTING_KM for place in group)
+            linked = origin is None and bool(group) and (previous is not None or far)
+            if linked and previous is not None:
                 origin = {
                     "name": f"Planned start near {previous['name']}",
                     "lat": previous["lat"],
                     "lon": previous["lon"],
                 }
+            elif linked:
+                origin = {"name": f"{city['name']} city centre", "lat": city["lat"], "lon": city["lon"]}
             ordered = order_day(group, wdays[i], origin)
             start, end = day_window(p, i)
             items, drop = layout_day(ordered, wdays[i], min_to_hm(start), rate, cars, p["city"], origin, end)
+            if drop and is_outing(ordered):  # the far place did not fit: time the rest as an ordinary day
+                ordered = order_day([x for x in group if x["name"] not in drop], wdays[i], origin)
+                items, more = layout_day(ordered, wdays[i], min_to_hm(start), rate, cars, p["city"], origin, end)
+                drop += more
             items = [item for item in items if item["kind"] == "stop" or hm_to_min(item["end"]) <= end]
             if origin:
                 if end < DAY_LIMIT:

@@ -16,6 +16,7 @@ from app.agents.scheduling import DAY_LIMIT, LUNCH_MIN, add_ends, brk, hm_to_min
 from app.agents.validator import pick_meal, problems
 from app.services import distances, nearby, osm
 from app.services.geo import directions_link
+from app.services.plan_text import directions
 
 UNAVAILABLE = "Hotel and food suggestions are not available right now."
 LONG_ROAD_KM = 150  # suggest food on the way for longer road trips
@@ -242,7 +243,16 @@ def add_extras(plans: list[dict], prefs: dict, look: Lookup | None = None) -> No
         stops = [s for d in plan["days"] for s in d["items"] if s["kind"] == "stop"]
         centre = _centre(stops)
         if wants_hotel and centre:
-            plan["hotels"] = look.get(nearby.hotels, city, *centre, plan["totals"]["hotel"])[:5]
+            tier = plan["totals"]["hotel"]
+            plan["hotels"] = look.get(nearby.hotels, city, *centre, tier)[:5]
+            if not plan["hotels"] and not look.failed:
+                plan["hotels"] = look.get(nearby.hotels, city, *centre, None)[:5]
+                found_any = (
+                    f"No {tier} hotels are listed on the map nearby, so other places to stay are shown."
+                    if plan["hotels"]
+                    else "No hotels are listed on the map near these places. The stay cost is a city average."
+                )
+                plan.setdefault("fit_notes", []).append(found_any)
             if plan["hotels"]:
                 stay_at(plan, plan["hotels"][0], prefs)
         if not wants_food:  # only places: no restaurants named
@@ -251,6 +261,7 @@ def add_extras(plans: list[dict], prefs: dict, look: Lookup | None = None) -> No
             plan["on_the_way"] = []
             if look.failed and not plan.get("hotels") and wants_hotel:
                 plan["extras_note"] = UNAVAILABLE
+            _rewrite_directions(plan)
             continue
         for d in plan["days"]:
             at = food_point(d)
@@ -271,6 +282,7 @@ def add_extras(plans: list[dict], prefs: dict, look: Lookup | None = None) -> No
         first = plan["days"][0]["items"][0] if plan["days"] and plan["days"][0]["items"] else None
         if plan["on_the_way"] and first and first["kind"] == "travel":  # a meal stop on the road trip
             _meal(first, plan["on_the_way"][0], plan["on_the_way"][0]["where"], prefs["size"])
+        _rewrite_directions(plan)
         found = plan.get("hotels") or any(d.get("food") for d in plan["days"])
         if look.failed and not found:  # partial results are shown without a note
             plan["extras_note"] = UNAVAILABLE
@@ -286,6 +298,12 @@ def add_extras(plans: list[dict], prefs: dict, look: Lookup | None = None) -> No
             if not suggestions or any(not nearby.matches(food, preference) for food in suggestions):
                 note = f"Some stops have limited map results for {preference}. Other meal options may be shown."
                 plan.setdefault("fit_notes", []).append(note)
+
+
+def _rewrite_directions(plan: dict) -> None:
+    """The directions must name the hotel chosen here, not the starting point used before."""
+    for day in plan["days"]:
+        day["directions"] = directions(day)
 
 
 def _jobs(plans: list[dict], prefs: dict, wants_hotel: bool, wants_food: bool = True) -> list[tuple]:

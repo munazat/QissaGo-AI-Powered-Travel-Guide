@@ -48,6 +48,37 @@ def hop_info(a: str, b: str, cat: Catalog, prefs: TripPreferences) -> dict:
     }
 
 
+LAST_MINUTE = 23 * 60 + 59
+VERY_LONG_DRIVE_MIN = 10 * 60
+
+
+def clock(minutes: int) -> str:
+    """A time on the same day: a drive that runs past midnight is shown up to 23:59."""
+    return min_to_hm(min(minutes, LAST_MINUTE))
+
+
+def drive_notes(route: list[dict]) -> list[str]:
+    return [
+        f"{h['from']} to {h['to']} is a very long drive (about {h['minutes'] / 60:.0f} hours). "
+        "Plan an overnight stop on the way, or add a day."
+        for h in route
+        if h["minutes"] > VERY_LONG_DRIVE_MIN
+    ]
+
+
+def check_time_for_places(plans: list[dict]) -> None:
+    """Refuse a trip that is all driving, with the reason, instead of showing an empty plan."""
+    if not plans:
+        return
+    long = [h for h in plans[0]["plan"].get("route", []) if h["minutes"] > VERY_LONG_DRIVE_MIN]
+    days = len(plans[0]["plan"]["days"])
+    if long and len(long) >= days:
+        raise ValueError(
+            f"{long[0]['from']} to {long[0]['to']} is about {long[0]['minutes'] / 60:.0f} hours by road, so a "
+            f"{days}-day trip leaves no time to see anything. Please plan at least {max(4, days + 1)} days."
+        )
+
+
 def travel_item(h: dict) -> dict:
     leg = {"km": h["km"], "minutes": h["minutes"], "cost": h["cost"]}
     return {
@@ -122,7 +153,7 @@ def run_multi(prefs: TripPreferences, cat: Catalog, extras: bool = True) -> dict
                 day = {**d, "day": len(days) + 1, "city": cat.cities[c.city]["name"]}
                 if j == 0 and hop:
                     item = travel_item(hop)
-                    item.update(start=min_to_hm(DEPART), end=min_to_hm(DEPART + hop["minutes"]))
+                    item.update(start=min_to_hm(DEPART), end=clock(DEPART + hop["minutes"]))
                     day["items"] = [item, *d["items"]]
                     if i == 0:
                         _ground_departure(day, item, departure)
@@ -177,6 +208,7 @@ def run_multi(prefs: TripPreferences, cat: Catalog, extras: bool = True) -> dict
             "hotels": hotels[:5],
             "cities": [cat.cities[c.city]["name"] for c in legs],
             "route": infos,
+            "fit_notes": list(dict.fromkeys([*first["plan"].get("fit_notes", []), *drive_notes(infos)])),
         }
         plans.append({**first, "match_score": round(sum(scores) / len(scores)), "plan": plan})
 
@@ -203,7 +235,7 @@ def _append_return(day: dict, journey: dict, destination: dict) -> None:
     ]
     leave = max((hm_to_min(item["end"]) for item in items if item.get("end")), default=DEPART)
     home_trip = {**travel_item(journey), "journey_return": True}
-    home_trip.update(start=min_to_hm(leave), end=min_to_hm(leave + journey["minutes"]))
+    home_trip.update(start=clock(leave), end=clock(leave + journey["minutes"]))
     items.append(home_trip)
     day["journey_end"] = [destination["lat"], destination["lon"]]
     points = [(item["lat"], item["lon"]) for item in items if item["kind"] in ("start", "stop", "return")]
@@ -228,9 +260,12 @@ def add_journey(plans: list[dict], prefs: TripPreferences, cat: Catalog) -> None
             continue
         if there:
             out = travel_item(there)
-            out.update(start=min_to_hm(DEPART), end=min_to_hm(DEPART + there["minutes"]))
+            out.update(start=min_to_hm(DEPART), end=clock(DEPART + there["minutes"]))
             days[0]["items"] = [out, *days[0]["items"]]
             _ground_departure(days[0], out, departure)
         if back:
             _append_return(days[-1], back, cat.cities[end])
-        candidate["plan"]["route"] = [hop for hop in (there, back) if hop]
+        route = [hop for hop in (there, back) if hop]
+        candidate["plan"]["route"] = route
+        if notes := drive_notes(route):
+            candidate["plan"]["fit_notes"] = [*candidate["plan"].get("fit_notes", []), *notes]

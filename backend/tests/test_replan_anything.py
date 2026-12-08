@@ -239,3 +239,31 @@ def test_roman_urdu_numbers(catalog):
 
 def test_a_question_gets_an_answer(catalog):
     assert "Badshahi Mosque" in say(catalog, ["what places can I see in Lahore?"]).reply
+
+
+# ----------------------------------------------------------------- long drives and nearby places
+def test_mountain_drives_take_realistic_time():
+    from app.services import distances
+
+    assert 12 <= distances.road_hours("islamabad", "hunza") <= 18
+    assert distances.road_hours("lahore", "islamabad") < 5
+
+
+def test_a_trip_that_is_all_driving_is_explained():
+    from app.agents.multi_city import check_time_for_places, drive_notes
+
+    route = [{"from": "Islamabad", "to": "Hunza", "minutes": 786}, {"from": "Hunza", "to": "Islamabad", "minutes": 786}]
+    assert "overnight" in drive_notes(route)[0]
+    with pytest.raises(ValueError, match="at least 4 days"):
+        check_time_for_places([{"plan": {"days": [{"items": []}, {"items": []}], "route": route}}])
+
+
+def test_a_far_outing_is_ordered_by_location():
+    from app.agents.scheduling import order_day
+
+    def place(name, lat, best_time):
+        return {"name": name, "lat": lat, "lon": 71.3, "best_time": best_time, "outdoor": False, "score": 1}
+
+    day = [place("fort", 28.70, "morning"), place("mosque", 28.701, "evening"), place("city", 29.40, "any")]
+    order = order_day(day, {"hot": False, "rainy": False}, {"lat": 29.39, "lon": 71.3})
+    assert [p["name"] for p in order] == ["city", "mosque", "fort"]
