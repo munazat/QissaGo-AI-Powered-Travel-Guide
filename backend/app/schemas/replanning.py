@@ -65,6 +65,7 @@ class ReplanChatResponse(BaseModel):
 class VersionResponse(BaseModel):
     id: int
     version: int
+    plan: dict
     reason: str | None
     created_at: datetime
 

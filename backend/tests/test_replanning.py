@@ -832,6 +832,10 @@ def test_preview_does_not_persist_and_apply_creates_version(client, auth):
     versions = client.get(f"/api/v1/itineraries/{itinerary['id']}/versions", headers=auth)
     assert versions.status_code == 200
     assert [version["version"] for version in versions.json()] == [1]
+    snapshot = versions.json()[0]["plan"]
+    assert snapshot["days"] == itinerary["plan"]["days"]
+    assert snapshot["totals"] == itinerary["plan"]["totals"]
+    assert "trip_preferences" in snapshot
 
 
 def test_restore_creates_new_version_with_previous_plan(client, auth):

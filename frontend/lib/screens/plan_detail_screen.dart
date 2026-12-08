@@ -20,6 +20,7 @@ import '../widgets/trip_card.dart';
 import 'narration/place_screen.dart';
 import 'plans_screen.dart';
 import 'replan_screen.dart';
+import 'version_history_screen.dart';
 
 /// One itinerary, day by day. Opened from the options list or from saved trips.
 class PlanDetailScreen extends StatefulWidget {
@@ -437,6 +438,16 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                       },
                       icon: const Icon(Icons.edit_calendar_outlined),
                       label: const Text('Update plan'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        final restored = await Navigator.of(context).push<bool>(
+                          MaterialPageRoute(builder: (_) => VersionHistoryScreen(itinerary: trip)),
+                        );
+                        if (restored == true && mounted) await _load();
+                      },
+                      icon: const Icon(Icons.history),
+                      label: const Text('Plan history'),
                     ),
                     OutlinedButton.icon(
                       onPressed: () => Navigator.of(context)

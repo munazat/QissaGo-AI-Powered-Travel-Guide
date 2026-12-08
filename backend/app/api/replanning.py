@@ -503,7 +503,8 @@ def versions(
         .all()
     )
     return [
-        VersionResponse(id=row.id, version=row.version, reason=row.reason, created_at=row.created_at) for row in rows
+        VersionResponse(id=row.id, version=row.version, plan=row.plan, reason=row.reason, created_at=row.created_at)
+        for row in rows
     ]
 
 
