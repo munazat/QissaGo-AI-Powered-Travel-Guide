@@ -144,7 +144,16 @@ def _parse_part(value: str, selected_day: int | None = None) -> list[ChangeReque
         place = _place(value)
         return [ChangeRequest(kind=ChangeKind.REMOVE, place_id=place, day=day)]
     if re.search(r"\b(?:add|include|visit|find|recommend|replace)\b", value):
-        place = _topic(value) or _place(value)
+        generic_request = re.sub(r"\s+(?:on\s+)?day\s+\d+$", "", value).strip()
+        generic_place = re.fullmatch(
+            r"(?:(?:please|can you|could you|can we|could we)\s+)?"
+            r"(?:add|include|visit|find|recommend)\s+"
+            r"(?:(?:one more|one extra|another|an additional|additional|a new|a|an|any)\s+)?"
+            r"(?:place|stop|spot|activity|sight|attraction)(?:\s+to visit)?"
+            r"|(?:add|include|visit|find|recommend)\s+(?:somewhere(?: new)?|anywhere)(?:\s+to visit)?",
+            generic_request,
+        )
+        place = "any" if generic_place else (_topic(value) or _place(value))
         if place and re.fullmatch(
             r"(?:(?:one more|another|an additional|any|a new|one extra)\s+)?"
             r"(?:place|stop|spot|activity)(?: to visit)?",

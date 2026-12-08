@@ -677,8 +677,9 @@ def test_change_start_location_to_city_updates_trip_departure_not_stop_day(catal
     assert changes[0].trip.departure_city == "murree"
 
 
-def test_add_one_more_place_uses_selected_day_and_catalog(catalog):
-    change = parse_changes("add one more place", selected_day=2)[0]
+@pytest.mark.parametrize("request", ["add one more place", "add another stop on day 2", "find any attraction"])
+def test_generic_place_requests_use_selected_or_stated_day_and_catalog(catalog, request):
+    change = parse_changes(request, selected_day=2)[0]
 
     assert change.kind == ChangeKind.ADD
     assert change.day == 2
