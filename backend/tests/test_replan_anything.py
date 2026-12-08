@@ -199,3 +199,43 @@ def test_gemini_reads_the_reply_and_survives_errors(monkeypatch):
     Reply.status_code = 429
     assert model.generate_json("s", "u", schema) is None
     monkeypatch.setattr(GeminiLLM, "_down_until", 0.0)
+
+
+# ----------------------------------------------------------------- trip chatbot
+def say(catalog, turns):
+    from app.agents.intake.conversation import handle_turn
+    from app.schemas.preferences import TripPreferences
+    from app.services.llm import NoLLM
+
+    prefs, awaiting, turn = TripPreferences(), "city", None
+    for text in turns:
+        turn = handle_turn(prefs, awaiting, catalog, dt.date(2026, 12, 8), NoLLM(), text, geocode=lambda _: None)
+        prefs, awaiting = turn.preferences, turn.awaiting
+    return turn
+
+
+def test_a_new_fact_is_not_taken_as_the_hotel_name(catalog):
+    turn = say(
+        catalog,
+        [
+            "3 days in Lahore from Islamabad from tomorrow, 4 friends",
+            "include the trip",
+            "only lahore",
+            "actually we are 5 people now",
+        ],
+    )
+    assert turn.preferences.group_size == 5 and turn.preferences.stay_name is None and turn.awaiting == "stay"
+
+
+def test_leaving_one_city_for_another_is_one_destination(catalog):
+    prefs = say(catalog, ["6 people leaving Islamabad for Lahore"]).preferences
+    assert (prefs.city, prefs.home_city, prefs.group_size, prefs.multi) == ("lahore", "islamabad", 6, [])
+
+
+def test_roman_urdu_numbers(catalog):
+    prefs = say(catalog, ["mujhe lahore jana hai 3 din ke liye", "hum 4 log hain", "budget 60 hazar"]).preferences
+    assert (prefs.city, prefs.days, prefs.group_size, prefs.budget) == ("lahore", 3, 4, 60000)
+
+
+def test_a_question_gets_an_answer(catalog):
+    assert "Badshahi Mosque" in say(catalog, ["what places can I see in Lahore?"]).reply

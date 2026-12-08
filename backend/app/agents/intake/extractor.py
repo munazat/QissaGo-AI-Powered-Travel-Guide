@@ -257,7 +257,7 @@ def parse_dates(t: Text, today: dt.date) -> dict:
 
 
 def parse_days(t: Text, awaiting: str) -> dict:
-    m = re.search(rf"\b{NUM}\s*(?:-|\s)?\s*(days?|nights?)\b", t.s)
+    m = re.search(rf"\b{NUM}\s*(?:-|\s)?\s*(days?|nights?|din)\b", t.s)
     if m:
         n = to_int(m.group(1)) + (1 if m.group(2).startswith("night") else 0)
         t.take(m)
@@ -281,6 +281,8 @@ def parse_days(t: Text, awaiting: str) -> dict:
 MONEY_UNIT = {
     "k": 1_000,
     "thousand": 1_000,
+    "hazar": 1_000,
+    "hazaar": 1_000,
     "lakh": 100_000,
     "lakhs": 100_000,
     "lac": 100_000,
@@ -294,10 +296,10 @@ def parse_budget(t: Text, awaiting: str, weak: bool = True) -> dict:
     """Strong = has a currency or unit (50k, Rs 40000). Weak = a bare number."""
     s = t.s
     patterns = [
-        r"(?:rs\.?|pkr|rupees?)\s*(\d+(?:\.\d+)?)\s*(k|thousand|lakhs?|lacs?|million|m)?\b",
-        r"\b(\d+(?:\.\d+)?)\s*(k|thousand|lakhs?|lacs?|million)\b(?:\s*(?:rs|pkr|rupees?))?",
+        r"(?:rs\.?|pkr|rupees?)\s*(\d+(?:\.\d+)?)\s*(k|thousand|hazaa?r|lakhs?|lacs?|million|m)?\b",
+        r"\b(\d+(?:\.\d+)?)\s*(k|thousand|hazaa?r|lakhs?|lacs?|million)\b(?:\s*(?:rs|pkr|rupees?))?",
         r"\b(\d+(?:\.\d+)?)\s*(?:rs|pkr|rupees?)\b()",
-        r"\bbudget\s*(?:is|of|around|about|:|=|max|maximum|upto|up to)?\s*(?:rs\.?|pkr)?\s*(\d+(?:\.\d+)?)\s*(k|thousand|lakhs?|lacs?)?\b",
+        r"\bbudget\s*(?:is|of|around|about|:|=|max|maximum|upto|up to)?\s*(?:rs\.?|pkr)?\s*(\d+(?:\.\d+)?)\s*(k|thousand|hazaa?r|lakhs?|lacs?)?\b",
     ]
     for p in patterns:
         m = re.search(p, s)
@@ -333,7 +335,7 @@ def parse_group(t: Text, awaiting: str) -> dict:
             out["group_type"] = gtype
             break
     adults = re.search(
-        rf"\b{NUM}\s*(people|persons|person|adults|members|travell?ers|pax|of us|guys|girls|friends|family members)\b",
+        rf"\b{NUM}\s*(people|persons|person|adults|members|travell?ers|pax|of us|guys|girls|friends|family members|log|bande)\b",
         s,
     )
     kids = re.search(rf"\b{NUM}\s*(kids|children|child)\b", s)
@@ -384,7 +386,7 @@ def find_city(t: Text, cat: Catalog) -> str | None:
         for m in re.finditer(rf"\b{re.escape(name)}\b", s):
             before = s[max(0, m.start() - 12) : m.start()]
             dest = bool(re.search(r"\b(to|in|visit|visiting|explore|see|around)\s*$", before))
-            src = bool(re.search(r"\bfrom\s*$", before))
+            src = bool(re.search(r"\b(from|leaving)\s*$", before))
             if not src:
                 hits.append((m.start(), cid, dest))
     if not hits:  # small typos: "lahre", "karachii"
@@ -429,6 +431,13 @@ NO_FOOD_RE = re.compile(
 WITH_FOOD_RE = re.compile(r"\b(include|including|with) (the )?(food|meals)( cost)?\b")
 WITH_STAY_RE = re.compile(r"\b(include|including|with) (the )?(hotels?|stay|night stays?)( cost)?\b")
 CAR_RE = re.compile(r"\b(by car|own car|our car|my car|drive|driving|self[- ]drive)\b")
+TAXI_RE = re.compile(r"\b(by taxi|by cab|taxi|careem|yango|indrive|hired car)\b")
+HOTEL_TIER_RE = (
+    ("luxury", re.compile(r"\b(luxury|luxurious|5[- ]?star|five star|premium) (hotels?|stay|rooms?)\b")),
+    ("mid", re.compile(r"\b(mid[- ]?range|standard|3[- ]?star|three star) (hotels?|stay|rooms?)\b")),
+    ("budget", re.compile(r"\b(cheap|budget|economy) (hotels?|stay|rooms?)\b")),
+)
+VEGETARIAN_RE = re.compile(r"\b(vegetarians?|vegan)\b")
 BUS_RE = re.compile(r"\b(by bus|bus|daewoo|coach)\b")
 
 
@@ -436,7 +445,7 @@ def find_home_city(t: Text, cat: Catalog) -> str | None:
     """City the travellers start from: "from Karachi", "coming from lhr"."""
     for cid, c in cat.cities.items():
         for name in {c["name"].lower(), *(a.lower() for a in c["aliases"])}:
-            if re.search(rf"\b(from|coming from|starting from|leaving from)\s+{re.escape(name)}\b", t.s):
+            if re.search(rf"\b(from|coming from|starting from|leaving from|leaving)\s+{re.escape(name)}\b", t.s):
                 return cid
     return None
 
@@ -524,6 +533,8 @@ def extract_rules(message: str, cat: Catalog, today: dt.date, awaiting: str = ""
         out["traveller_type"] = "local"
     if CAR_RE.search(t.s):
         out["travel_mode"] = "car"
+    elif TAXI_RE.search(t.s):
+        out["travel_mode"] = "taxi"
     elif BUS_RE.search(t.s):
         out["travel_mode"] = "bus"
     if ONLY_INSIDE_RE.search(t.s):
@@ -546,6 +557,10 @@ def extract_rules(message: str, cat: Catalog, today: dt.date, awaiting: str = ""
         out["include_stay"] = False
     elif WITH_STAY_RE.search(t.s):
         out["include_stay"] = True
+    if tier := next((value for value, rx in HOTEL_TIER_RE if rx.search(t.s)), None):
+        out["hotel_tier"] = tier
+    if VEGETARIAN_RE.search(t.s):
+        out["food_pref"] = "vegetarian"
     if AFFIRM_RE.search(t.s):
         out["affirm"] = True
         if awaiting == "interests":
@@ -588,13 +603,25 @@ def clean_llm(raw: dict | None, cat: Catalog, today: dt.date) -> dict:
         out["interests_answered"] = True
     if raw.get("pace") in ("relaxed", "balanced", "packed"):
         out["pace"] = raw["pace"]
+    home = str(raw.get("home_city") or "").strip().lower()
+    for cid, c in cat.cities.items():
+        if home and (home == cid or home == c["name"].lower() or home in c["aliases"]) and cid != out.get("city"):
+            out["home_city"] = cid
+    if raw.get("travel_mode") in ("bus", "car", "taxi"):
+        out["travel_mode"] = raw["travel_mode"]
+    if raw.get("hotel_tier") in ("budget", "mid", "luxury"):
+        out["hotel_tier"] = raw["hotel_tier"]
+    if isinstance(raw.get("include_food"), bool):
+        out["include_food"] = raw["include_food"]
+    if raw.get("food_pref"):
+        out["food_pref"] = str(raw["food_pref"]).strip().lower()[:30]
     return out
 
 
 # A local model also "answers" details the message never mentioned. Each of its values is kept only
 # when the message has words that could say it.
 SMALL_TALK = re.compile(
-    r"^\W*(hi|hii+|hey|hello|salam|salaam|assalam|aoa|thanks|thank you|shukriya|good (morning|evening|afternoon))\b"
+    r"^\W*(?:ok(?:ay)? )?(hi|hii+|hey|hello|salam|salaam|assalam|aoa|thanks|thank you|shukriya|good (morning|evening|afternoon))\b"
     r"[^0-9]{0,20}$"
 )
 QUESTION = re.compile(r"^\W*(what|which|where|when|who|why|how|is|are|do|does|did|will|should)\b")
@@ -645,7 +672,8 @@ def extract(
     message: str, cat: Catalog, today: dt.date, llm: LLM, awaiting: str = "", city_hint: str | None = None
 ) -> dict:
     found = extract_rules(message, cat, today, awaiting, city_hint)
-    if should_ask_llm(message, found):
+    hosted = getattr(llm, "name", "") == "gemini"  # quick enough to read every message
+    if hosted or should_ask_llm(message, found):
         ctx = {
             "today": today.isoformat(),
             "cities": list(cat.cities),

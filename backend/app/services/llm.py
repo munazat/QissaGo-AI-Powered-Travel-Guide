@@ -38,6 +38,19 @@ EXTRACT_SCHEMA = {
     "required": ["city", "start_date", "days", "budget_pkr", "group_type", "group_size", "interests", "avoid", "pace"],
 }
 
+# The hosted model can read a few more details reliably
+HOSTED_SCHEMA = {
+    **EXTRACT_SCHEMA,
+    "properties": {
+        **EXTRACT_SCHEMA["properties"],
+        "home_city": {"type": ["string", "null"], "description": "known city id they travel FROM"},
+        "travel_mode": {"type": ["string", "null"], "enum": ["bus", "car", "taxi", None]},
+        "hotel_tier": {"type": ["string", "null"], "enum": ["budget", "mid", "luxury", None]},
+        "include_food": {"type": ["boolean", "null"]},
+        "food_pref": {"type": ["string", "null"]},
+    },
+}
+
 SIGHTSEEING_SCHEMA = {
     "type": "object",
     "properties": {key: {"type": "array", "items": {"type": "string"}} for key in ("interests", "avoid")},
@@ -277,7 +290,7 @@ class GeminiLLM:
             interests=", ".join(context.get("interests", [])),
             awaiting=context.get("awaiting") or "nothing",
         )
-        return self._json(f"{prompt}\nThe message may be English or Roman Urdu.\nMessage: {message}", EXTRACT_SCHEMA)
+        return self._json(f"{prompt}\nThe message may be English or Roman Urdu.\nMessage: {message}", HOSTED_SCHEMA)
 
     def write(self, prompt: str) -> str | None:
         answer = self._ask(prompt, None, None)

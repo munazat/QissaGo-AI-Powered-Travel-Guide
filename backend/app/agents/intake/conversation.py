@@ -19,7 +19,7 @@ from app.services.llm import LLM
 
 from . import details
 from .clarifier import ask, money, next_question, summary
-from .extractor import extract
+from .extractor import QUESTION, SMALL_TALK, Text, extract, extract_rules, find_city, normalise
 
 LOCATION_KEYS = ("current_city", "current_lat", "current_lon")
 FEWER_DAYS = re.compile(r"\b(fewer days|less days|shorter( trip)?|reduce (the )?days)\b")
@@ -200,7 +200,7 @@ def merge(prefs: TripPreferences, found: dict) -> list[str]:
     if "pace" in found:
         prefs.pace = found["pace"]
         changed.append("pace")
-    for key in ("home_city", "traveller_type", "travel_mode"):
+    for key in ("home_city", "traveller_type", "travel_mode", "hotel_tier", "food_pref"):
         if key in found and getattr(prefs, key) != found[key]:
             setattr(prefs, key, found[key])
             changed.append(key)
@@ -268,6 +268,75 @@ def acknowledge(prefs: TripPreferences, changed: list[str], cat: Catalog) -> str
     return ("Got it: " + ", ".join(bits) + ". ") if bits else ""
 
 
+# Details a message may carry besides the answer to the question just asked
+SIDE_DETAILS = (
+    "days",
+    "group_size",
+    "group_type",
+    "budget",
+    "budget_per_person",
+    "start_date",
+    "travel_mode",
+    "pace",
+    "needs",
+    "traveller_type",
+    "interests",
+    "exclusions",
+    "interests_answered",
+    "hotel_tier",
+    "food_pref",
+)
+# ... except the ones the question itself is about
+ASKED_ABOUT = {
+    "multi_days": ("days",),
+    "travel_budget": ("budget", "budget_per_person", "travel_mode"),
+    "long_drive": ("days",),
+    "more_cities": ("days",),
+    "stay": ("hotel_tier", "needs"),
+    "hotel_tier": ("hotel_tier", "budget"),
+    "include_food": ("interests", "exclusions", "interests_answered"),
+    "budget_scope": ("budget",),
+    "travel_mode": ("travel_mode",),
+    "fuel_type": ("travel_mode",),
+    "food_pref": ("interests", "exclusions", "interests_answered", "food_pref"),
+}
+
+
+def side_details(text: str, awaiting: str, cat: Catalog, today: dt.date, city: str | None) -> dict:
+    t = normalise(text)
+    if awaiting == "stay" and (details.NO_HOTEL.search(t) or details.RECOMMEND.search(t)):
+        return {}
+    found = extract_rules(text, cat, today, "", city)
+    skip = ASKED_ABOUT.get(awaiting, ())
+    out = {k: v for k, v in found.items() if k in SIDE_DETAILS and k not in skip}
+    if len(text.split()) < 4:  # "food", "shopping" as short answers are not new interests
+        for key in ("interests", "exclusions", "interests_answered"):
+            out.pop(key, None)
+    return out
+
+
+def question_answer(text: str, prefs: TripPreferences, cat: Catalog) -> str:
+    """A short answer from the catalogue to a question or greeting, or ""."""
+    t = normalise(text).strip()
+    if SMALL_TALK.search(t):
+        return "You're welcome. " if re.search(r"\b(thanks|thank you|shukriya)\b", t) else "Hello! "
+    if not (QUESTION.search(t) or t.endswith("?") or re.match(r"(can you )?(tell|show|suggest|recommend)\b", t)):
+        return ""
+    city = find_city(Text(t), cat) or prefs.city
+    if re.search(r"\b(which|what) (cities|places can you plan)\b|\bwhere can (i|we) go\b", t):
+        return "I can plan " + ", ".join(c["name"] for c in cat.cities.values()) + ". "
+    if re.search(r"\b(places?|see|visit|do there|attractions?|famous)\b", t) and city in cat.cities and cat.pois(city):
+        top = sorted(cat.pois(city), key=lambda p: -p["priority"])[:6]
+        return f"In {cat.cities[city]['name']} you can see " + ", ".join(p["name"] for p in top) + ". "
+    if re.search(r"\b(cost|price|expensive|how much|budget)\b", t) and city in cat.cities:
+        c = cat.cities[city]
+        return (
+            f"In {c['name']}, a budget hotel room is about {money(c['hotel_budget'])} a night "
+            f"and food about {money(c['meal_pp_day'])} per person a day. "
+        )
+    return ""
+
+
 def handle_turn(
     prefs: TripPreferences,
     awaiting: str,
@@ -287,8 +356,15 @@ def handle_turn(
     if patch:
         changed += apply_patch(prefs, patch)
     if text and text.strip() and awaiting in details.DETAIL_FIELDS and prefs.city in cat.cities:
-        ok, note, again = details.answer(awaiting, text, prefs, cat, geocode or osm.geocode)
+        side = side_details(text, awaiting, cat, today, prefs.city)
+        asked = question_answer(text, prefs, cat)
+        # "we are 5 people now" or a question is not the name of a hotel
+        if awaiting == "stay" and (side or asked):
+            ok, note, again = False, "", ""
+        else:
+            ok, note, again = details.answer(awaiting, text, prefs, cat, geocode or osm.geocode)
         if ok:
+            note = acknowledge(prefs, merge(prefs, side), cat) + note
             if again:
                 q = ask(again, prefs, cat)
                 return Turn(prefs, note + q.text, q.suggestions, q.field)
@@ -330,6 +406,11 @@ def handle_turn(
 
     q = next_question(prefs, cat, today)
     ack = acknowledge(prefs, changed, cat)
+    if q and q.field == "city" and text and ASK_RECOMMEND.search(text.lower()):
+        reply, sug = recommend(prefs, q.field, cat)
+        return Turn(prefs, ack + reply, sug or q.suggestions, q.field, False, "", found)
+    if q and text and (told := question_answer(text, prefs, cat)):
+        return Turn(prefs, told + ack + q.text, q.suggestions, q.field, False, "", found)
     if q:
         if not changed and text and ASK_RECOMMEND.search(text.lower()):
             reply, sug = recommend(prefs, q.field, cat)

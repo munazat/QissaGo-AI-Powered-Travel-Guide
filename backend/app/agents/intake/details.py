@@ -43,7 +43,7 @@ INSIDE = re.compile(r"\b(only|inside|within|just the city|already there|no trave
 ADD_DAY = re.compile(r"\b(add|another|extra|one more|more) (a )?days?\b|\b2 days\b|\btwo days\b")
 CONTINUE = re.compile(r"\b(continue|anyway|keep it|fine|go ahead|that'?s ok|it'?s ok|no problem)\b")
 BUS_TAXI = re.compile(r"\b(bus|coach|daewoo|taxi|cab)\b")
-AMOUNT = re.compile(r"(\d[\d,]*)\s*(k|thousand|lakh|lac)?\b")
+AMOUNT = re.compile(r"(\d[\d,]*)\s*(k|thousand|hazaar|hazar|lakh|lac)?\b")
 RECOMMEND = re.compile(r"\b(recommend|suggest|you choose|you pick|anything|any hotel|not sure|don't know|dont know)\b")
 NO_HOTEL = re.compile(
     r"\b(no hotel|no need|don't need|dont need|not needed|relatives?|friends?'? (house|home|place)|"
@@ -127,7 +127,7 @@ def find_cities(text: str, cat: Catalog) -> list[tuple[str, int | None]]:
     for cid, c in cat.cities.items():
         for name in {c["name"].lower(), *(a.lower() for a in c["aliases"])}:
             for m in re.finditer(rf"\b{re.escape(name)}\b", t):
-                if re.search(r"\bfrom\s*$", t[max(0, m.start() - 8) : m.start()]):
+                if re.search(r"\b(from|leaving)\s*$", t[max(0, m.start() - 10) : m.start()]):
                     continue  # the home city, not a destination
                 before = re.search(r"(\d+)\s*(?:days?|nights?)?\s*(?:in|at)\s*$", t[max(0, m.start() - 20) : m.start()])
                 after = re.match(r"\s*(?:for\s*)?(\d+)\s*(?:days?|nights?)", t[m.end() :])
@@ -298,7 +298,8 @@ def _amount(t: str) -> int | None:
     if not m:
         return None
     n = int(m.group(1).replace(",", ""))
-    n *= {"k": 1000, "thousand": 1000, "lakh": 100000, "lac": 100000}.get(m.group(2) or "", 1)
+    units = {"k": 1000, "thousand": 1000, "hazar": 1000, "hazaar": 1000, "lakh": 100000, "lac": 100000}
+    n *= units.get(m.group(2) or "", 1)
     return n if n >= 1000 else None
 
 
