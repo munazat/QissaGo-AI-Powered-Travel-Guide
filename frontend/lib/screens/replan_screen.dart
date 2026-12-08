@@ -6,10 +6,11 @@ import 'package:provider/provider.dart';
 
 import '../core/api.dart';
 import '../core/app_state.dart';
-import '../core/format.dart';
 import '../core/models.dart';
 import '../core/location.dart';
 import '../widgets/common.dart';
+import '../widgets/manual_edit.dart';
+import 'version_history_screen.dart';
 
 class ReplanScreen extends StatefulWidget {
   const ReplanScreen({super.key, required this.itinerary, this.initialDay = 1, this.onApplied});
@@ -356,25 +357,30 @@ class _ReplanScreenState extends State<ReplanScreen> {
     }
   }
 
-  Future<void> _restore(int version) async {
+  /// Compare or restore an earlier version, then show whatever is current.
+  Future<void> _openVersions() async {
+    final api = context.read<AppState>().api;
+    final restored = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => VersionHistoryScreen(itinerary: widget.itinerary.withPlan(_plan))),
+    );
+    if (restored != true || !mounted) return;
     try {
-      final result = await context.read<AppState>().api.restoreVersion(widget.itinerary.id, version);
-      if (mounted) {
-        widget.onApplied?.call(result);
-        setState(() {
-          _plan = result.plan;
-          _result = result;
-          _day = _day.clamp(1, (_plan['days'] as List).length);
-          _draft = [];
-          _thread.clear();
-          _clarification = null;
-          _lighterDay = null;
-          _latestReply = null;
-        });
-        _showUpdatedPlan();
-        unawaited(_loadVersions());
-        unawaited(_loadSuggestions());
-      }
+      final trip = await api.itinerary(widget.itinerary.id);
+      if (!mounted) return;
+      widget.onApplied?.call(ReplanResult(itineraryId: trip.id, version: 0, plan: trip.plan, diff: const {}));
+      setState(() {
+        _plan = trip.plan;
+        _result = null;
+        _day = _day.clamp(1, (_plan['days'] as List).length);
+        _draft = [];
+        _thread.clear();
+        _clarification = null;
+        _lighterDay = null;
+        _latestReply = null;
+        _messages.add(const ChatMessage(fromUser: false, text: 'The earlier version is your plan again.'));
+      });
+      unawaited(_loadVersions());
+      unawaited(_loadSuggestions());
     } catch (e) {
       if (mounted) showError(context, e);
     }
@@ -403,6 +409,18 @@ class _ReplanScreenState extends State<ReplanScreen> {
               const SizedBox(height: 8),
               const Text('Choose a stop below or describe a change. You’ll see a preview before anything is saved.'),
               const SizedBox(height: 12),
+              if (_versions.isNotEmpty) ...[
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.history),
+                    title: Text('Previous versions (${_versions.length})'),
+                    subtitle: const Text('Compare them or go back to one'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: _busy ? null : _openVersions,
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               if (_latestReply case final reply?) ...[
                 Text(reply.text),
                 const SizedBox(height: 12),
@@ -535,6 +553,15 @@ class _ReplanScreenState extends State<ReplanScreen> {
                     ),
                 ],
               ),
+              const SizedBox(height: 20),
+              ManualEdit(
+                day: _day,
+                dayCount: days.length,
+                stops: upcoming,
+                enabled: !_busy,
+                onChange: (choice) => _submit(choice: choice, submittedText: choice.label),
+                onText: (text) => _submit(submittedText: text),
+              ),
               const SizedBox(height: 16),
               if (_messages.isNotEmpty) ...[
                 const SizedBox(height: 20),
@@ -570,19 +597,6 @@ class _ReplanScreenState extends State<ReplanScreen> {
                                     'then add ${suggestion['suggested_place_id']} on day $day';
                               },
                             ),
-                    ),
-                  ),
-              ],
-              if (_versions.isNotEmpty) ...[
-                const SizedBox(height: 24),
-                const Text('Previous versions', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                for (final version in _versions)
-                  ListTile(
-                    title: Text('Version ${version['version']}'),
-                    subtitle: Text(versionLabel(version['reason'])),
-                    trailing: TextButton(
-                      onPressed: () => _restore(version['version'] as int),
-                      child: const Text('Restore'),
                     ),
                   ),
               ],
