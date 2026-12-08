@@ -154,6 +154,18 @@ class CostBreakdown extends StatelessWidget {
                   ],
                 ),
               ),
+            if (t.travelToCity > 0 && !t.notIncluded.containsKey('travel_to_city'))
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text('Travel between cities', style: TextStyle(fontWeight: FontWeight.w600)),
+                    ),
+                    Text(rupees(t.travelToCity), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
           ],
           if (t.budget > 0) ...[
             const Divider(height: 24),

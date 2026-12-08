@@ -57,7 +57,6 @@ def trip_cost(prefs: TripPreferences, cat: Catalog, mode: str | None = None) -> 
         prefs.city or "",
         prefs.size(),
         mode or prefs.travel_mode,
-        cat.cities[prefs.city]["transport_per_km"],
         prefs.fuel_type or "petrol",
     )
 

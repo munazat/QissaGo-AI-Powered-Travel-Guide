@@ -91,7 +91,7 @@ def test_total_left_and_budget_agree(catalog):
 
 def test_fuel_left_out(catalog):
     t = best(catalog, bwp(include_fuel=False))["totals"]
-    assert t["not_included"]["travel_to_city"] == t["travel_to_city"] > 40_000
+    assert t["not_included"]["travel_to_city"] == t["travel_to_city"] > 30_000
     assert t["total"] < 5000 and t["within"]
 
 

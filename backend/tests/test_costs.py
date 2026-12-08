@@ -90,7 +90,7 @@ def test_foreign_totals_use_foreign_fees():
 def test_road_trip_by_bus_or_car(table):
     assert costs.travel_to_city(None, "hunza", 2) == 0
     assert costs.travel_to_city("hunza", "hunza", 2) == 0
-    assert costs.travel_to_city("lahore", "hunza", 2, "bus") == 2 * 900 * costs.BUS_PKR_PER_KM * 2
+    assert costs.travel_to_city("lahore", "hunza", 2, "bus") == round(2 * 900 * costs.BUS_PKR_PER_KM * 2, -2)
     car = costs.travel_to_city("lahore", "hunza", 2, "car")
     assert car == round(2 * 900 * costs.PETROL_PKR_PER_LITRE / costs.CAR_KM_PER_LITRE, -2)
     # One car for up to four people, so a family of four pays the same fuel as a couple.
@@ -101,9 +101,9 @@ def test_road_trip_by_bus_or_car(table):
 def test_road_trip_is_in_totals_and_minimum(table):
     days = [{"day": 1, "items": [stop("a", 0)]}]
     t = trip_totals(days, prefs(home_city="lahore"), "budget")
-    assert t["travel_to_city"] == 36000 and t["home_city"] == "lahore"
-    assert t["total"] == t["meals"] + t["stay"] + 36000
-    assert costs.minimum_trip_cost(CITY, 2, 2, home_id="lahore") - costs.minimum_trip_cost(CITY, 2, 2) == 36000
+    assert t["travel_to_city"] == 19400 and t["home_city"] == "lahore"
+    assert t["total"] == t["meals"] + t["stay"] + 19400
+    assert costs.minimum_trip_cost(CITY, 2, 2, home_id="lahore") - costs.minimum_trip_cost(CITY, 2, 2) == 19400
 
 
 def test_mountain_legs_are_slower_and_longer():

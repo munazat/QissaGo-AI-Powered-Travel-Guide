@@ -31,9 +31,8 @@ def test_luxury_rate_is_above_mid(catalog):
 
 
 def test_taxi_costs_more_than_bus_for_two():
-    city = {"transport_per_km": 200}
-    bus = costs.travel_to_city("islamabad", "lahore", 2, "bus", city["transport_per_km"])
-    taxi = costs.travel_to_city("islamabad", "lahore", 2, "taxi", city["transport_per_km"])
+    bus = costs.travel_to_city("islamabad", "lahore", 2, "bus")
+    taxi = costs.travel_to_city("islamabad", "lahore", 2, "taxi")
     assert taxi > bus > 0
 
 
@@ -41,10 +40,17 @@ def test_taxi_costs_more_than_bus_for_two():
 def test_taxi_cost_is_shared_by_group_and_scales_by_four_seat_vehicle(people, vehicles, monkeypatch):
     monkeypatch.setattr(costs.distances, "road_km", lambda _home, _destination: 100)
 
-    fare = costs.travel_to_city("islamabad", "lahore", people, "taxi", 50)
+    fare = costs.travel_to_city("islamabad", "lahore", people, "taxi")
 
     assert costs.cars(people) == vehicles
     assert fare == 10_000 * vehicles
+
+
+def test_intercity_fares_match_listed_market_prices(monkeypatch):
+    monkeypatch.setattr(costs.distances, "road_km", lambda _home, _destination: 626)
+    # Islamabad-Bahawalpur there and back: Rs 19,000-37,000 per car each way, Rs 3,100-4,050 a bus seat
+    assert 76_000 <= costs.travel_to_city("islamabad", "bahawalpur", 6, "taxi") <= 148_000
+    assert 6_200 <= costs.travel_to_city("islamabad", "bahawalpur", 1, "bus") <= 8_100
 
 
 def test_chosen_hotel_tier_used_by_every_plan(catalog):

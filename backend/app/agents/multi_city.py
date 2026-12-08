@@ -36,8 +36,7 @@ def hops(prefs: TripPreferences) -> tuple[list[tuple[str, str] | None], tuple[st
 def hop_info(a: str, b: str, cat: Catalog, prefs: TripPreferences) -> dict:
     """One-way road trip between two cities (half of the return-trip rule in costs.py)."""
     size = prefs.size()
-    rate = cat.cities[b]["transport_per_km"]
-    cost = costs.one_way_cost(a, b, size, prefs.travel_mode, rate, prefs.fuel_type)
+    cost = costs.one_way_cost(a, b, size, prefs.travel_mode, prefs.fuel_type)
     km = distances.road_km(a, b) or 0
     hours = distances.road_hours(a, b) or 0
     return {

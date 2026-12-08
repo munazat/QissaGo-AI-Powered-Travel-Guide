@@ -166,7 +166,6 @@ def _refresh_totals(itinerary: Itinerary, next_plan: dict, diff: ReplanDiff, cat
     p.update(next_plan.get("cost_choices", {}))
     p["days"] = len(next_plan["days"])
     p["city"] = cat.cities[p["city_id"]]
-    p["city_rates"] = {cid: city["transport_per_km"] for cid, city in cat.cities.items()}
     p["city_names"] = {cid: c.get("name", cid) for cid, c in cat.cities.items()}
     fuel_counted = p.get("include_fuel") is not False
     p["local_rate"] = costs.local_rate(p["city"], p.get("travel_mode", "bus"), p.get("fuel_type"), fuel_counted)

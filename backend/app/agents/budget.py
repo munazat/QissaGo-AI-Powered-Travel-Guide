@@ -32,19 +32,17 @@ def _travel(prefs: dict) -> int:
     """Cost of the road trip there and back (whether or not it is in the total)."""
     if prefs.get("include_travel") is False:
         return 0
-    city = prefs["city"] if isinstance(prefs["city"], dict) else {"transport_per_km": 0}
     if end := prefs.get("end_city"):
         here, size, mode = prefs["city_id"], prefs["size"], prefs.get("travel_mode", "bus")
-        rate, fuel = city["transport_per_km"], prefs.get("fuel_type")
-        return costs.one_way_cost(prefs.get("home_city"), here, size, mode, rate, fuel) + costs.one_way_cost(
-            here, end, size, mode, prefs.get("city_rates", {}).get(end, rate), fuel
+        fuel = prefs.get("fuel_type")
+        return costs.one_way_cost(prefs.get("home_city"), here, size, mode, fuel) + costs.one_way_cost(
+            here, end, size, mode, fuel
         )
     return costs.travel_to_city(
         prefs.get("home_city"),
         prefs["city_id"],
         prefs["size"],
         prefs.get("travel_mode", "bus"),
-        city["transport_per_km"],
         prefs.get("fuel_type"),
     )
 

@@ -30,7 +30,7 @@ def texts(p):
 def test_notes_for_a_car_trip(catalog, monkeypatch):
     monkeypatch.setattr(get_settings(), "petrol_checked_on", "")
     n = texts(plan(catalog, home_city="islamabad", travel_mode="car"))
-    assert n["fuel"].startswith("Fuel: petrol, Rs 398.30 per litre at 12 km per litre, price date not set")
+    assert n["fuel"].startswith("Fuel: petrol, Rs 315.00 per litre at 12 km per litre, price date not set")
     assert n["hotel"].startswith("Hotels: ~Rs ") and "checked" not in n["hotel"]
     assert n["food"] == "Food: ~Rs 1,750 per person a day."
     assert n["estimate"] == "Hotel and food prices are estimates."

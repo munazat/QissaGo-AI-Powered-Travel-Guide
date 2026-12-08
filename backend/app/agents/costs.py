@@ -13,14 +13,19 @@ from app.services import distances
 
 KM_PER_DAY_FLOOR = 12  # minimum local travel assumed per day
 
-# Intercity bus fare per km per person. Press reports, Aug 2026: Lahore-Islamabad Rs 4,000 (~375 km),
-# Lahore-Karachi Rs 12,000 (~1,210 km), both about Rs 10 per km.
-# https://thepakistanconnect.com/?p=106662
-BUS_PKR_PER_KM = 10
+# Intercity bus fare per km per person. Listed Islamabad-Bahawalpur fares (626 km) were Rs 3,100
+# (executive) to Rs 4,050 (business), with Rs 3,380 typical, checked 2026-12-08.
+# https://pkbuses.com/bus-services/faisal-movers/islamabad-rawalpindi-to-bahawalpur
+BUS_PKR_PER_KM = 5.4
+
+# Intercity taxi (car with driver) per car, per km of the road travelled one way, with a smallest
+# booking. Listed one-way sedan fares Islamabad-Bahawalpur were Rs 19,000 to 37,000, checked 2026-12-08.
+# https://kumrattourism.com/shop-2/islamabad-to-bahawalpur-rent-car-toyota-corolla-online-booking/
+INTERCITY_TAXI_PKR_PER_KM = 50
+INTERCITY_TAXI_MINIMUM = 5000
 
 # Own car: fuel prices and km per litre live in one place, app/core/config.py (see the note there
-# on updating them from the OGRA notice). Petrol Rs 398.30/litre was reported by ARY News,
-# https://arynews.tv/ogra-raises-petrol-price-cuts-diesel-rate-for-one-day
+# on updating them from the OGRA notice).
 PETROL_PKR_PER_LITRE = get_settings().petrol_pkr_per_litre
 CAR_KM_PER_LITRE = get_settings().car_km_per_litre
 FUEL_TYPES = ("petrol", "diesel")
@@ -125,10 +130,9 @@ def travel_to_city(
     city_id: str,
     size: int,
     mode: str = "bus",
-    taxi_per_km: int = 0,
     fuel_type: str | None = "petrol",
 ) -> int:
-    """Return trip by road from the home city: bus seats, fuel for own cars, or hired cars at the taxi rate."""
+    """Return trip by road from the home city: bus seats, fuel for own cars, or hired cars with driver."""
     if not home_id or home_id == city_id:
         return 0
     km = distances.road_km(home_id, city_id)
@@ -136,15 +140,16 @@ def travel_to_city(
         return 0
     if mode == "car":
         return int(round(2 * km * car_pkr_per_km(fuel_type) * cars(size), -2))
-    if mode == "taxi" and taxi_per_km:
-        return int(round(2 * km * taxi_per_km * cars(size), -2))
+    if mode == "taxi":
+        one_way = max(INTERCITY_TAXI_MINIMUM, km * INTERCITY_TAXI_PKR_PER_KM)
+        return int(round(2 * one_way * cars(size), -2))
     return int(round(2 * km * BUS_PKR_PER_KM * size, -2))
 
 
-def one_way_cost(start: str | None, end: str | None, size: int, mode: str, rate: int, fuel: str | None) -> int:
+def one_way_cost(start: str | None, end: str | None, size: int, mode: str, fuel: str | None) -> int:
     if not start or not end:
         return 0
-    return int(round(travel_to_city(start, end, size, mode, rate, fuel) / 2, -2))
+    return int(round(travel_to_city(start, end, size, mode, fuel) / 2, -2))
 
 
 def minimum_trip_cost(
@@ -171,7 +176,7 @@ def minimum_trip_cost(
     if count_stay:
         total += stay(city, days, size, "budget", no_stay)
     if count_travel:
-        total += travel_to_city(home_id, city.get("id", ""), size, mode, city["transport_per_km"], fuel_type)
+        total += travel_to_city(home_id, city.get("id", ""), size, mode, fuel_type)
     return total
 
 

@@ -119,7 +119,6 @@ class IntakeAgent(Agent):
             "include_stay": prefs.include_stay,
             "include_food": prefs.include_food,
             "fuel_type": prefs.fuel_type or "petrol",
-            "city_rates": {cid: city["transport_per_km"] for cid, city in cat.cities.items()},
             "city_names": {cid: c["name"] for cid, c in cat.cities.items()},
             "stay": stay_point(prefs, cat),
             "start_point": start_point(prefs, cat),
