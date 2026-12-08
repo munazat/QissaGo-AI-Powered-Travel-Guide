@@ -89,6 +89,21 @@ def test_vague_more_cities_answer_asks_again(catalog):
     assert t.awaiting == "more_cities"
 
 
+def test_unknown_city_answer_does_not_mark_preferences_as_answered(catalog):
+    t = handle_turn(
+        TripPreferences(city="karachi", days=3, more_answered=False),
+        "more_cities",
+        catalog,
+        TODAY,
+        NoLLM(),
+        text="Add Hyderabad",
+    )
+    assert t.awaiting == "more_cities"
+    assert not t.preferences.more_answered
+    assert not t.preferences.interests_answered
+    assert "couldn't add that city" in t.reply
+
+
 def test_hotel_and_cover_before_budget(catalog):
     t = chat(
         catalog, "Hunza", "Yes", "Include the trip", "Only Hunza", "4 days", "tomorrow", "Couple", prefs=in_islamabad()

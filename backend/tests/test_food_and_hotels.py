@@ -122,10 +122,23 @@ def test_hotel_comes_after_the_road_trip(catalog, fake_osm):
     assert d1[0]["kind"] == "travel" and d1[1]["kind"] == "start" and d1[1]["title"] == "Hotel 0"
 
 
-def test_hotel_items_do_not_change_costs(catalog, fake_osm):
+def test_suggested_hotel_prices_its_route_without_charging_for_the_room_twice(catalog, fake_osm):
     prefs = trip()
-    before = Orchestrator().run(prefs, catalog)["plans"][0]["plan"]["totals"]["total"]
-    assert build(catalog, prefs)[0]["plan"]["totals"]["total"] == before
+    before = Orchestrator().run(prefs, catalog)["plans"][0]["plan"]["totals"]
+    plan = build(catalog, prefs)[0]["plan"]
+    totals = plan["totals"]
+    assert totals["stay"] == before["stay"]
+    assert totals["transport"] == sum(
+        item["leg"]["cost"]
+        for day in plan["days"]
+        for item in day["items"]
+        if item["kind"] in ("stop", "return") and item.get("leg")
+    )
+    assert totals["total"] - before["total"] == totals["transport"] - before["transport"]
+    for day in plan["days"]:
+        hotel = plan["hotel_pick"]
+        assert (hotel["lat"], hotel["lon"]) == (items(day, "start")[0]["lat"], items(day, "start")[0]["lon"])
+        assert items(day, "stop")[0]["leg"]["minutes"] > 0
 
 
 def test_own_stay_is_not_replaced(catalog, fake_osm):

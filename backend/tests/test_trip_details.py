@@ -95,7 +95,14 @@ def test_stay_outside_the_city_is_ignored(catalog):
 def test_current_location_starts_day_one_only(catalog):
     days = run(catalog, current_lat=31.52, current_lon=74.35)["plans"][0]["plan"]["days"]
     assert days[0]["items"][0]["kind"] == "start" and days[0]["items"][0]["title"] == "Your location"
-    assert all(d["items"][0]["kind"] != "start" for d in days[1:])
+    assert all(d["items"][0].get("title") != "Your location" for d in days[1:])
+    for previous, day in zip(days, days[1:], strict=False):
+        last = next(i for i in reversed(previous["items"]) if i["kind"] == "stop")
+        start = day["items"][0]
+        assert day["linked_origin"]
+        assert start["kind"] == "start"
+        assert (start["lat"], start["lon"]) == (last["lat"], last["lon"])
+        assert day["route_url"].startswith("https://www.google.com/maps/dir")
 
 
 def test_current_location_in_another_city_is_not_a_start(catalog):

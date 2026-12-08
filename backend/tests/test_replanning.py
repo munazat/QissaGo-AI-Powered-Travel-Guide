@@ -567,6 +567,8 @@ def test_ambiguous_name_offers_only_editable_matches(client, auth):
         stops = [item for item in day["items"] if item["kind"] == "stop"]
         assert len(stops) >= 2
         stops[0]["name"], stops[1]["name"] = "Old Gate", "New Gate"
+        for index, stop in enumerate(stops[2:], 1):
+            stop["name"] = f"Other Sight {index}"
         plan["execution"] = {"completed_stop_ids": [stops[0]["id"]]}
         row.plan = plan
 
@@ -1330,3 +1332,239 @@ def test_multi_city_shortening_updates_the_excluded_meal_estimate(client, auth):
     assert totals["meals"] < trip["plan"]["totals"]["meals"]
     assert all(row["meals"] == 0 for row in totals["per_day"])
     assert sum(row["total"] for row in totals["per_day"]) == totals["total"]
+
+
+def _chat_preview(client, auth, root, text):
+    response = client.post(root + "/replan/chat", headers=auth, json={"request_text": text})
+    assert response.status_code == 200, response.text
+    assert response.json()["preview"], response.text
+    return response.json()["preview"]
+
+
+def _apply_preview(client, auth, root, text, preview):
+    return client.post(
+        root + "/replan",
+        headers=auth,
+        json={
+            "request_text": text,
+            "changes": preview["resolved_changes"],
+            "preview_token": preview["preview_token"],
+        },
+    )
+
+
+def test_extension_preserves_existing_stops_and_adds_an_affordable_linked_day(client, auth):
+    trip = _generated_itinerary(client, auth)
+    root = f"/api/v1/itineraries/{trip['id']}"
+    text = "Add another day"
+    preview = _chat_preview(client, auth, root, text)
+    assert preview["diff"]["added_days"] == [3]
+    assert preview["plan"]["days"][:2] == trip["plan"]["days"]
+    assert preview["plan"]["days"][2]["linked_origin"]
+    assert client.get(root, headers=auth).json()["days"] == 2
+    response = _apply_preview(client, auth, root, text, preview)
+    assert response.status_code == 200, response.text
+    saved = client.get(root, headers=auth).json()
+    assert saved["days"] == saved["preferences"]["days"] == 3
+    assert saved["plan"]["totals"]["total"] <= saved["preferences"]["budget"]
+
+
+def test_group_size_budget_and_restore_update_the_saved_settings(client, auth):
+    trip = _generated_itinerary(client, auth)
+    root = f"/api/v1/itineraries/{trip['id']}"
+    text = "We are now 5 people and increase the budget by Rs 10,000"
+    preview = _chat_preview(client, auth, root, text)
+    assert preview["plan"]["trip_preferences"]["group_size"] == 5
+    assert preview["diff"]["trip_budget"] == 510000
+    reply = _apply_preview(client, auth, root, text, preview)
+    assert reply.status_code == 200, reply.text
+    saved = client.get(root, headers=auth).json()
+    assert saved["preferences"]["group_size"] == 5 and saved["preferences"]["budget"] == 510000
+    restored = client.post(root + "/versions/restore", headers=auth, json={"version": 1})
+    assert restored.status_code == 200, restored.text
+    assert client.get(root, headers=auth).json()["preferences"]["group_size"] == 1
+
+
+def test_conversational_group_count_and_total_budget_without_a_model(client, auth):
+    trip = _generated_itinerary(client, auth, needs=["no_stay"])
+    root = f"/api/v1/itineraries/{trip['id']}"
+    text = (
+        "There will be three of us altogether on this getaway, counting me. "
+        "Then I would rather cap the whole getaway at forty thousand rupees, all in."
+    )
+    preview = _chat_preview(client, auth, root, text)
+    assert preview["plan"]["trip_preferences"]["group_size"] == 3
+    assert preview["diff"]["trip_budget"] == 40000
+    assert preview["plan"]["totals"]["total"] <= 40000
+
+
+def test_city_changes_are_versioned_and_reopened_with_the_right_city(client, auth):
+    original = _generated_itinerary(client, auth)
+    root = f"/api/v1/itineraries/{original['id']}"
+    text = "Add one day in Islamabad"
+    preview = _chat_preview(client, auth, root, text)
+    assert [leg["city"] for leg in preview["plan"]["trip_preferences"]["multi"]] == ["lahore", "islamabad"]
+    assert len(preview["plan"]["days"]) == 3
+    reply = _apply_preview(client, auth, root, text, preview)
+    assert reply.status_code == 200, reply.text
+    text = "Remove Lahore"
+    preview = _chat_preview(client, auth, root, text)
+    reply = _apply_preview(client, auth, root, text, preview)
+    assert reply.status_code == 200, reply.text
+    assert client.get(root, headers=auth).json()["city_id"] == "islamabad"
+    restored = client.post(root + "/versions/restore", headers=auth, json={"version": 1})
+    assert restored.status_code == 200, restored.text
+    assert client.get(root, headers=auth).json()["city_id"] == "lahore"
+
+
+def test_too_low_total_budget_is_rejected_without_mutating_the_plan(client, auth):
+    trip = _generated_itinerary(client, auth)
+    root = f"/api/v1/itineraries/{trip['id']}"
+    response = client.post(root + "/replan/chat", headers=auth, json={"request_text": "Set the total budget to Rs 1"})
+    assert response.status_code == 400, response.text
+    assert client.get(root, headers=auth).json()["preferences"]["budget"] == trip["preferences"]["budget"]
+    assert client.get(root + "/replan/history", headers=auth).json() == []
+
+
+def test_preview_token_prevents_applying_against_new_progress(client, auth):
+    trip = _generated_itinerary(client, auth)
+    root = f"/api/v1/itineraries/{trip['id']}"
+    text = "Set the total budget to Rs 450,000"
+    preview = _chat_preview(client, auth, root, text)
+    first = _first_stop(trip["plan"])
+    saved = client.put(root + "/progress", headers=auth, json={"day": 1, "completed_stop_ids": [first["id"]]})
+    assert saved.status_code == 200
+    reply = _apply_preview(client, auth, root, text, preview)
+    assert reply.status_code == 409, reply.text
+    assert client.get(root, headers=auth).json()["preferences"]["budget"] == 500000
+
+
+def test_food_preference_and_natural_endpoint_requests(client, auth):
+    trip = _generated_itinerary(client, auth)
+    root = f"/api/v1/itineraries/{trip['id']}"
+    text = "Change food preference to Japanese"
+    preview = _chat_preview(client, auth, root, text)
+    assert preview["plan"]["trip_preferences"]["food_pref"] == "japanese"
+    assert _apply_preview(client, auth, root, text, preview).status_code == 200
+    text = "Start day 2 at Lahore Fort"
+    preview = _chat_preview(client, auth, root, text)
+    assert preview["plan"]["days"][1]["items"][0]["title"] == "Lahore Fort"
+    assert preview["plan"]["days"][1]["start_override"]["name"] == "Lahore Fort"
+
+
+def test_different_departure_and_arrival_cities_have_a_timed_route_and_cost(client, auth):
+    initial = _generated_itinerary(client, auth, days=3)
+    root = f"/api/v1/itineraries/{initial['id']}"
+    text = "Start trip in Islamabad and finish in Murree"
+    preview = _chat_preview(client, auth, root, text)
+    route = preview["plan"]["route"]
+    assert [(hop["from"], hop["to"]) for hop in route] == [("Islamabad", "Lahore"), ("Lahore", "Murree")]
+    assert preview["plan"]["totals"]["travel_to_city"] == sum(h["cost"] for h in route)
+    assert preview["plan"]["days"][-1]["items"][-1]["title"] == "Lahore to Murree"
+    assert (answer := _apply_preview(client, auth, root, text, preview)).status_code == 200, answer.text
+
+
+def test_today_only_refreshes_gps_inside_the_city_after_explicit_sharing(client, auth):
+    import datetime as dt
+
+    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).date().isoformat()
+    initial = _generated_itinerary(client, auth, start_date=max(today, dt.date.today().isoformat()))
+    root = f"/api/v1/itineraries/{initial['id']}"
+    first = _first_stop(initial["plan"])
+    text = f"Remove {first['name']} on day 1"
+    location = {"lat": 31.5400, "lon": 74.3600}
+    data = {"request_text": text, "selected_day": 1, "location": location}
+    before = client.post(root + "/replan/chat", headers=auth, json=data)
+    assert before.status_code == 200, before.text
+    assert all(c["kind"] != "route_location" for c in before.json()["preview"]["resolved_changes"])
+
+    shared = client.put(
+        root + "/progress",
+        headers=auth,
+        json={
+            "day": 1,
+            "current_lat": 31.52,
+            "current_lon": 74.36,
+            "reroute": True,
+        },
+    )
+    assert shared.status_code == 200, shared.text
+    updated = client.post(root + "/replan/chat", headers=auth, json=data)
+    assert updated.status_code == 200, updated.text
+    refreshed = updated.json()["preview"]
+    if initial["plan"]["days"][0]["date"] == today:
+        assert refreshed["resolved_changes"][-1]["kind"] == "route_location"
+        assert "origin=31.540000,74.360000" in refreshed["plan"]["days"][0]["route_url"]
+        assert client.get(root, headers=auth).json()["plan"]["execution"]["current_lat"] == 31.52
+    far = client.post(
+        root + "/replan/chat",
+        headers=auth,
+        json={
+            **data,
+            "location": {"lat": 33.68, "lon": 73.04},
+        },
+    )
+    assert far.status_code == 200, far.text
+    assert all(c["kind"] != "route_location" for c in far.json()["preview"]["resolved_changes"])
+
+
+def test_shortening_a_multicity_trip_to_one_day_shows_the_omitted_city(client, auth):
+    trip = _generated_itinerary(
+        client, auth, days=4, multi=[{"city": "lahore", "days": 2}, {"city": "islamabad", "days": 2}]
+    )
+    root = f"/api/v1/itineraries/{trip['id']}"
+    result = _chat_preview(client, auth, root, "Shorten the trip to one day")
+    assert result["diff"]["removed_days"] == [2, 3, 4]
+    assert any("Islamabad" in line for line in result["diff"]["settings"])
+    assert result["plan"]["trip_preferences"]["multi"] == []
+
+
+def test_clearing_two_days_preserves_other_days(client, auth):
+    trip = _generated_itinerary(client, auth, days=3)
+    root = f"/api/v1/itineraries/{trip['id']}"
+    result = _chat_preview(client, auth, root, "Clear upcoming stops on days 2 and 3")
+    assert result["diff"]["cleared_days"] == [2, 3]
+    assert len(result["plan"]["days"]) == 3
+    assert all(not any(item["kind"] == "stop" for item in day["items"]) for day in result["plan"]["days"][1:])
+    assert _first_stop(result["plan"]) == _first_stop(trip["plan"])
+
+
+@pytest.mark.parametrize("cleared", ["day 2", "days 1 and 2"])
+def test_clearing_days_reconnects_the_next_day_to_a_real_remaining_stop(client, auth, cleared):
+    trip = _generated_itinerary(client, auth, days=3, needs=["no_stay"])
+    root = f"/api/v1/itineraries/{trip['id']}"
+    preview = _chat_preview(client, auth, root, f"Clear upcoming stops on {cleared}")
+    days = preview["plan"]["days"]
+    origins = [item for item in days[2]["items"] if item["kind"] == "start"]
+    assert 3 in preview["diff"]["affected_days"]
+    if cleared == "day 2":
+        previous = [item for item in days[0]["items"] if item["kind"] == "stop"][-1]
+        assert [(item["lat"], item["lon"]) for item in origins] == [(previous["lat"], previous["lon"])]
+    else:
+        assert not origins
+
+
+def test_feasible_budget_cut_previews_a_cheaper_plan(client, auth):
+    initial = _generated_itinerary(client, auth, hotel_tier="luxury")
+    root = f"/api/v1/itineraries/{initial['id']}"
+    assert initial["total_cost"] > 25000
+    preview = _chat_preview(client, auth, root, "Set the total budget to Rs 25,000")
+    assert preview["plan"]["totals"]["total"] <= 25000
+    assert preview["plan"]["totals"]["hotel"] != "luxury"
+    assert client.get(root, headers=auth).json()["total_cost"] == initial["total_cost"]
+
+
+def test_multicity_food_opt_in_reprices_meals(client, auth):
+    trip = _generated_itinerary(
+        client,
+        auth,
+        days=3,
+        multi=[{"city": "lahore", "days": 2}, {"city": "islamabad", "days": 1}],
+        include_food=False,
+    )
+    root = f"/api/v1/itineraries/{trip['id']}"
+    preview = _chat_preview(client, auth, root, "Include food")
+    totals = preview["plan"]["totals"]
+    assert totals["meals"] > 0
+    assert all(row["meals"] > 0 for row in totals["per_day"])
+    assert "meals" not in totals["not_included"]
