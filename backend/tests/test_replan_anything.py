@@ -274,3 +274,9 @@ def test_a_far_outing_is_ordered_by_location():
 )
 def test_money_in_words(catalog, text, amount):
     assert say(catalog, ["Lahore for 3 days", text]).preferences.budget == amount
+
+
+def test_running_late_drops_only_what_no_longer_fits(client, auth, trip):
+    made, root = trip
+    preview = _chat_preview(client, auth, root, "we are running 2 hours late")
+    assert len(stops(made["plan"])) - len(stops(preview["plan"])) <= 1

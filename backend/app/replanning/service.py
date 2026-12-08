@@ -433,16 +433,18 @@ def _delay_day(
             ahead = [i for i in kept["items"] if i["kind"] == "stop" and i["id"] not in completed]
             if len(ahead) < 2:
                 raise too_late
+            for stop in reversed(ahead):  # drop one stop only, whichever lets the rest fit
+                trial = {**copy.deepcopy(kept), "start_time_override": later}
+                trial["items"] = [i for i in trial["items"] if i.get("id") != stop["id"]]
+                try:
+                    _reschedule(trial, prefs, catalog, execution)
+                except ValueError:
+                    continue
+                day.clear()
+                day.update(trial)
+                return [*dropped, stop["name"]]
             kept["items"].remove(ahead[-1])
             dropped.append(ahead[-1]["name"])
-            trial = {**copy.deepcopy(kept), "start_time_override": later}
-            try:
-                _reschedule(trial, prefs, catalog, execution)
-            except ValueError:
-                continue
-            day.clear()
-            day.update(trial)
-            return dropped
     day.clear()
     day.update(trial)
     return []
