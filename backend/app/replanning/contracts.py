@@ -1,11 +1,16 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
 
 class ChangeKind(StrEnum):
+    TRIP_SETTINGS = "trip_settings"
+    DAY_ENDPOINT = "day_endpoint"
+    ROUTE_LOCATION = "route_location"
+    VISIT_DURATION = "visit_duration"
     ADD = "add"
     REMOVE = "remove"
     CLEAR_STOPS = "clear_stops"
@@ -20,9 +25,48 @@ class ChangeKind(StrEnum):
     UPDATE_COSTS = "update_costs"  # what the total includes: fuel, travel to the city, hotels
 
 
+class RouteLocation(BaseModel):
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+
+
+class TripSettings(BaseModel):
+    days: int | None = Field(default=None, ge=1, le=7)
+    days_delta: int | None = Field(default=None, ge=-7, le=7)
+    group_size: int | None = Field(default=None, ge=1, le=30)
+    group_delta: int | None = Field(default=None, ge=-30, le=30)
+    budget: int | None = Field(default=None, ge=0, le=100_000_000)
+    budget_delta: int | None = Field(default=None, ge=-100_000_000, le=100_000_000)
+    destination: str | None = None
+    append_city: str | None = None
+    remove_city: str | None = None
+    departure_city: str | None = None
+    arrival_city: str | None = None
+    city_days: int = Field(default=1, ge=1, le=7)
+    food_pref: str | None = Field(default=None, max_length=30)
+    interests: list[str] | None = Field(default=None, max_length=20)
+    include_food: bool | None = None
+
+    @model_validator(mode="after")
+    def validate_settings(self) -> TripSettings:
+        pairs = ((self.days, self.days_delta), (self.group_size, self.group_delta), (self.budget, self.budget_delta))
+        if any(a is not None and b is not None for a, b in pairs):
+            raise ValueError("Specify either a new value or the amount to change it by.")
+        if sum(bool(value) for value in (self.destination, self.append_city, self.remove_city)) > 1:
+            raise ValueError("Specify each city change separately.")
+        if not any(value is not None for key, value in self.model_dump().items() if key != "city_days"):
+            raise ValueError("Specify which trip setting should change.")
+        return self
+
+
 class ChangeRequest(BaseModel):
     kind: ChangeKind
     place_id: str | None = None
+    trip: TripSettings | None = None
+    endpoint: Literal["start", "end"] | None = None
+    location: RouteLocation | None = None
+    earlier: bool = False
+    visit_minutes: int | None = Field(default=None, ge=15, le=360)
     day: int | None = Field(default=None, ge=1, le=31)
     target_day: int | None = Field(default=None, ge=1, le=31)
     days_to_keep: int | None = Field(default=None, ge=1, le=31)
@@ -45,6 +89,14 @@ class ChangeRequest(BaseModel):
             and not self.place_id
         ):
             raise ValueError("place_id is required for this change")
+        if self.kind == ChangeKind.ROUTE_LOCATION and not (self.location and self.day):
+            raise ValueError("Both a day and valid coordinates are required.")
+        if self.kind == ChangeKind.VISIT_DURATION and not (self.place_id and self.visit_minutes):
+            raise ValueError("Specify a stop and its new visit duration.")
+        if self.kind == ChangeKind.TRIP_SETTINGS and self.trip is None:
+            raise ValueError("Specify the trip settings to update.")
+        if self.kind == ChangeKind.DAY_ENDPOINT and not (self.endpoint and self.place_id):
+            raise ValueError("Specify a starting or finishing place for the day.")
         if self.kind == ChangeKind.REMOVE and not (self.place_id or self.day):
             raise ValueError("Which stop or day are you referring to?")
         if self.kind == ChangeKind.CLEAR_STOPS and self.day is None:
@@ -87,6 +139,9 @@ class ReplanDiff(BaseModel):
     affected_days: list[int]
     cleared_days: list[int] = Field(default_factory=list)
     removed_days: list[int] = Field(default_factory=list)
+    added_days: list[int] = Field(default_factory=list)
+    trip_budget: int | None = None
+    settings: list[str] = Field(default_factory=list)
     added: list[str] = Field(default_factory=list)
     removed: list[str] = Field(default_factory=list)
     visited: list[str] = Field(default_factory=list)

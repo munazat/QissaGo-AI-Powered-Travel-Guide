@@ -13,7 +13,7 @@ from app.schemas.replanning import LighterDay, ReplanChatBody, ReplanChatRespons
 from app.services.catalog import Catalog
 from app.services.llm import LLM
 
-from .contracts import ChangeKind, ChangeRequest, ReplanClarification
+from .contracts import ChangeKind, ChangeRequest, ReplanClarification, TripSettings
 from .interpretation import _grounded
 from .parser import _NUMBER_WORDS, _normalise, parse_changes
 from .service import _clean_place, apply_changes, city_for_day
@@ -30,6 +30,9 @@ class ModelEdit(BaseModel):
         "start_later",
         "update_budget",
         "shorten_trip",
+        "trip_settings",
+        "day_endpoint",
+        "visit_duration",
     ]
     day: int | None = None
     place_id: str | None = None
@@ -37,6 +40,9 @@ class ModelEdit(BaseModel):
     days_to_keep: int | None = None
     minutes: int | None = None
     budget_amount: int | None = None
+    trip: TripSettings | None = None
+    endpoint: Literal["start", "end"] | None = None
+    visit_minutes: int | None = None
 
 
 class ModelReply(BaseModel):
@@ -187,6 +193,8 @@ def follow_up(
         "Propose travel itinerary edits from the latest message. Use only supplied stop IDs. "
         "Remove a stop only when requested. Include the stop's place_id and day. Add from available places. "
         "For shorten_trip use days_to_keep or day. For a lighter day use lighter_day. "
+        "For trip_settings use only the explicitly requested fields in trip. Use city IDs from cities. "
+        "For day_endpoint use endpoint and place_id. For visit_duration use visit_minutes. "
         "If the request is unclear, ask a short question. Never claim you saved an edit."
     )
     text = _clean_place(body.request_text)
@@ -202,6 +210,8 @@ def follow_up(
     data = json.dumps(
         {
             "days": {number: day["scheduled"] for number, day in days.items()},
+            "cities": {cid: city["name"] for cid, city in catalog.cities.items()},
+            "interests": sorted(catalog.interests),
             "available_by_city": candidates,
             "locked": sorted(locked),
             "selected_day": body.selected_day,
@@ -223,6 +233,9 @@ def follow_up(
                     "shorten_trip": ("days_to_keep",),
                     "start_later": ("minutes",),
                     "update_budget": ("budget_amount",),
+                    "trip_settings": ("trip",),
+                    "day_endpoint": ("endpoint",),
+                    "visit_duration": ("visit_minutes",),
                 }
                 supported = {"kind", "day", "place_id", *required_fields.get(edit.kind, ())}
                 resolved = edit.model_dump(include=supported, exclude_none=True)
@@ -240,7 +253,7 @@ def follow_up(
                         resolved["day"], resolved["place_id"] = mentioned.pop()
                         place = resolved["place_id"]
                 if "day" not in resolved and place:
-                    collection = "available" if edit.kind == "add" else "scheduled"
+                    collection = "available" if edit.kind in ("add", "day_endpoint") else "scheduled"
                     locations = [number for number, day in days.items() if place in day[collection]]
                     if len(locations) == 1:
                         resolved["day"] = locations[0]
@@ -256,8 +269,24 @@ def follow_up(
                 )
                 if guided is not None:
                     return guided
-            if changes and all(_grounded(change, days) for change in changes):
+            if changes and all(_valid_conversation_edit(change, days, catalog) for change in changes):
                 return changes
             if not reply.changes and reply.question.strip():
                 return ReplanChatResponse(message=reply.question.strip())
     return ReplanChatResponse(message="I couldn’t work out a safe edit from that message. Your itinerary is unchanged.")
+
+
+def _valid_conversation_edit(change: ChangeRequest, days: dict[int, dict], catalog: Catalog) -> bool:
+    if change.kind == ChangeKind.TRIP_SETTINGS and change.trip is not None:
+        trip = change.trip
+        cities = (trip.destination, trip.append_city, trip.remove_city, trip.departure_city, trip.arrival_city)
+        return (
+            all(city is None or city in catalog.cities for city in cities)
+            and set(trip.interests or ()) <= catalog.interests.keys()
+        )
+    if change.kind in (ChangeKind.DAY_ENDPOINT, ChangeKind.VISIT_DURATION):
+        if change.day not in days:
+            return False
+        accepted = "available" if change.kind == ChangeKind.DAY_ENDPOINT else "scheduled"
+        return change.place_id in days[change.day][accepted]
+    return _grounded(change, days)

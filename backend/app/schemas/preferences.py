@@ -48,6 +48,7 @@ class TripPreferences(BaseModel):
     needs: list[Need] = []
     traveller_type: TravellerType = "local"  # foreign visitors pay foreign entry fees
     home_city: str | None = None  # optional: add the road trip from this city
+    end_city: str | None = None  # optional separate end point
     travel_mode: TravelMode = "bus"
     # Asked after the main details, one question at a time
     current_city: str | None = None  # from the device location

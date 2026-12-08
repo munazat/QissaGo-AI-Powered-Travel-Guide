@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.replanning.contracts import ChangeRequest, ReplanChoice, ReplanDiff
+from app.replanning.contracts import ChangeRequest, ReplanChoice, ReplanDiff, RouteLocation
 
 
 class ReplanBody(BaseModel):
@@ -13,6 +13,7 @@ class ReplanBody(BaseModel):
     change: ChangeRequest | None = None
     changes: list[ChangeRequest] | None = Field(default=None, min_length=1, max_length=10)
     preview: bool = False
+    preview_token: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
 class ProgressBody(BaseModel):
@@ -32,6 +33,7 @@ class ReplanResponse(BaseModel):
     diff: ReplanDiff
     trace: list[dict]
     resolved_changes: list[ChangeRequest] = Field(default_factory=list)
+    preview_token: str | None = None
 
 
 class ReplanChatMessage(BaseModel):
@@ -47,6 +49,7 @@ class ReplanChatBody(BaseModel):
     request_text: str = Field(min_length=1, max_length=1000)
     messages: list[ReplanChatMessage] = Field(default_factory=list, max_length=6)
     selected_day: int | None = Field(default=None, ge=1, le=31)
+    location: RouteLocation | None = None
     lighter_day: LighterDay | None = None
     draft: list[ChangeRequest] = Field(default_factory=list, max_length=10)
 

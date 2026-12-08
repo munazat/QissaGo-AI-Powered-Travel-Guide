@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import hashlib
+import json
 import re
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -9,16 +11,18 @@ from sqlalchemy.orm import Session
 
 from app.agents import costs
 from app.agents.budget import counts_food, counts_stay, counts_travel, jeep_days, per_day, trip_totals
-from app.agents.intake.agent import PACE
+from app.agents.intake.agent import IN_CITY_KM, PACE
 from app.agents.multi_city import SUM_KEYS
 from app.agents.orchestrator import plan_stats
 from app.db.models import Itinerary, ItineraryVersion, ReplanRequest, User
 from app.db.session import get_db
-from app.replanning.contracts import ReplanClarification, ReplanDiff, StopLookupError
+from app.replanning.contracts import ChangeKind, ChangeRequest, ReplanClarification, ReplanDiff, StopLookupError
 from app.replanning.conversation import contextual_text, conversational_reply, follow_up, lighten_day
 from app.replanning.interpretation import interpret_changes
-from app.replanning.parser import UnsupportedReplanWording, _normalise, parse_changes
+from app.replanning.parser import UnsupportedReplanWording, _normalise
 from app.replanning.service import apply_changes, city_for_day, reroute_from_current_location, restore_journey_end
+from app.replanning.trip_language import itinerary_changes
+from app.replanning.trip_updates import PREFERENCES_KEY, operational_prefs
 from app.schemas.preferences import TripPreferences
 from app.schemas.replanning import (
     ProgressBody,
@@ -31,6 +35,7 @@ from app.schemas.replanning import (
     WeatherSuggestionResponse,
 )
 from app.services.catalog import Catalog
+from app.services.geo import haversine_km
 from app.services.llm import LLM
 from app.services.plan_text import template
 
@@ -96,8 +101,8 @@ def _multi_city_totals(plan: dict, prefs: dict, cat: Catalog, diff: ReplanDiff) 
             continue
         city = cat.cities[city_for_day(prefs, number)]
         row = per_day([day], {**prefs, "city": city}, old["hotel"], jeep)[0]
-        # Accommodation and meals are already priced for each leg of the trip.
-        row["meals"], row["stay"] = previous["meals"], 0 if number == new_last_day else previous["stay"]
+        # Keep the stay from the leg, including any transfer-night pricing.
+        row["stay"] = 0 if number == new_last_day else previous["stay"]
         row["total"] = sum(row[k] for k in ("entries", "transport", "jeep", "meals", "stay"))
         rebuilt.append(row)
     sums = {key: sum(row[key] for row in rebuilt) for key in SUM_KEYS if key != "jeep_days"}
@@ -139,32 +144,43 @@ def _preview(
         changes = body.changes
     elif body.change:
         changes = [body.change]
-    elif model is not None:
-        changes = interpret_changes(body.request_text, itinerary.plan, _prefs(itinerary), cat, model)
     else:
-        changes = parse_changes(body.request_text)
+        try:
+            changes = itinerary_changes(body.request_text, cat)
+        except UnsupportedReplanWording:
+            if model is None:
+                raise
+            changes = interpret_changes(body.request_text, itinerary.plan, _prefs(itinerary), cat, model)
     next_plan, diff = apply_changes(itinerary.plan, _prefs(itinerary), changes, cat, _execution(itinerary))
     if diff.removed_days and len(_prefs(itinerary).get("multi") or []) <= 1:
         restore_journey_end(itinerary.plan, next_plan)
     _refresh_totals(itinerary, next_plan, diff, cat)
-    if diff.removed_days or diff.removed or diff.added:
-        next_plan["overview"] = template(cat.cities[itinerary.city_id]["name"], next_plan["days"])
+    if diff.removed_days or diff.added_days or diff.removed or diff.added:
+        city_name = next_plan.get("trip_city_name") or cat.cities[itinerary.city_id]["name"]
+        next_plan["overview"] = template(city_name, next_plan["days"])
     return next_plan, diff, changes
 
 
 def _refresh_totals(itinerary: Itinerary, next_plan: dict, diff: ReplanDiff, cat: Catalog) -> None:
-    p = _prefs(itinerary)
+    p = operational_prefs(_prefs(itinerary), next_plan.get(PREFERENCES_KEY, {}))
     p.update(next_plan.get("cost_choices", {}))
     p["days"] = len(next_plan["days"])
-    p["city"] = cat.cities[itinerary.city_id]
+    p["city"] = cat.cities[p["city_id"]]
+    p["city_rates"] = {cid: city["transport_per_km"] for cid, city in cat.cities.items()}
     p["city_names"] = {cid: c.get("name", cid) for cid, c in cat.cities.items()}
     fuel_counted = p.get("include_fuel") is not False
     p["local_rate"] = costs.local_rate(p["city"], p.get("travel_mode", "bus"), p.get("fuel_type"), fuel_counted)
-    p["budget"] = p.get("budget") or next_plan.get("totals", {}).get("budget", 0)
+    if p.get("budget") is None:
+        p["budget"] = next_plan.get("totals", {}).get("budget", 0)
     if len(p.get("multi") or []) > 1:
         totals = _multi_city_totals(next_plan, p, cat, diff)
     else:
         totals = trip_totals(next_plan["days"], p, next_plan.get("totals", {}).get("hotel", "budget"))
+    if diff.trip_budget is not None and not totals["within"]:
+        raise ValueError(
+            f"The updated trip is estimated at Rs {totals['total']:,}. To use the Rs {diff.trip_budget:,} cap, "
+            "include the changes you want to make to reduce the cost."
+        )
     remaining_budget = next_plan.get("execution", {}).get("remaining_budget")
     current_total = itinerary.plan.get("totals", {}).get("total", itinerary.total_cost)
     diff.cost_before, diff.cost_after = current_total, totals["total"]
@@ -192,17 +208,45 @@ def _refresh_totals(itinerary: Itinerary, next_plan: dict, diff: ReplanDiff, cat
     next_plan["stats"] = {**next_plan.get("stats", {}), **stats}
 
 
+def _snapshot(itinerary: Itinerary, cat: Catalog) -> dict:
+    snapshot = copy.deepcopy(itinerary.plan)
+    snapshot[PREFERENCES_KEY] = copy.deepcopy(itinerary.preferences)
+    snapshot.setdefault(
+        "trip_city_name", " + ".join(snapshot.get("cities") or []) or cat.cities[itinerary.city_id]["name"]
+    )
+    return snapshot
+
+
+def _preview_token(itinerary: Itinerary, plan: dict) -> str:
+    scheduled = [
+        [[item.get(key) for key in ("kind", "id", "title", "start", "end", "lat", "lon")] for item in day["items"]]
+        for day in plan["days"]
+    ]
+    values = (
+        itinerary.plan,
+        itinerary.preferences,
+        scheduled,
+        plan["totals"],
+        plan.get(PREFERENCES_KEY),
+        plan.get("execution"),
+    )
+    return hashlib.sha256(json.dumps(values, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def _store_plan(itinerary: Itinerary, plan: dict) -> None:
-    itinerary.plan = plan
-    itinerary.total_cost = plan.get("totals", {}).get("total", itinerary.total_cost)
+    preferences = copy.deepcopy(plan.get(PREFERENCES_KEY) or itinerary.preferences)
     day_count = len(plan["days"])
-    if day_count != itinerary.days:
-        itinerary.days = day_count
-        preferences = copy.deepcopy(itinerary.preferences)
-        preferences["days"] = day_count
-        if legs := preferences.get("multi"):
-            legs[-1]["days"] = day_count - sum(leg["days"] for leg in legs[:-1])
-        itinerary.preferences = preferences
+    preferences["days"] = day_count
+    if legs := preferences.get("multi"):
+        legs[-1]["days"] = day_count - sum(leg["days"] for leg in legs[:-1])
+    if PREFERENCES_KEY in plan:
+        plan[PREFERENCES_KEY] = preferences
+    itinerary.plan = plan
+    itinerary.preferences = preferences
+    itinerary.days = day_count
+    itinerary.city_id = preferences.get("city") or itinerary.city_id
+    itinerary.start_date = dt.date.fromisoformat(plan["days"][0]["date"])
+    itinerary.total_cost = plan.get("totals", {}).get("total", itinerary.total_cost)
 
 
 @router.post("/{itinerary_id}/replan", response_model=ReplanResponse)
@@ -219,6 +263,10 @@ def replan(
     except ValueError as exc:
         raise _invalid_replan(exc) from exc
 
+    if body.preview_token and body.preview_token != _preview_token(itinerary, next_plan):
+        raise HTTPException(
+            409, "The plan changed after you saw the preview. Send the request again to review the current plan."
+        )
     latest = (
         db.query(ItineraryVersion)
         .filter(ItineraryVersion.itinerary_id == itinerary.id)
@@ -238,7 +286,7 @@ def replan(
         ItineraryVersion(
             itinerary_id=itinerary.id,
             version=version_number,
-            plan=copy.deepcopy(itinerary.plan),
+            plan=_snapshot(itinerary, cat),
             reason=body.request_text,
         )
     )
@@ -273,8 +321,34 @@ def replan_preview(
         plan=next_plan,
         diff=diff,
         resolved_changes=changes,
+        preview_token=_preview_token(itinerary, next_plan),
         trace=[{"agent": "Replanning Agent", "message": "Preview only; no changes were saved."}],
     )
+
+
+def _with_live_origin(
+    body: ReplanChatBody, itinerary: Itinerary, prefs: dict, edits: list[ChangeRequest], cat: Catalog
+) -> list[ChangeRequest]:
+    number, point = body.selected_day, body.location
+    if number is None or point is None or number > itinerary.days or len(edits) >= 10:
+        return edits
+    if not itinerary.plan.get("execution", {}).get("uses_live_location"):
+        return edits
+    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=5))).date().isoformat()
+    if itinerary.plan["days"][number - 1]["date"] != today:
+        return edits
+    if any(edit.kind in (ChangeKind.TRIP_SETTINGS, ChangeKind.SHORTEN_TRIP, ChangeKind.DAY_ENDPOINT) for edit in edits):
+        return edits
+    if not any(
+        edit.kind in (ChangeKind.ADD, ChangeKind.REMOVE, ChangeKind.MOVE, ChangeKind.VISIT_DURATION)
+        and (edit.day == number or edit.target_day == number)
+        for edit in edits
+    ):
+        return edits
+    city = cat.cities[city_for_day(prefs, number)]
+    if haversine_km(point.lat, point.lon, city["lat"], city["lon"]) > IN_CITY_KM:
+        return edits
+    return [*edits, ChangeRequest(kind=ChangeKind.ROUTE_LOCATION, day=number, location=point)]
 
 
 @router.post("/{itinerary_id}/replan/chat", response_model=ReplanChatResponse)
@@ -311,11 +385,12 @@ def replan_chat(
         )
 
         def preview(edits):
+            edits = _with_live_origin(body, itinerary, prefs, edits, cat)
             return _preview(itinerary, ReplanBody(request_text=body.request_text, changes=edits), cat)
 
         try:
             if proposal is None:
-                proposal = parse_changes(contextual_text(body, itinerary.plan), selected_day=body.selected_day)
+                proposal = itinerary_changes(contextual_text(body, itinerary.plan), cat, selected_day=body.selected_day)
             if isinstance(proposal, ReplanChatResponse):
                 return proposal
             next_plan, diff, changes = preview(proposal)
@@ -334,6 +409,7 @@ def replan_chat(
             plan=next_plan,
             diff=diff,
             resolved_changes=changes,
+            preview_token=_preview_token(itinerary, next_plan),
             trace=[],
         ),
     )
@@ -400,6 +476,7 @@ def update_progress(
         if body.current_lat is None or body.current_lon is None:
             raise HTTPException(400, "Share both location coordinates to update the route.")
         plan = copy.deepcopy(plan)
+        plan["execution"]["uses_live_location"] = True
         if plan["days"][body.day - 1]["date"] != dt.date.today().isoformat():
             plan["execution"].pop("current_time", None)
         try:
@@ -436,6 +513,7 @@ def restore(
     body: RestoreBody,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
+    cat: Catalog = Depends(catalog),
 ) -> ReplanResponse:
     itinerary = _owned(db, itinerary_id, user, lock=True)
     version = (
@@ -456,11 +534,21 @@ def restore(
         ItineraryVersion(
             itinerary_id=itinerary.id,
             version=next_number,
-            plan=copy.deepcopy(itinerary.plan),
+            plan=_snapshot(itinerary, cat),
             reason=f"Restored version {body.version}",
         )
     )
-    _store_plan(itinerary, copy.deepcopy(version.plan))
+    restored = copy.deepcopy(version.plan)
+    if PREFERENCES_KEY not in restored:
+        later = (
+            db.query(ItineraryVersion)
+            .filter(ItineraryVersion.itinerary_id == itinerary.id, ItineraryVersion.version > version.version)
+            .order_by(ItineraryVersion.version)
+        )
+        if baseline := next((row.plan for row in later if PREFERENCES_KEY in row.plan), None):
+            restored[PREFERENCES_KEY] = copy.deepcopy(baseline[PREFERENCES_KEY])
+            restored["trip_city_name"] = baseline.get("trip_city_name", "")
+    _store_plan(itinerary, restored)
     db.commit()
     return ReplanResponse(
         itinerary_id=itinerary.id,

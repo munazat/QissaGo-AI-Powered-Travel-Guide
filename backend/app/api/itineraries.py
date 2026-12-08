@@ -210,8 +210,7 @@ def batch(batch_id: str, user: User = Depends(current_user), db: Session = Depen
     )
     if not rows:
         raise HTTPException(404, "Plans not found")
-    name = _city_name(db, rows[0].city_id)
-    return batch_options(rows, lambda _: name)
+    return batch_options(rows, lambda row: row.plan.get("trip_city_name") or _city_name(db, row.city_id))
 
 
 @router.get("/{itinerary_id}", response_model=ItineraryOut)

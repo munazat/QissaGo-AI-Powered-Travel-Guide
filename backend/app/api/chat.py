@@ -123,7 +123,7 @@ def get_session(session_id: str, user: User = Depends(current_user), db: Session
         .all()
     )
     latest = [r for r in rows if r.batch_id == rows[0].batch_id] if rows else []
-    plans = batch_options(latest, lambda row: _city_name(db, row.city_id))
+    plans = batch_options(latest, lambda row: row.plan.get("trip_city_name") or _city_name(db, row.city_id))
     return ChatSessionOut(
         session_id=s.id,
         reply=s.messages[-1].content if s.messages else "",
