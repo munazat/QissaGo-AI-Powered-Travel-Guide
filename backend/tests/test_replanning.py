@@ -16,6 +16,7 @@ from app.main import app
 from app.replanning.contracts import ChangeKind, ChangeRequest, ReplanClarification
 from app.replanning.parser import parse_change, parse_changes
 from app.replanning.service import _reschedule, apply_change, apply_changes
+from app.replanning.trip_language import itinerary_changes
 from app.schemas.replanning import ReplanBody
 from app.services.catalog import Catalog, load_catalog
 from app.services.llm import FakeLLM
@@ -666,6 +667,32 @@ def test_parser_accepts_natural_aliases_and_multiple_changes():
     assert [change.kind for change in changes] == [ChangeKind.REMOVE, ChangeKind.START_LATER]
     assert changes[0].place_id == "fort"
     assert changes[1].minutes == 30
+
+
+def test_change_start_location_to_city_updates_trip_departure_not_stop_day(catalog):
+    changes = itinerary_changes("change start location to Murree", catalog)
+
+    assert len(changes) == 1
+    assert changes[0].kind == ChangeKind.TRIP_SETTINGS
+    assert changes[0].trip.departure_city == "murree"
+
+
+def test_add_one_more_place_uses_selected_day_and_catalog(catalog):
+    change = parse_changes("add one more place", selected_day=2)[0]
+
+    assert change.kind == ChangeKind.ADD
+    assert change.day == 2
+    assert change.place_id == "any"
+
+
+def test_generic_add_selects_an_unused_catalog_place_that_fits_the_day():
+    plan = _plan()
+    prefs = {"city": "lahore", "city_id": "lahore", "size": 1, "days": 2, "day_start": "09:00"}
+
+    revised, diff = apply_change(plan, prefs, parse_changes("add one more place")[0], _catalog())
+
+    assert diff.added == ["Museum"]
+    assert [item["name"] for item in revised["days"][0]["items"] if item["kind"] == "stop"] == ["Fort", "Museum"]
 
 
 def test_parser_marks_multiple_visited_stops():

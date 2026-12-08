@@ -145,6 +145,14 @@ def _parse_part(value: str, selected_day: int | None = None) -> list[ChangeReque
         return [ChangeRequest(kind=ChangeKind.REMOVE, place_id=place, day=day)]
     if re.search(r"\b(?:add|include|visit|find|recommend|replace)\b", value):
         place = _topic(value) or _place(value)
+        if place and re.fullmatch(
+            r"(?:(?:one more|another|an additional|any|a new|one extra)\s+)?"
+            r"(?:place|stop|spot|activity)(?: to visit)?",
+            place,
+        ):
+            place = "any"
+        if place and re.fullmatch(r"(?:somewhere(?: new)?|anywhere)(?: to visit)?", place):
+            place = "any"
         if not place:
             raise ValueError("What place or type of place should I add?")
         return [ChangeRequest(kind=ChangeKind.ADD, place_id=place, day=day or selected_day or 1, context=context)]

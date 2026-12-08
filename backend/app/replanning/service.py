@@ -207,7 +207,42 @@ def apply_change(
         elif context.get("weather") == "clear":
             days[target_index].setdefault("weather", {}).update({"rainy": False, "rain_pct": 0})
         city_id = city_for_day(prefs, target_index + 1)
-        poi = _find_poi(catalog.pois(city_id), change.place_id or "", days)
+        query = (change.place_id or "").casefold()
+        if query in {"any", "another place", "one more place", "another stop", "one more stop"}:
+            existing = {
+                item.get("id")
+                for scheduled_day in days
+                for item in scheduled_day.get("items", [])
+                if item.get("kind") == "stop"
+            }
+            candidates = sorted(
+                (candidate for candidate in catalog.pois(city_id) if candidate.get("id") not in existing),
+                key=lambda candidate: (
+                    -candidate.get("priority", 0),
+                    candidate.get("cost_pp", 0),
+                    candidate["name"],
+                ),
+            )
+            poi = None
+            for candidate in candidates:
+                trial_day = copy.deepcopy(days[target_index])
+                trial_stop = copy.deepcopy(candidate)
+                trial_stop["kind"] = "stop"
+                trial_stop.setdefault("score", trial_stop.get("priority", 0))
+                trial_day["items"].append(trial_stop)
+                try:
+                    _reschedule(trial_day, prefs, catalog, execution)
+                except ValueError:
+                    continue
+                poi = candidate
+                break
+            if poi is None:
+                raise ValueError(
+                    f"Day {target_index + 1} has no unused catalogue place that fits its remaining time. "
+                    "Choose another day, remove a stop, or name a specific place."
+                )
+        else:
+            poi = _find_poi(catalog.pois(city_id), change.place_id or "", days)
         if poi is None:
             raise StopLookupError(f"Place '{change.place_id}' is not available in this city.")
         if any(item.get("id") == poi["id"] for day in days for item in day.get("items", [])):

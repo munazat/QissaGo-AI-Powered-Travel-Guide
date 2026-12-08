@@ -43,6 +43,16 @@ def _structured(text: str, catalog: Catalog, selected_day: int | None) -> Change
     if re.search(r"\b(?:don't|do not|never|rather not)\b", text):
         return None
 
+    if origin := re.search(
+        r"\b(?:change|set|switch)\s+(?:(?:my|our|the)\s+)?(?:start|starting|departure)\s+"
+        r"(?:location|city|point)\s+to\s+(.+)$",
+        text,
+    ):
+        city = _city(origin[1], catalog)
+        if city:
+            return _trip(departure_city=city)
+        raise ValueError("I understood that you want to change the departure city, but that city is not in the travel catalogue.")
+
     if re.search(r"\b(?:start|begin)\b.*\bearlier\b", text):
         day = re.search(r"\bday\s+(\d+)\b", text)
         return ChangeRequest(

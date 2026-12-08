@@ -269,7 +269,8 @@ class _ReplanScreenState extends State<ReplanScreen> {
             if (e is! ApiException || e.status == 0 || e.status >= 500) {
               _retry = () => _submit(choice: choice, submittedText: text, retry: true);
             }
-            _messages.add(ChatMessage(fromUser: false, text: 'I could not apply that request: ${e.toString()}'));
+            final reply = e is ApiException ? e.message : e.toString();
+            _messages.add(ChatMessage(fromUser: false, text: reply));
           }
         });
       }
