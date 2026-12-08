@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_state.dart';
+import '../core/format.dart';
 import '../core/models.dart';
 import '../widgets/common.dart';
 
@@ -79,9 +80,7 @@ class _VersionHistoryScreenState extends State<VersionHistoryScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(version['reason']?.toString().trim().isNotEmpty == true
-                    ? version['reason'].toString()
-                    : 'Saved itinerary snapshot'),
+                Text(versionLabel(version['reason'])),
                 const SizedBox(height: 16),
                 _summary('Saved version', oldPlan, oldTotals),
                 const SizedBox(height: 8),
@@ -194,11 +193,10 @@ class _VersionHistoryScreenState extends State<VersionHistoryScreen> {
                                       children: [
                                         Text('Version ${version['version']}',
                                             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                                        if (version['reason']?.toString().trim().isNotEmpty == true)
-                                          Padding(
-                                            padding: const EdgeInsets.only(top: 4),
-                                            child: Text(version['reason'].toString()),
-                                          ),
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 4),
+                                          child: Text(versionLabel(version['reason'])),
+                                        ),
                                         if (version['created_at'] != null)
                                           Padding(
                                             padding: const EdgeInsets.only(top: 4),

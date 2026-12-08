@@ -204,6 +204,11 @@ class OllamaLLM:
             return None
 
 
+def may_edit_plans(model: LLM) -> bool:
+    """The small local model fills in edits nobody asked for, so it never changes a saved plan."""
+    return getattr(model, "name", "") != "ollama"
+
+
 def get_llm() -> LLM:
     s = get_settings()
     if s.llm_provider.lower() == "ollama":

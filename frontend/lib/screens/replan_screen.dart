@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../core/api.dart';
 import '../core/app_state.dart';
+import '../core/format.dart';
 import '../core/models.dart';
 import '../core/location.dart';
 import '../widgets/common.dart';
@@ -400,7 +401,7 @@ class _ReplanScreenState extends State<ReplanScreen> {
             children: [
               const Text('Replan with QissaGo', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
-              const Text('Choose a stop below or describe a change. Youâ€™ll see a preview before anything is saved.'),
+              const Text('Choose a stop below or describe a change. You’ll see a preview before anything is saved.'),
               const SizedBox(height: 12),
               if (_latestReply case final reply?) ...[
                 Text(reply.text),
@@ -556,7 +557,7 @@ class _ReplanScreenState extends State<ReplanScreen> {
                 for (final suggestion in _suggestions)
                   Card(
                     child: ListTile(
-                      title: Text('${suggestion['stop_name']} Â· Day ${suggestion['day']}'),
+                      title: Text('${suggestion['stop_name']} · Day ${suggestion['day']}'),
                       subtitle: Text('${suggestion['message']}'),
                       trailing: suggestion['suggested_place_id'] == null
                           ? null
@@ -578,7 +579,7 @@ class _ReplanScreenState extends State<ReplanScreen> {
                 for (final version in _versions)
                   ListTile(
                     title: Text('Version ${version['version']}'),
-                    subtitle: Text('${version['reason'] ?? ''}'),
+                    subtitle: Text(versionLabel(version['reason'])),
                     trailing: TextButton(
                       onPressed: () => _restore(version['version'] as int),
                       child: const Text('Restore'),

@@ -7,7 +7,7 @@ import json
 from pydantic import ValidationError
 
 from app.services.catalog import Catalog
-from app.services.llm import LLM
+from app.services.llm import LLM, may_edit_plans
 
 from .contracts import ChangeKind, ChangeRequest, ChangeSet
 from .parser import UnsupportedReplanWording, parse_changes
@@ -18,6 +18,8 @@ def interpret_changes(message: str, plan: dict, prefs: dict, catalog: Catalog, m
     try:
         return parse_changes(message)
     except UnsupportedReplanWording:
+        if not may_edit_plans(model):
+            raise
         days = {
             day["day"]: {
                 "scheduled": {stop["id"]: stop["name"] for stop in day["items"] if stop["kind"] == "stop"},

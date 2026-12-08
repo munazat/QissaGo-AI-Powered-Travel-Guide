@@ -25,3 +25,11 @@ String duration(int minutes) {
 String isoDate(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
 
 String titleCase(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+/// A saved version is the plan from before the change named in its reason.
+String versionLabel(Object? reason) {
+  final text = (reason ?? '').toString().trim();
+  if (text.isEmpty) return 'Saved itinerary snapshot';
+  if (text.startsWith('Restored version ')) return 'Before restoring ${text.substring('Restored '.length)}';
+  return 'Before: $text';
+}

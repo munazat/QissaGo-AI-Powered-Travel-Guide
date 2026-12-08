@@ -591,6 +591,50 @@ def clean_llm(raw: dict | None, cat: Catalog, today: dt.date) -> dict:
     return out
 
 
+# A local model also "answers" details the message never mentioned. Each of its values is kept only
+# when the message has words that could say it.
+SMALL_TALK = re.compile(
+    r"^\W*(hi|hii+|hey|hello|salam|salaam|assalam|aoa|thanks|thank you|shukriya|good (morning|evening|afternoon))\b"
+    r"[^0-9]{0,20}$"
+)
+QUESTION = re.compile(r"^\W*(what|which|where|when|who|why|how|is|are|do|does|did|will|should)\b")
+SAYS = {
+    "start_date": re.compile(
+        rf"\d|\b({'|'.join(MONTHS)}|{'|'.join(WEEKDAYS)}|today|tonight|tomorrow|week|weekend|month|eid|kal|parso)\b"
+    ),
+    "days": re.compile(r"\b(days?|nights?|weeks?|weekend|din|raat|haft[ae])\b"),
+    "budget": re.compile(r"\d{3}|\d\s*k\b|\b(budget|lakh|lac|thousand|million|hazaa?r)\b"),
+    "group_type": re.compile(
+        r"\b(solo|alone|myself|wife|husband|partner|spouse|fiancee?|couple|honeymoon|famil\w+|kids?|children|"
+        r"parents|friends?|cousins|colleagues|classmates|group|dost|yaar|ghar ?wal\w+)\b"
+    ),
+    "group_size": re.compile(
+        rf"\d|\b({'|'.join(w for w in NUM_WORDS if w not in ('a', 'an'))}|do|teen|chaar|paanch)\b"
+    ),
+    "pace": re.compile(r"\b(pace|rush\w*|relax\w*|slow\w*|easy|chill|busy|packed|fast|tir(ed|ing)|aaram)\b"),
+}
+
+
+def grounded(values: dict, message: str, cat: Catalog, awaiting: str) -> dict:
+    """Drop model values that the message gives no sign of."""
+    s = normalise(message)
+    if SMALL_TALK.search(s) or QUESTION.search(s):
+        return {}
+    out = {key: value for key, value in values.items() if key not in SAYS or SAYS[key].search(s)}
+    if "city" in out and find_city(Text(s), cat) != out["city"]:
+        del out["city"]
+    if "budget" not in out:
+        out.pop("budget_per_person", None)
+    # Interests may be described in other words, but only as a short, relevant list
+    if len(out.get("interests", [])) > 3 or awaiting != "interests":
+        out.pop("interests", None)
+    if len(out.get("exclusions", [])) > 3 or not re.search(r"\b(no|not|without|avoid|skip|hate|don'?t|nahi)\b", s):
+        out.pop("exclusions", None)
+    if not (out.get("interests") or out.get("exclusions")):
+        out.pop("interests_answered", None)
+    return out
+
+
 def should_ask_llm(message: str, found: dict) -> bool:
     words = len(message.split())
     useful = {k for k in found if k not in ("affirm", "change", "budget_per_person")}
@@ -609,6 +653,9 @@ def extract(
             "awaiting": awaiting,
             "sightseeing_only": awaiting == "interests" and not found,
         }
-        for key, value in clean_llm(llm.extract(message, ctx), cat, today).items():
+        values = clean_llm(llm.extract(message, ctx), cat, today)
+        if getattr(llm, "name", "") == "ollama":
+            values = grounded(values, message, cat, awaiting)
+        for key, value in values.items():
             found.setdefault(key, value)  # rules win; the LLM only fills gaps
     return found

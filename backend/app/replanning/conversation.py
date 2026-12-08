@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app.schemas.replanning import LighterDay, ReplanChatBody, ReplanChatResponse
 from app.services.catalog import Catalog
-from app.services.llm import LLM
+from app.services.llm import LLM, may_edit_plans
 
 from .contracts import ChangeKind, ChangeRequest, ReplanClarification, TripSettings
 from .interpretation import _grounded
@@ -43,6 +43,9 @@ class ModelEdit(BaseModel):
     trip: TripSettings | None = None
     endpoint: Literal["start", "end"] | None = None
     visit_minutes: int | None = None
+
+
+NOT_SAFE = "I couldn’t work out a safe edit from that message. Your itinerary is unchanged."
 
 
 class ModelReply(BaseModel):
@@ -174,6 +177,8 @@ def contextual_text(body: ReplanChatBody, plan: dict) -> str:
 def follow_up(
     body: ReplanChatBody, plan: dict, prefs: dict, catalog: Catalog, model: LLM
 ) -> ReplanChatResponse | list[ChangeRequest]:
+    if not may_edit_plans(model):
+        return ReplanChatResponse(message=NOT_SAFE)
     progress = plan.get("execution", {})
     locked = set(progress.get("completed_stop_ids", [])) | set(progress.get("skipped_stop_ids", []))
     days = {}
@@ -273,7 +278,7 @@ def follow_up(
                 return changes
             if not reply.changes and reply.question.strip():
                 return ReplanChatResponse(message=reply.question.strip())
-    return ReplanChatResponse(message="I couldn’t work out a safe edit from that message. Your itinerary is unchanged.")
+    return ReplanChatResponse(message=NOT_SAFE)
 
 
 def _valid_conversation_edit(change: ChangeRequest, days: dict[int, dict], catalog: Catalog) -> bool:

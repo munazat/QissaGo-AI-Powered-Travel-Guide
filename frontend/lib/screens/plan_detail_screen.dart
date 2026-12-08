@@ -99,6 +99,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
       _day = _day.clamp(0, trip.days > 0 ? trip.days - 1 : 0);
       if (plan['execution'] case final Map<String, dynamic> progress) _showProgress(progress);
     });
+    context.read<AppState>().savedChanged(); // Home and Saved cards reload
   }
 
   Future<void> _setStopStatus(PlanItem item, bool completed) async {
@@ -444,7 +445,10 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                         final restored = await Navigator.of(context).push<bool>(
                           MaterialPageRoute(builder: (_) => VersionHistoryScreen(itinerary: trip)),
                         );
-                        if (restored == true && mounted) await _load();
+                        if (restored == true && context.mounted) {
+                          context.read<AppState>().savedChanged();
+                          await _load();
+                        }
                       },
                       icon: const Icon(Icons.history),
                       label: const Text('Plan history'),

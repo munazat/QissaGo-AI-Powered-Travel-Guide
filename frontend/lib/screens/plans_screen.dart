@@ -34,7 +34,21 @@ class _PlansScreenState extends State<PlansScreen> {
   void initState() {
     super.initState();
     _plans = widget.plans;
-    if (_plans == null) _load();
+    if (_plans == null) {
+      _load();
+    } else {
+      _refresh();
+    }
+  }
+
+  /// The options may have been updated since they were made: show the stored copies.
+  Future<void> _refresh() async {
+    final batchId = widget.batchId ?? _plans?.firstOrNull?.batchId ?? '';
+    if (batchId.isEmpty) return;
+    try {
+      final plans = await context.read<AppState>().api.batch(batchId);
+      if (mounted && plans.isNotEmpty) setState(() => _plans = plans);
+    } catch (_) {} // offline: keep what is on screen
   }
 
   Future<void> _load() async {
@@ -114,7 +128,7 @@ class _PlansScreenState extends State<PlansScreen> {
       margin: wide ? const EdgeInsets.all(8) : const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       onTap: () async {
         await Navigator.of(context).push(MaterialPageRoute(builder: (_) => PlanDetailScreen(itinerary: p)));
-        if (mounted) setState(() {});
+        if (mounted) await _refresh();
       },
     );
   }
