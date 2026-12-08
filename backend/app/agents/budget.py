@@ -7,6 +7,8 @@ from .base import Agent
 from .destination import VARIANTS
 
 AVG_LEG_KM = 5  # rough travel per stop before the real route is known
+HOTEL_TIERS = ("budget", "mid", "luxury")
+HOTEL_LABELS = {"budget": "budget", "mid": "mid-range", "luxury": "luxury"}
 
 
 def counts_stay(p: dict) -> bool:
@@ -185,8 +187,16 @@ class BudgetAgent(Agent):
 
     @staticmethod
     def choose_hotel(prefs: dict, preferred: str) -> str:
-        if prefs.get("hotel_tier"):  # the user chose the kind of hotel
-            return prefs["hotel_tier"]
+        if requested := prefs.get("hotel_tier"):
+            if not counts_stay(prefs) or fixed_spend(prefs, requested) <= prefs["budget"]:
+                return requested
+            lower_tiers = HOTEL_TIERS[: HOTEL_TIERS.index(requested)]
+            if preferred == "budget":
+                return "budget"
+            return next(
+                (tier for tier in reversed(lower_tiers) if fixed_spend(prefs, tier) <= prefs["budget"]),
+                "budget",
+            )
         if "no_stay" in prefs["needs"] or preferred == "budget":
             return "budget"
         return "mid" if fixed_spend(prefs, "mid") <= prefs["budget"] * 0.7 else "budget"

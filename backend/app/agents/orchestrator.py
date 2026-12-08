@@ -4,13 +4,15 @@ the three finished plans (match score out of 100)."""
 from __future__ import annotations
 
 import time
+from collections.abc import Callable, Iterable
+from typing import TypeVar
 
 from app.schemas.preferences import TripPreferences
 from app.services import price_notes
 from app.services.catalog import Catalog
 
 from .base import Agent
-from .budget import BudgetAgent
+from .budget import HOTEL_LABELS, BudgetAgent, fixed_spend
 from .destination import VARIANTS, DestinationAgent
 from .enrichment import EnrichmentAgent
 from .intake.agent import IntakeAgent
@@ -62,18 +64,58 @@ def plan_stats(days: list[dict], prefs: dict, totals: dict, all_pois: list[dict]
     return stats, score
 
 
-def _stop_ids(plan: dict) -> tuple:
-    return tuple(sorted(s["id"] for d in plan["plan"]["days"] for s in d["items"] if s["kind"] == "stop"))
+T = TypeVar("T")
+
+
+def sightseeing_key(plan: dict) -> frozenset[str]:
+    return frozenset(
+        stop.get("id") or stop.get("name", "").strip().casefold()
+        for day in plan.get("days", [])
+        for stop in day.get("items", [])
+        if stop.get("kind") == "stop"
+    )
+
+
+def distinct_routes(options: Iterable[T], get_plan: Callable[[T], dict]) -> list[T]:
+    """Keep the first candidate in each group that has the same sightseeing stops."""
+    routes = {}
+    for option in options:
+        routes.setdefault(sightseeing_key(get_plan(option)), option)
+    return list(routes.values())
+
+
+def option_label(index: int, variant: str) -> str:
+    if index == 0:
+        return "Best match"
+    return next((option["label"] for option in VARIANTS if option["id"] == variant), "")
 
 
 def same_plans_note(plans: list[dict]) -> str:
     """When the plans visit the same places, say so instead of showing three copies as choices."""
-    kinds = {_stop_ids(pl) for pl in plans}
+    kinds = {sightseeing_key(plan["plan"]) for plan in plans}
     if len(kinds) == 1:
         return "Only one set of places fits this trip, so the plans differ only in hotel and pace."
     if len(kinds) < len(plans):
         return "Two of the plans visit the same places."
     return ""
+
+
+def viable_options(plans: list[dict], budget: int) -> list[dict]:
+    """Keep the least expensive affordable candidate for each set of sightseeing stops."""
+    affordable = [plan for plan in plans if plan["plan"]["totals"]["within"]]
+    if not affordable:
+        cheapest = min(plan["plan"]["totals"]["total"] for plan in plans)
+        raise ValueError(
+            f"The lowest available estimate is Rs {cheapest:,} for a budget of Rs {budget:,}. "
+            "A shorter stay or a different budget scope may help."
+        )
+    affordable.sort(key=lambda option: option["plan"]["totals"]["total"])
+    options = distinct_routes(affordable, lambda option: option["plan"])
+    options.sort(key=lambda option: -option["match_score"])
+    for index, plan in enumerate(options):
+        plan["label"] = option_label(index, plan["variant"])
+        plan["plan"].pop("plans_note", None)
+    return options
 
 
 class Orchestrator:
@@ -116,6 +158,14 @@ class Orchestrator:
             plan["plan"]["price_notes"] = price_notes.notes(plan["plan"], p["city"])
             sch = state["schedules"][plan["variant"]]
             plan["plan"]["fit_notes"] = fit_notes(p, sch["dropped"], sch.get("over_budget", 0))
+            if (requested := p.get("hotel_tier")) and requested != sch["hotel"]:
+                base = fixed_spend(p, requested)
+                actual = HOTEL_LABELS[sch["hotel"]]
+                plan["plan"]["fit_notes"].insert(
+                    0,
+                    f"This option uses a {actual} hotel. With a {HOTEL_LABELS[requested]} hotel, "
+                    f"included fixed costs are Rs {base:,} before sightseeing.",
+                )
         note = same_plans_note(plans)
         plans.sort(key=lambda x: -x["match_score"])
         plans[0]["label"] = "Best match"

@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import datetime as dt
 import uuid
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.agents.multi_city import add_journey, run_multi
-from app.agents.orchestrator import Orchestrator
+from app.agents.orchestrator import Orchestrator, distinct_routes, option_label, viable_options
 from app.core.config import get_settings
 from app.db.models import AgentRun, ChatSession, City, Itinerary, User
 from app.db.session import get_db
@@ -48,6 +49,29 @@ def summary(it: Itinerary, city_name: str) -> dict:
 
 def full(it: Itinerary, city_name: str) -> ItineraryOut:
     return ItineraryOut(**summary(it, city_name), preferences=it.preferences, plan=it.plan)
+
+
+def batch_options(rows: list[Itinerary], city_name: Callable[[Itinerary], str]) -> list[ItineraryOut]:
+    """Apply the same sightseeing rule to old batches and plans that were edited later."""
+    preferred = sorted(
+        rows,
+        key=lambda row: (
+            not row.plan.get("totals", {}).get("within", True),
+            row.total_cost,
+            -row.match_score,
+            not row.saved,
+            row.id,
+        ),
+    )
+    options = distinct_routes(preferred, lambda row: row.plan)
+    options.sort(key=lambda row: -row.match_score)
+    out = []
+    for index, row in enumerate(options):
+        label = option_label(index, row.variant)
+        plan = {**row.plan, "label": label}
+        plan.pop("plans_note", None)
+        out.append(full(row, city_name(row)).model_copy(update={"label": label, "plan": plan}))
+    return out
 
 
 def _owned(db: Session, itinerary_id: str, user: User) -> Itinerary:
@@ -91,12 +115,14 @@ def generate(
     try:
         if len(prefs.multi) >= 2:
             result = run_multi(prefs, cat)
+            result["plans"] = viable_options(result["plans"], prefs.budget)
             with ThreadPoolExecutor(max_workers=1) as pool:
                 media = pool.submit(wiki_fill.fill_plans, result["plans"])
                 add_text(result["plans"], city_name, overview_model)
                 media.result()
         else:
             result = Orchestrator().run(prefs, cat)
+            result["plans"] = viable_options(result["plans"], prefs.budget)
             add_journey(result["plans"], prefs, cat)
             # the model writes the overviews while hotels, food and missing photos are looked up
             with ThreadPoolExecutor(max_workers=2) as pool:
@@ -185,7 +211,7 @@ def batch(batch_id: str, user: User = Depends(current_user), db: Session = Depen
     if not rows:
         raise HTTPException(404, "Plans not found")
     name = _city_name(db, rows[0].city_id)
-    return [full(i, name) for i in rows]
+    return batch_options(rows, lambda _: name)
 
 
 @router.get("/{itinerary_id}", response_model=ItineraryOut)

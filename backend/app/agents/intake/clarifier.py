@@ -7,6 +7,7 @@ import datetime as dt
 from dataclasses import dataclass, field
 
 from app.agents import costs
+from app.agents.budget import HOTEL_LABELS
 from app.schemas.preferences import TripPreferences
 from app.services.catalog import Catalog
 
@@ -223,6 +224,26 @@ def summary(prefs: TripPreferences, cat: Catalog) -> str:
         parts.append("hotels not in the total")
     if prefs.include_food is False:
         parts.append("only places, food not in the total")
-    if prefs.food_pref and prefs.food_pref != "anything":
+    if prefs.include_food is not False and prefs.food_pref and prefs.food_pref != "anything":
         parts.append(f"{prefs.food_pref} food")
-    return "; ".join(parts) + "."
+    line = "; ".join(parts) + "."
+    if (
+        prefs.hotel_tier in ("mid", "luxury")
+        and prefs.include_stay is not False
+        and prefs.budget_scope != "places_food"
+        and "no_stay" not in prefs.needs
+        and not prefs.multi
+    ):
+        data = cat.cities[prefs.city]
+        fixed = costs.stay(data, prefs.days, n, prefs.hotel_tier)
+        if prefs.include_food is not False:
+            fixed += costs.meals(data, prefs.days, n)
+        if travel_counted(prefs):
+            fixed += trip_cost(prefs, cat)
+        if fixed > prefs.budget:
+            tier = HOTEL_LABELS[prefs.hotel_tier]
+            line += (
+                f" A {tier} stay and the other included fixed costs are about {money(fixed)}. "
+                "I’ll look for options with a lower-priced hotel within your budget."
+            )
+    return line

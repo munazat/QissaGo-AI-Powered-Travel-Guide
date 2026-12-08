@@ -172,3 +172,24 @@ def test_far_restaurants_never_reach_the_plan():
     assert lunch["place"]["name"] == "Near"
     dinner = [i for i in day["items"] if i.get("type") == "dinner"]
     assert not dinner  # the only near place is already lunch
+
+
+def test_viable_options_keeps_the_cheapest_of_equivalent_sightseeing_routes():
+    from app.agents.orchestrator import viable_options
+
+    options = []
+    examples = [
+        ("balanced", "mid", 2500, 95, ["a", "b"]),
+        ("deepdive", "mid", 2500, 87, ["b", "a"]),
+        ("saver", "budget", 2200, 80, ["a", "b"]),
+    ]
+    for variant, tier, total, score, ids in examples:
+        option = _plan(ids)
+        option.update(variant=variant, match_score=score)
+        option["plan"]["totals"] = {"hotel": tier, "within": True, "total": total}
+        options.append(option)
+    assert [option["variant"] for option in viable_options(options, 3000)] == ["saver"]
+    alternate = _plan(["a", "c"])
+    alternate.update(variant="deepdive", match_score=90)
+    alternate["plan"]["totals"] = {"hotel": "budget", "within": True, "total": 2200}
+    assert [option["variant"] for option in viable_options([*options, alternate], 3000)] == ["deepdive", "saver"]

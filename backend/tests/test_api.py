@@ -162,3 +162,111 @@ def test_cannot_see_other_users_plans(client, auth):
     ).json()
     r = client.get(f"{API}/itineraries/{plan_id}", headers={"Authorization": f"Bearer {other['token']}"})
     assert r.status_code == 404
+
+
+def test_lahore_luxury_conflict_generates_distinct_affordable_five_day_options(client, auth):
+    prefs = {
+        "city": "lahore",
+        "start_date": FUTURE,
+        "days": 5,
+        "budget": 255000,
+        "group_type": "friends",
+        "group_size": 4,
+        "hotel_tier": "luxury",
+        "travel_mode": "car",
+        "home_city": "islamabad",
+        "include_travel": False,
+        "include_stay": True,
+        "include_fuel": True,
+        "food_pref": "anything",
+    }
+    response = client.post(f"{API}/itineraries/generate", headers=auth, json={"preferences": prefs})
+    assert response.status_code == 200, response.text
+    generated = response.json()["itineraries"]
+    assert len(generated) == 3
+    destinations = set()
+    for itinerary in generated:
+        plan = itinerary["plan"]
+        totals = plan["totals"]
+        assert totals["within"] and itinerary["total_cost"] == totals["total"] <= 255000
+        assert totals["hotel"] in {"mid", "budget"} and totals["travel_to_city"] == 0
+        assert "Rs 315,000" in plan["fit_notes"][0]
+        assert itinerary["preferences"]["hotel_tier"] == "luxury"
+        days = [[item["id"] for item in day["items"] if item["kind"] == "stop"] for day in plan["days"]]
+        assert len(days) == 5 and all(len(day) >= 2 for day in days)
+        destinations.add(frozenset(stop for day in days for stop in day))
+    assert len(destinations) == len(generated)
+
+
+def test_generation_returns_a_budget_explanation_when_no_option_is_affordable(client, auth):
+    prefs = {
+        "city": "lahore",
+        "start_date": FUTURE,
+        "days": 5,
+        "budget": 1000,
+        "group_type": "friends",
+        "group_size": 4,
+        "hotel_tier": "luxury",
+    }
+    response = client.post(f"{API}/itineraries/generate", headers=auth, json={"preferences": prefs})
+    assert response.status_code == 400, response.text
+    assert "lowest available estimate" in response.json()["detail"]
+    assert "Rs 1,000" in response.json()["detail"]
+    assert client.get(f"{API}/itineraries/recent", headers=auth).json() == []
+
+
+def test_one_unique_route_in_generation_batches_and_reopened_chat(client, auth, catalog):
+    from app.db.models import ChatSession, Itinerary
+    from app.db.session import SessionLocal
+
+    sid = client.post(f"{API}/chat/sessions", headers=auth).json()["session_id"]
+    keep = "lhr_fort"
+    prefs = {
+        "city": "lahore",
+        "start_date": FUTURE,
+        "days": 1,
+        "budget": 50000,
+        "group_type": "solo",
+        "group_size": 1,
+        "excluded_places": [p["id"] for p in catalog.pois("lahore") if p["id"] != keep],
+    }
+    with SessionLocal() as db:
+        db.get(ChatSession, sid).preferences = prefs
+        db.commit()
+    generated = client.post(f"{API}/itineraries/generate", headers=auth, json={"session_id": sid})
+    assert generated.status_code == 200, generated.text
+    (only,) = generated.json()["itineraries"]
+    assert only["label"] == "Best match"
+    assert [i["id"] for d in only["plan"]["days"] for i in d["items"] if i["kind"] == "stop"] == [keep]
+
+    with SessionLocal() as db:
+        row = db.get(Itinerary, only["id"])
+        legacy_plan = {**row.plan, "label": "Your interests", "plans_note": "Two of the plans visit the same places."}
+        legacy_plan["totals"] = {**row.plan["totals"], "hotel": "luxury", "total": row.total_cost + 100}
+        legacy = Itinerary(
+            user_id=row.user_id,
+            session_id=sid,
+            batch_id=row.batch_id,
+            city_id=row.city_id,
+            variant="deepdive",
+            title="Interest Deep-Dive",
+            match_score=row.match_score + 1,
+            total_cost=row.total_cost + 100,
+            start_date=row.start_date,
+            days=row.days,
+            preferences=row.preferences,
+            plan=legacy_plan,
+            saved=True,
+        )
+        db.add(legacy)
+        db.commit()
+        legacy_id = legacy.id
+
+    batch = client.get(f"{API}/itineraries/batch/{only['batch_id']}", headers=auth)
+    history = client.get(f"{API}/chat/sessions/{sid}", headers=auth)
+    assert batch.status_code == history.status_code == 200
+    for options in (batch.json(), history.json()["plans"]):
+        assert [option["id"] for option in options] == [only["id"]]
+        assert options[0]["label"] == "Best match"
+        assert "plans_note" not in options[0]["plan"]
+    assert client.get(f"{API}/itineraries/{legacy_id}", headers=auth).status_code == 200

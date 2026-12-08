@@ -112,7 +112,7 @@ def start(
 
 @router.get("/sessions/{session_id}", response_model=ChatSessionOut)
 def get_session(session_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> ChatSessionOut:
-    from .itineraries import _city_name, full  # here to avoid a circular import
+    from .itineraries import _city_name, batch_options  # here to avoid a circular import
 
     s = _session(db, session_id, user)
     prefs = TripPreferences(**s.preferences)
@@ -123,7 +123,7 @@ def get_session(session_id: str, user: User = Depends(current_user), db: Session
         .all()
     )
     latest = [r for r in rows if r.batch_id == rows[0].batch_id] if rows else []
-    plans = [full(r, _city_name(db, r.city_id)) for r in sorted(latest, key=lambda r: -r.match_score)]
+    plans = batch_options(latest, lambda row: _city_name(db, row.city_id))
     return ChatSessionOut(
         session_id=s.id,
         reply=s.messages[-1].content if s.messages else "",
