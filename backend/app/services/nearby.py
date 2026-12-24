@@ -40,6 +40,9 @@ def _place(el: dict) -> dict | None:
     if not name or name.strip().lower() in GENERIC or lat is None or lon is None:
         return None
     kind = tags.get("tourism") or tags.get("amenity") or el.get("type") or ""
+    name = " ".join(name.split())
+    if name == name.lower():  # map entries typed all in small letters: "atiq room" -> "Atiq Room"
+        name = " ".join(w[:1].upper() + w[1:] for w in name.split())
     return {
         "name": name,
         "kind": kind,

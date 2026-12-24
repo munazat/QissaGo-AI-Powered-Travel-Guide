@@ -14,6 +14,7 @@ from .budget import leg_rate, trip_totals
 BUCKET = {"morning": 0, "any": 1, "midday": 2, "evening": 3}
 LUNCH_AT, LUNCH_MIN = 12 * 60 + 30, 45
 LUNCH_BY = 16 * 60  # later than this it is not lunch any more
+LUNCH_EARLIEST = 11 * 60 + 45  # lunch can come this early when a long visit would otherwise skip it
 DAY_LIMIT = 21 * 60 + 30
 DEPART = 7 * 60  # road trips into the city leave home at 07:00
 HOME_BY = 23 * 60  # and the drive home should end by 23:00
@@ -200,6 +201,12 @@ def layout_day(
             items.append(brk("lunch", "Lunch", ls, ls + LUNCH_MIN))
             lunch_done = True
             arrive = ls + LUNCH_MIN + tmin
+        elif not lunch_done and items and t >= LUNCH_EARLIEST and max(arrive, opens) + poi["minutes"] > LUNCH_AT + 60:
+            # a long visit would run through lunchtime: eat first
+            ls = max(t, 12 * 60)
+            items.append(brk("lunch", "Lunch", ls, ls + LUNCH_MIN))
+            lunch_done = True
+            arrive = ls + LUNCH_MIN + tmin
         arrive = max(arrive, opens)
         end = arrive + poi["minutes"]
         if end > closes:
@@ -209,6 +216,9 @@ def layout_day(
             {"kind": "stop", **poi, "start": min_to_hm(arrive), "end": min_to_hm(end), "leg": travel, "bucket": bucket}
         )
         t, prev = end, poi
+    stops = [i for i in items if i["kind"] == "stop"]
+    if not lunch_done and stops and LUNCH_AT <= t < LUNCH_BY and (end_limit is None or t + LUNCH_MIN <= end_limit):
+        items.append(brk("lunch", "Lunch", t, t + LUNCH_MIN))  # the day ends around lunchtime
     return items, dropped
 
 

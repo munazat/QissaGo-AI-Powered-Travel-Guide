@@ -101,6 +101,21 @@ def near_bonus(poi: dict, prefs: dict) -> float:
     return NEAR_BONUS * max(0.0, 1 - km / NEAR_KM)
 
 
+def siblings_last(scored: list[dict], wanted: set[str]) -> list[dict]:
+    """A second spot at the same landmark ("Attabad Lake" and "Attabad lake viewpoint") goes to the
+    back of the list, so a trip sees it only when nothing else is left."""
+    names: list[str] = []
+    first, later = [], []
+    for poi in scored:
+        name = poi["name"].lower()
+        if poi["id"] not in wanted and any(len(n) >= 6 and (n in name or name in n) for n in names):
+            later.append(poi)
+        else:
+            first.append(poi)
+            names.append(name)
+    return first + later
+
+
 def score(poi: dict, v: dict, prefs: dict, wet_trip: bool, hot_trip: bool) -> float:
     s = (
         v["w_interest"] * interest_match(poi, prefs["interests"])
@@ -142,7 +157,7 @@ class DestinationAgent(Agent):
         for v in VARIANTS:
             scored = [{**poi, "score": score(poi, v, p, wet, hot)} for poi in pool]
             scored.sort(key=lambda x: -x["score"])
-            state["ranked"][v["id"]] = scored
+            state["ranked"][v["id"]] = siblings_last(scored, set(p.get("preferred_places") or []))
         removed = len(state["catalog"].pois(p["city_id"])) - len(pool)
         extra = f", {removed} excluded" if removed else ""
         return f"Scored {len(pool)} places three ways{extra}."

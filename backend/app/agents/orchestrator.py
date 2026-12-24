@@ -84,6 +84,26 @@ def distinct_routes(options: Iterable[T], get_plan: Callable[[T], dict]) -> list
     return list(routes.values())
 
 
+def thin_days_note(days: list[dict], city_name: str) -> str:
+    """Say so when the city runs out of places and several days hold only a short visit."""
+    if len(days) < 3:
+        return ""
+    short = [
+        day["day"]
+        for day in days
+        if not any(i.get("kind") == "travel" for i in day["items"])  # a driving day is short anyway
+        and sum(i.get("minutes", 0) for i in day["items"] if i.get("kind") == "stop") < 120
+    ]
+    if len(short) < 2:
+        return ""
+    full = len(days) - len(short)
+    return (
+        f"{city_name} has only enough places for about {max(full, 1)} full "
+        f"{'day' if max(full, 1) == 1 else 'days'}, so days {', '.join(map(str, short))} are short. "
+        "A shorter trip, or adding a nearby city, would make better use of your time."
+    )
+
+
 def option_label(index: int, variant: str) -> str:
     if index == 0:
         return "Best match"
@@ -201,6 +221,8 @@ class Orchestrator:
             plan["plan"]["price_notes"] = price_notes.notes(plan["plan"], p["city"])
             sch = state["schedules"][plan["variant"]]
             plan["plan"]["fit_notes"] = fit_notes(p, sch["dropped"], sch.get("over_budget", 0))
+            if thin := thin_days_note(plan["plan"]["days"], p["city"]["name"]):
+                plan["plan"]["fit_notes"].append(thin)
             if (requested := p.get("hotel_tier")) and requested != sch["hotel"]:
                 base = fixed_spend(p, requested)
                 actual = HOTEL_LABELS[sch["hotel"]]

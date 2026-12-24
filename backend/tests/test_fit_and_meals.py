@@ -193,3 +193,54 @@ def test_viable_options_keeps_the_cheapest_of_equivalent_sightseeing_routes():
     alternate.update(variant="deepdive", match_score=90)
     alternate["plan"]["totals"] = {"hotel": "budget", "within": True, "total": 2200}
     assert [option["variant"] for option in viable_options([*options, alternate], 3000)] == ["deepdive", "saver"]
+
+
+def _spot(name, lat, minutes, best="morning"):
+    return {
+        "id": name,
+        "name": name,
+        "lat": lat,
+        "lon": 74.0,
+        "open": "08:00",
+        "close": "19:00",
+        "minutes": minutes,
+        "best_time": best,
+        "outdoor": True,
+        "cost_pp": 0,
+    }
+
+
+DRY = {"hot": False, "rainy": False}
+
+
+def test_a_long_visit_over_lunchtime_gets_lunch_first():
+    from app.agents.scheduling import layout_day
+
+    items, _ = layout_day([_spot("A", 31.50, 150), _spot("B", 31.52, 150)], DRY, "09:30", 20, 1)
+    kinds = [(i["kind"], i["start"]) for i in items]
+    assert ("break", "12:00") in kinds
+    lunch = next(i for i in items if i["kind"] == "break")
+    second = [i for i in items if i["kind"] == "stop"][1]
+    assert lunch["end"] <= second["start"]
+
+
+def test_a_day_ending_at_lunchtime_ends_with_lunch():
+    from app.agents.scheduling import layout_day
+
+    items, _ = layout_day([_spot("A", 31.50, 60), _spot("B", 31.501, 90)], DRY, "10:00", 20, 1)
+    assert [i["kind"] for i in items] == ["stop", "stop", "break"] and items[-1]["title"] == "Lunch"
+    morning, _ = layout_day([_spot("A", 31.50, 60)], DRY, "09:00", 20, 1)
+    assert all(i["kind"] == "stop" for i in morning)  # done by 10:00: no lunch to plan
+
+
+def test_a_city_that_runs_out_of_places_says_so():
+    from app.agents.orchestrator import thin_days_note
+
+    def day(n, minutes, travel=False):
+        items = [{"kind": "stop", "minutes": m} for m in minutes]
+        return {"day": n, "items": items + ([{"kind": "travel"}] if travel else [])}
+
+    days = [day(1, [120, 90]), day(2, [150, 60]), day(3, [60]), day(4, [45])]
+    note = thin_days_note(days, "Swat")
+    assert "about 2 full days" in note and "days 3, 4" in note
+    assert thin_days_note([day(1, [60], True), day(2, [180]), day(3, [45], True)], "Hunza") == ""

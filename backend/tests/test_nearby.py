@@ -161,3 +161,23 @@ def test_chinese_cuisine_requires_chinese_or_a_matching_regional_label():
     assert nearby.matches({"cuisine": "cantonese", "kind": "restaurant", "name": "Jade"}, "chinese")
     assert not nearby.matches({"cuisine": "asian", "kind": "restaurant", "name": "Jade"}, "chinese")
     assert nearby.matches({"cuisine": "lebanese", "kind": "restaurant", "name": "Cedars"}, "lebanese")
+
+
+def test_names_typed_in_small_letters_are_capitalised():
+    from app.services.nearby import _place
+
+    place = _place({"tags": {"name": "atiq  room", "tourism": "hotel"}, "lat": 1, "lon": 2})
+    assert place["name"] == "Atiq Room"
+    assert _place({"tags": {"name": "PC Hotel", "tourism": "hotel"}, "lat": 1, "lon": 2})["name"] == "PC Hotel"
+
+
+def test_a_second_spot_at_the_same_landmark_comes_last():
+    from app.agents.destination import siblings_last
+
+    places = [
+        {"id": "a", "name": "Attabad Lake"},
+        {"id": "b", "name": "Attabad Lake Viewpoint"},
+        {"id": "c", "name": "Baltit Fort"},
+    ]
+    assert [p["id"] for p in siblings_last(places, set())] == ["a", "c", "b"]
+    assert [p["id"] for p in siblings_last(places, {"b"})] == ["a", "b", "c"]
