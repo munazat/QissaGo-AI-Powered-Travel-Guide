@@ -230,6 +230,19 @@ def _refresh_totals(itinerary: Itinerary, next_plan: dict, diff: ReplanDiff, cat
     next_plan["stats"] = {**next_plan.get("stats", {}), **stats}
 
 
+def _save_version(db: Session, itinerary: Itinerary, cat: Catalog, reason: str) -> int:
+    """Keep the plan as it is now, so the change about to be saved can be undone."""
+    latest = (
+        db.query(ItineraryVersion)
+        .filter(ItineraryVersion.itinerary_id == itinerary.id)
+        .order_by(ItineraryVersion.version.desc())
+        .first()
+    )
+    number = (latest.version if latest else 0) + 1
+    db.add(ItineraryVersion(itinerary_id=itinerary.id, version=number, plan=_snapshot(itinerary, cat), reason=reason))
+    return number
+
+
 def _snapshot(itinerary: Itinerary, cat: Catalog) -> dict:
     snapshot = copy.deepcopy(itinerary.plan)
     snapshot[PREFERENCES_KEY] = copy.deepcopy(itinerary.preferences)
@@ -289,13 +302,7 @@ def replan(
         raise HTTPException(
             409, "The plan changed after you saw the preview. Send the request again to review the current plan."
         )
-    latest = (
-        db.query(ItineraryVersion)
-        .filter(ItineraryVersion.itinerary_id == itinerary.id)
-        .order_by(ItineraryVersion.version.desc())
-        .first()
-    )
-    version_number = (latest.version if latest else 0) + 1
+    version_number = _save_version(db, itinerary, cat, body.request_text)
     request = ReplanRequest(
         itinerary_id=itinerary.id,
         user_id=user.id,
@@ -304,14 +311,6 @@ def replan(
         status="applied",
     )
     db.add(request)
-    db.add(
-        ItineraryVersion(
-            itinerary_id=itinerary.id,
-            version=version_number,
-            plan=_snapshot(itinerary, cat),
-            reason=body.request_text,
-        )
-    )
     _store_plan(itinerary, next_plan)
     db.commit()
     return ReplanResponse(
@@ -535,6 +534,8 @@ def update_progress(
             _refresh_totals(itinerary, plan, ReplanDiff(affected_days=[body.day], reason="reroute"), cat)
         except ValueError as exc:
             raise _invalid_replan(exc) from exc
+        if [d["items"] for d in plan["days"]] != [d["items"] for d in itinerary.plan["days"]]:
+            _save_version(db, itinerary, cat, f"Route day {body.day} from my location")
     _store_plan(itinerary, plan)
     db.commit()
     if body.reroute:

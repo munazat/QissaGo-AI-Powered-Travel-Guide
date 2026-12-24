@@ -1600,3 +1600,14 @@ def test_multicity_food_opt_in_reprices_meals(client, auth):
     assert totals["meals"] > 0
     assert all(row["meals"] > 0 for row in totals["per_day"])
     assert "meals" not in totals["not_included"]
+
+
+def test_rerouting_from_a_location_can_be_undone(client, auth):
+    trip = _generated_itinerary(client, auth)
+    url = f"/api/v1/itineraries/{trip['id']}"
+    body = {"day": 1, "reroute": True, "current_lat": 31.52, "current_lon": 74.36}
+    response = client.put(url + "/progress", headers=auth, json=body)
+    assert response.status_code == 200, response.text
+    versions = client.get(url + "/versions", headers=auth).json()
+    assert len(versions) == 1 and "location" in versions[0]["reason"]
+    assert versions[0]["plan"]["days"] == trip["plan"]["days"]
