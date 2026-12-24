@@ -36,6 +36,8 @@ FAST NUCES Islamabad | Final Year Project F26-200
 - Three ranked itineraries with costs, weather and hotel tiers
 - Replanning of a saved itinerary: preview first, then apply
 - Version history with restore
+- Narration of heritage places, and questions about a stop answered only from its sources
+- Travel video of a plan in three styles (highlight reel, day-by-day recap, story), with photo credits
 - PDF export, saved trips and password reset by email
 
 ## Architecture
