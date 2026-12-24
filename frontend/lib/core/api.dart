@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'config.dart';
 import 'heritage_models.dart';
 import 'models.dart';
+import 'stop_questions.dart';
 
 class ApiException implements Exception {
   final String message;
@@ -233,6 +234,16 @@ class ApiClient {
   Future<ReplanResult> restoreVersion(String id, int version) async => ReplanResult.fromJson(
         await post('/itineraries/$id/versions/restore', {'version': version}),
       );
+
+  // ---------------------------------------------------------------- questions about a stop (FR-Q1)
+  Future<StopAnswer> askAboutStop(String placeId, String question) async => StopAnswer.fromJson(
+      (await post('/stops/${Uri.encodeComponent(placeId)}/questions', {'question': question}) as Map)
+          .cast<String, dynamic>());
+
+  Future<List<StopAnswer>> stopQuestions(String placeId) async =>
+      (await get('/stops/${Uri.encodeComponent(placeId)}/questions') as List)
+          .map((e) => StopAnswer.fromJson((e as Map).cast<String, dynamic>()))
+          .toList();
 
   // ---------------------------------------------------------------- narration (historical trails)
   // Audio is generated ahead of time on the server; these calls only read it (or ask for it).

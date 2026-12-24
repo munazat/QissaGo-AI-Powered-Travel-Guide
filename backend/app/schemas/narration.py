@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from pydantic import BaseModel
+import datetime as dt
+
+from pydantic import BaseModel, Field
 
 
 class PersonaOut(BaseModel):
@@ -44,3 +46,28 @@ class NarrationResponse(BaseModel):
     source: NarrationSource
     image: str
     image_credit: str
+
+
+class QuestionBody(BaseModel):
+    question: str = Field(min_length=2, max_length=300)
+
+
+class QuestionEvidence(BaseModel):
+    text: str
+    title: str
+    url: str
+
+
+class QuestionAnswer(BaseModel):
+    place_id: str
+    place_name: str
+    question: str
+    status: str  # "answered" | "not_available"
+    answer: str
+    kind: str  # "places_data" (hours, fee, ...) | "source" (stored text) | "none"
+    generated_by: str  # model name when it phrased the answer, "source-text", "places-data" or "none"
+    evidence: list[QuestionEvidence]
+    suggestions: list[str]
+    licence: str
+    duration_ms: int
+    asked_at: dt.datetime | None = None

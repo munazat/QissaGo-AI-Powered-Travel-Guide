@@ -271,3 +271,23 @@ class AudioAsset(Base):
     error: Mapped[str] = mapped_column(String(500), default="")
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+
+class StopQuestion(Base):
+    """A traveller's question about a stop and the answer given (FR-Q1, UC-17).
+
+    Kept so the traveller sees what they asked before, and so answers can be reviewed:
+    `status` is "answered" or "not_available"; `evidence` holds the source sentences used.
+    """
+
+    __tablename__ = "stop_questions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    poi_id: Mapped[str] = mapped_column(ForeignKey("pois.id", ondelete="CASCADE"), index=True)
+    question: Mapped[str] = mapped_column(String(300))
+    answer: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(20))
+    generated_by: Mapped[str] = mapped_column(String(80), default="source-text")
+    evidence: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)

@@ -6,6 +6,7 @@ import '../../core/heritage_models.dart';
 import '../../core/narration_player.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
+import 'ask_place.dart';
 import 'player_screens.dart';
 
 /// Opens a place's chapters. Accepts a trail place id or any QissaGo place id.
@@ -147,6 +148,14 @@ class _PlaceScreenState extends State<PlaceScreen> {
                                       label: const Text('Play from the beginning'),
                                     ),
                                     const NarratorButton(),
+                                    OutlinedButton.icon(
+                                      style: OutlinedButton.styleFrom(
+                                          foregroundColor: Heritage.ivory,
+                                          side: const BorderSide(color: Heritage.sandstone)),
+                                      onPressed: () => askAboutPlace(context, widget.placeId, place.summary.title),
+                                      icon: const Icon(Icons.question_answer_outlined),
+                                      label: const Text('Ask a question'),
+                                    ),
                                   ],
                                 ),
                                 const SizedBox(height: 30),
