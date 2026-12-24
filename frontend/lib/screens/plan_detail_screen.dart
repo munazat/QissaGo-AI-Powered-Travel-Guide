@@ -21,6 +21,7 @@ import 'narration/ask_place.dart';
 import 'narration/place_screen.dart';
 import 'plans_screen.dart';
 import 'replan_screen.dart';
+import 'travel_video_screen.dart';
 import 'version_history_screen.dart';
 
 /// One itinerary, day by day. Opened from the options list or from saved trips.
@@ -453,6 +454,12 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                       },
                       icon: const Icon(Icons.history),
                       label: const Text('Plan history'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context)
+                          .push(MaterialPageRoute(builder: (_) => TravelVideoScreen(itinerary: trip))),
+                      icon: const Icon(Icons.movie_creation_outlined),
+                      label: const Text('Travel video'),
                     ),
                     OutlinedButton.icon(
                       onPressed: () => Navigator.of(context)

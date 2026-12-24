@@ -6,6 +6,7 @@ import 'config.dart';
 import 'heritage_models.dart';
 import 'models.dart';
 import 'stop_questions.dart';
+import 'travel_video.dart';
 
 class ApiException implements Exception {
   final String message;
@@ -236,6 +237,23 @@ class ApiClient {
       );
 
   // ---------------------------------------------------------------- questions about a stop (FR-Q1)
+  // Travel videos (FR-V1, FR-V2)
+  Future<List<VideoTemplate>> videoTemplates(String itineraryId) async => [
+        for (final t in await get('/video/templates?itinerary_id=${Uri.encodeComponent(itineraryId)}') as List)
+          VideoTemplate.fromJson(t as Map<String, dynamic>)
+      ];
+
+  Future<TravelVideo> makeVideo(String itineraryId, String templateId) async => TravelVideo.fromJson(
+      await post('/itineraries/$itineraryId/video', {'template_id': templateId}) as Map<String, dynamic>);
+
+  Future<TravelVideo> videoJob(String jobId) async =>
+      TravelVideo.fromJson(await get('/video/jobs/$jobId') as Map<String, dynamic>);
+
+  Future<List<TravelVideo>> planVideos(String itineraryId) async => [
+        for (final v in await get('/itineraries/$itineraryId/videos') as List)
+          TravelVideo.fromJson(v as Map<String, dynamic>)
+      ];
+
   Future<StopAnswer> askAboutStop(String placeId, String question) async => StopAnswer.fromJson(
       (await post('/stops/${Uri.encodeComponent(placeId)}/questions', {'question': question}) as Map)
           .cast<String, dynamic>());
