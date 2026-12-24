@@ -236,6 +236,13 @@ def _append_same_city(updated: dict, old: TripPreferences, revised: TripPreferen
     updated["days"] = [*original, *days]
 
 
+def _lowest_total(plan: dict, prefs: dict, catalog: Catalog) -> int:
+    """What a plan already cut down to one place a day costs at the cheapest hotel, rounded up to Rs 500."""
+    hotel = adjust.HOTEL_TIERS[0] if adjust.counts_stay(prefs) else plan.get("totals", {}).get("hotel", "budget")
+    total = adjust.priced(plan, prefs, catalog, hotel)["total"]
+    return -(-total // 500) * 500
+
+
 def _new_plan(plan: dict, revised: TripPreferences, catalog: Catalog) -> dict:
     if revised.multi:
         result = run_multi(revised, catalog)
@@ -286,9 +293,22 @@ def _refresh_food(
     plan["on_the_way"] = []
 
 
-def _splice(plan: dict, revised: TripPreferences, catalog: Catalog) -> tuple[dict, TripPreferences]:
-    """A route or interest change on a trip under way: keep the days already done, rebuild the rest."""
-    done = adjust.locked_days(plan)
+def _unchanged_lead(old: TripPreferences, revised: TripPreferences) -> int:
+    """Days at the start of a multi-city trip whose city legs stay exactly as they were."""
+    if not (old.multi and revised.multi):
+        return 0
+    kept = 0
+    for before, after in zip(old.multi, revised.multi, strict=False):
+        if (before.city, before.days) != (after.city, after.days):
+            break
+        kept += before.days
+    return kept if kept < revised.days else 0
+
+
+def _splice(plan: dict, revised: TripPreferences, catalog: Catalog, keep: int = 0) -> tuple[dict, TripPreferences]:
+    """A route or interest change on a trip under way: keep the days already done (and any leading
+    city legs that do not change), rebuild the rest."""
+    done = max(adjust.locked_days(plan), keep)
     if done >= revised.days:
         raise ValueError("Those days are already done. Add days first, or change the upcoming ones.")
     visited = _stop_map({"days": plan["days"][:done]})
@@ -348,6 +368,7 @@ def revise_trip(
     )
     affected: set[int] = set()
     hotel = None
+    lead = 0
     if rebuild:
         if started and old.home_city != revised.home_city:
             raise ValueError("This trip has already started, so its starting city cannot change.")
@@ -356,9 +377,18 @@ def revise_trip(
             if done < revised.days:
                 legs = [{"city": old.city, "days": done}, {"city": update.destination, "days": revised.days - done}]
                 revised = TripPreferences.model_validate({**revised.model_dump(), "city": old.city, "multi": legs})
+        lead = (
+            _unchanged_lead(old, revised)
+            if old.interests == revised.interests
+            and (old.home_city, old.end_city) == (revised.home_city, revised.end_city)
+            and not (resized or new_hotel or new_pace)
+            else 0
+        )
         if started and adjust.locked_days(plan):
-            updated, revised = _splice(plan, revised, catalog)
+            updated, revised = _splice(plan, revised, catalog, keep=lead)
             notes.append("Visited days stay as they are")
+        elif lead:
+            updated, revised = _splice(plan, revised, catalog, keep=lead)
         else:
             updated = _new_plan(plan, revised, catalog)
             if progress.get("remaining_budget") is not None:
@@ -397,8 +427,22 @@ def revise_trip(
                 updated, (_, fit_notes, hotel) = trial, fitted
                 notes += fit_notes
                 affected |= {day["day"] for day in updated["days"]}
-            elif not started:
-                updated = _new_plan(plan, revised, catalog)
+            else:
+                floor = _lowest_total(trial, current, catalog)
+                rebuilt = None
+                if not started:
+                    try:
+                        rebuilt = _new_plan(plan, revised, catalog)
+                    except ValueError:
+                        rebuilt = None
+                if rebuilt is None:
+                    days = len(updated["days"])
+                    raise ValueError(
+                        f"Rs {revised.budget:,} is too little for this {days}-day trip: even with the cheapest "
+                        f"hotel and one place a day it costs about Rs {floor:,}. Try a budget of at least "
+                        f"Rs {floor:,}, or make the trip shorter. Your plan is unchanged."
+                    )
+                updated = rebuilt
                 hotel = None
                 affected |= set(range(1, revised.days + 1))
                 notes.append("Rebuild the itinerary to fit the lower budget")
@@ -429,7 +473,7 @@ def revise_trip(
     )
     old_stops, new_stops = _stop_map(plan), _stop_map(updated)
     if rebuild:
-        affected = set() if started else set(range(1, revised.days + 1))
+        affected = set() if started else set(range(lead + 1, revised.days + 1))
     elif updated_food:
         affected = set(range(1, revised.days + 1))
     affected |= set(range(old.days + 1, revised.days + 1))

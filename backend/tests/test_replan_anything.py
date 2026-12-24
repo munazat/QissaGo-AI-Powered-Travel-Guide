@@ -328,3 +328,160 @@ def test_the_quoted_minimum_works_where_jeeps_or_long_drives_cost_more(client, a
     asked["budget"] = costs.round_up(floor(TripPreferences(**asked), catalog))
     response = client.post("/api/v1/itineraries/generate", headers=auth, json={"preferences": asked})
     assert response.status_code == 200, response.text
+
+
+@pytest.mark.parametrize(
+    "query,place,expected",
+    [
+        ("something indoor", {"outdoor": False, "tags": ["art"]}, True),
+        ("something indoor", {"outdoor": True, "tags": ["art"]}, False),
+        ("an outdoor place", {"outdoor": True, "tags": []}, True),
+        ("indoor history", {"outdoor": False, "tags": ["history"]}, True),
+        ("indoor history", {"outdoor": False, "tags": ["food"]}, False),
+        ("something historical", {"outdoor": True, "tags": ["history"]}, True),
+        ("a museum", {"category": "Museum", "tags": []}, True),
+    ],
+)
+def test_replacement_kinds_are_read_from_plain_words(query, place, expected):
+    from app.replanning.adjust import matches
+
+    assert matches(query)(place) is expected
+
+
+def test_replace_with_something_indoor_never_picks_an_outdoor_place(client, auth, trip):
+    made, root = trip
+    first = next(i for i in made["plan"]["days"][0]["items"] if i["kind"] == "stop" and i["outdoor"])
+    response = client.post(
+        root + "/replan/chat", headers=auth, json={"request_text": f"replace {first['name']} with something indoor"}
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["preview"], body
+    plan = body["preview"]["plan"]
+    old = set(stops(made["plan"]))
+    new = [i for d in plan["days"] for i in d["items"] if i["kind"] == "stop" and i["id"] not in old]
+    assert new and all(not i["outdoor"] for i in new)
+
+
+def test_replace_with_a_kind_the_city_lacks_keeps_the_plan(client, auth, trip):
+    made, root = trip
+    first = next(i for i in made["plan"]["days"][0]["items"] if i["kind"] == "stop")
+    response = client.post(
+        root + "/replan/chat", headers=auth, json={"request_text": f"replace {first['name']} with a beach"}
+    )
+    assert response.status_code == 400
+    assert "beach" in response.json()["detail"] and "unchanged" in response.json()["detail"]
+
+
+def test_a_budget_too_low_to_fit_says_the_real_floor(client, auth, trip):
+    made, root = trip
+    response = client.post(root + "/replan/chat", headers=auth, json={"request_text": "reduce my budget to 5k"})
+    assert response.status_code == 400, response.text
+    detail = response.json()["detail"]
+    assert "unchanged" in detail and "lowest available estimate" not in detail
+    floor = int(detail.split("costs about Rs ")[1].split(".")[0].replace(",", ""))
+    assert 5000 < floor <= made["plan"]["totals"]["total"] + 500
+
+
+def names_on(plan, day):
+    return [i["name"] for d in plan["days"] if d["day"] == day for i in d["items"] if i["kind"] == "stop"]
+
+
+def test_moving_into_a_full_day_offers_ways_to_make_room(client, auth):
+    made = _generated_itinerary(client, auth, city="hunza", days=3, group_type="friends", group_size=4)
+    root = f"/api/v1/itineraries/{made['id']}"
+    full = 0
+    for source, target in ((1, 3), (2, 3), (3, 1), (1, 2)):
+        for name in names_on(made["plan"], source):
+            body = chat(client, auth, root, f"move {name} to day {target}")
+            if body.get("preview"):
+                continue
+            full += 1
+            assert f"Day {target} is already full" in body["message"], body
+            for choice in body["choices"]:  # every offer can be applied as it stands
+                response = client.post(
+                    root + "/replan/preview",
+                    headers=auth,
+                    json={"request_text": choice["label"], "changes": choice["changes"]},
+                )
+                assert response.status_code == 200, response.text
+                plan = response.json()["plan"]
+                assert name in names_on(plan, target) or "instead" in choice["label"]
+    assert full, "some move should land on a full day"
+
+
+def test_adding_a_planned_place_offers_to_move_it(client, auth, trip):
+    made, root = trip
+    name = names_on(made["plan"], 3)[0]
+    body = chat(client, auth, root, f"add {name} on day 1")
+    assert not body.get("preview")
+    assert "already" in body["message"] and "Day 3" in body["message"]
+    same = chat(client, auth, root, f"add {name} on day 3")
+    assert same["message"] == f"{name} is already in your plan on Day 3."
+
+
+def test_an_unknown_stop_is_reported_plainly(client, auth, trip):
+    made, root = trip
+    response = client.post(root + "/replan/chat", headers=auth, json={"request_text": "skip the zoo"})
+    text = response.json().get("detail") or response.json().get("message")
+    assert "was not found in this itinerary" not in str(text)
+
+
+def test_rain_on_a_day_offers_indoor_swaps(client, auth, trip):
+    made, root = trip
+    day = next(d["day"] for d in made["plan"]["days"] if any(i.get("outdoor") for i in d["items"]))
+    body = chat(client, auth, root, f"it's raining on day {day}")
+    assert body["choices"], body
+    swap, keep = body["choices"]
+    preview = client.post(
+        root + "/replan/preview", headers=auth, json={"request_text": "rain", "changes": swap["changes"]}
+    )
+    assert preview.status_code == 200, preview.text
+    plan = preview.json()["plan"]
+    before = set(stops(made["plan"]))
+    added = [i for i in plan["days"][day - 1]["items"] if i["kind"] == "stop" and i["id"] not in before]
+    assert added and not any(i["outdoor"] for i in added)
+    assert plan["days"][day - 1]["weather"]["rainy"]
+    kept = client.post(
+        root + "/replan/preview", headers=auth, json={"request_text": "rain", "changes": keep["changes"]}
+    )
+    assert stops(kept.json()["plan"]) == stops(made["plan"])
+
+
+@pytest.mark.parametrize(
+    "text", ["day 2 ko relaxed kar do", "day 2 ko halka kar do", "day 2 is too packed", "day 2 feels hectic"]
+)
+def test_lighter_day_in_everyday_words(text):
+    from app.replanning.understand import read_offline
+
+    actions = read_offline(text, None, None)
+    assert [(a.type, a.day) for a in actions] == [("lighter_day", 2)]
+
+
+@pytest.mark.parametrize(
+    "text,day,part",
+    [
+        ("cancel day 2 afternoon", 2, "afternoon"),
+        ("clear the morning of day 1", 1, "morning"),
+        ("skip day 3's evening", 3, "evening"),
+        ("day 2 ki shaam cancel", 2, "shaam"),
+    ],
+)
+def test_part_of_a_day_is_read(text, day, part):
+    from app.replanning.understand import read_offline
+
+    actions = read_offline(text, None, None)
+    assert [(a.type, a.day, a.value) for a in actions] == [("clear_part", day, part)]
+
+
+def test_cancelling_an_afternoon_removes_only_its_stops(client, auth, trip):
+    made, root = trip
+    day = made["plan"]["days"][1]
+    afternoon = [i["id"] for i in day["items"] if i["kind"] == "stop" and 12 <= int(i["start"][:2]) < 17]
+    body = chat(client, auth, root, "cancel day 2 afternoon")
+    if not afternoon:
+        assert "Nothing is planned" in body["message"]
+        return
+    after = stops(body["preview"]["plan"])
+    assert not set(afternoon) & set(after)
+    assert set(stops(made["plan"])) - set(afternoon) == set(after)

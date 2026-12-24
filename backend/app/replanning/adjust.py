@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import re
 
 from app.agents.budget import HOTEL_TIERS, counts_stay, trip_totals
 from app.agents.costs import entry_pp, local_rate
@@ -76,13 +77,78 @@ def add_fitting(plan: dict, prefs: dict, catalog: Catalog, number: int, wanted=N
     return None
 
 
+FILLER_WORDS = {
+    "something",
+    "somewhere",
+    "some",
+    "a",
+    "an",
+    "the",
+    "another",
+    "other",
+    "different",
+    "else",
+    "more",
+    "place",
+    "places",
+    "spot",
+    "spots",
+    "stop",
+    "stops",
+    "one",
+    "kind",
+    "of",
+    "type",
+    "like",
+    "nice",
+    "good",
+}
+KIND_WORDS = {
+    "historic": "history",
+    "historical": "history",
+    "heritage": "history",
+    "cultural": "history",
+    "culture": "history",
+    "religious": "spiritual",
+    "spiritual": "spiritual",
+    "natural": "nature",
+    "scenic": "nature",
+    "artsy": "art",
+    "arts": "art",
+    "adventurous": "adventure",
+    "eating": "food",
+}
+INDOOR_WORDS = {"indoor", "indoors", "inside", "covered", "roofed"}
+OUTDOOR_WORDS = {"outdoor", "outdoors", "outside", "open-air"}
+
+
+def describe(query: str) -> str:
+    """The words of a request that name a kind of place: "something indoor" -> "indoor"."""
+    words = [w for w in re.findall(r"[a-z-]+", query.lower().replace("open air", "open-air")) if w not in FILLER_WORDS]
+    return " ".join(words)
+
+
 def matches(query: str):
-    """A test for places of one kind: an interest ("history") or a category ("mosque", "mall")."""
-    word = query.strip().lower().removesuffix("es" if query.lower().endswith(("ches", "ses")) else "s")
+    """A test for places of one kind: an interest ("history"), a category ("mosque", "mall"),
+    or a setting ("indoor", "outdoor"), alone or together ("indoor history")."""
+    words = describe(query).split()
+    indoor = any(w in INDOOR_WORDS for w in words)
+    outdoor = any(w in OUTDOOR_WORDS for w in words)
+    rest = [w for w in words if w not in INDOOR_WORDS | OUTDOOR_WORDS]
+    phrase = " ".join(rest) or query.strip().lower()
+    tag = KIND_WORDS.get(phrase, phrase)
+    word = tag.removesuffix("es" if tag.endswith(("ches", "ses")) else "s")
+    by_kind = bool(rest) or not (indoor or outdoor)
 
     def test(place: dict) -> bool:
+        if indoor and place.get("outdoor", True):
+            return False
+        if outdoor and not place.get("outdoor", True):
+            return False
+        if not by_kind:
+            return True
         return (
-            query in place.get("tags", [])
+            tag in place.get("tags", [])
             or word in place.get("category", "").lower()
             or word in place.get("name", "").lower()
         )
@@ -139,13 +205,12 @@ def replace(plan: dict, prefs: dict, change: ChangeRequest, catalog: Catalog) ->
         _reschedule(day, prefs, catalog, plan, keep_order=True)
         tags = set(stop.get("tags", []))
         out = [stop["id"], *(s["id"] for _, s in targets)]
-        name = None
-        if change.query:
+        if change.query:  # a kind was asked for: never slip in something unrelated
             name = add_fitting(plan, prefs, catalog, number, matches(change.query), out)
-        name = name or add_fitting(
-            plan, prefs, catalog, number, lambda p, tags=tags: tags & set(p.get("tags", [])), out
-        )
-        name = name or add_fitting(plan, prefs, catalog, number, None, out)
+        else:
+            name = add_fitting(
+                plan, prefs, catalog, number, lambda p, tags=tags: tags & set(p.get("tags", [])), out
+            ) or add_fitting(plan, prefs, catalog, number, None, out)
         if name is None:  # nothing else fits: keep the original rather than leave a hole
             day.clear()
             day.update(before)
@@ -155,6 +220,10 @@ def replace(plan: dict, prefs: dict, change: ChangeRequest, catalog: Catalog) ->
         removed.append(stop["name"])
         affected.add(number)
     if not affected:
+        if change.query and describe(change.query):
+            raise ValueError(
+                f"I couldn't find another {describe(change.query)} place that fits that time. Your plan is unchanged."
+            )
         raise ValueError("There is no other place that fits that time. Your plan is unchanged.")
     return added, removed, affected
 

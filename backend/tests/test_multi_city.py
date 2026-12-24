@@ -133,3 +133,24 @@ def test_generate_multi_city_api(client, auth):
     its = r.json()["itineraries"]
     assert len(its) == 3 and len(its[0]["plan"]["days"]) == 4
     assert its[0]["city_name"] == "Lahore + Islamabad"
+
+
+def stop_ids(day):
+    return [i["id"] for i in day["items"] if i["kind"] == "stop"]
+
+
+@pytest.mark.parametrize("text", ["add a day in islamabad", "add one more day to islamabad"])
+def test_adding_a_day_to_the_last_city_keeps_the_first_city(client, auth, text):
+    prefs = trip().model_dump(mode="json")
+    made = client.post(f"{API}/itineraries/generate", headers=auth, json={"preferences": prefs}).json()["itineraries"][
+        0
+    ]
+    root = f"{API}/itineraries/{made['id']}"
+    r = client.post(root + "/replan/chat", headers=auth, json={"request_text": text})
+    assert r.status_code == 200, r.text
+    preview = r.json()["preview"]
+    days = preview["plan"]["days"]
+    assert len(days) == 5
+    for before, after in zip(made["plan"]["days"][:2], days[:2], strict=True):
+        assert stop_ids(before) == stop_ids(after)
+    assert min(preview["diff"]["affected_days"]) >= 3

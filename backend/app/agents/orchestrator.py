@@ -107,7 +107,7 @@ def viable_options(plans: list[dict], budget: int) -> list[dict]:
         cheapest = min(plan["plan"]["totals"]["total"] for plan in plans)
         raise ValueError(
             f"The lowest available estimate is Rs {cheapest:,} for a budget of Rs {budget:,}. "
-            "A shorter stay or a different budget scope may help."
+            "A shorter trip or a higher budget would help."
         )
     affordable.sort(key=lambda option: option["plan"]["totals"]["total"])
     options = distinct_routes(affordable, lambda option: option["plan"])

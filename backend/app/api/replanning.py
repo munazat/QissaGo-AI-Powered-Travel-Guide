@@ -23,7 +23,16 @@ from app.replanning.parser import UnsupportedReplanWording, _normalise
 from app.replanning.service import apply_changes, city_for_day, reroute_from_current_location, restore_journey_end
 from app.replanning.trip_language import itinerary_changes
 from app.replanning.trip_updates import PREFERENCES_KEY, operational_prefs
-from app.replanning.understand import Ask, answer, ask_model, read_offline, small_talk, to_changes
+from app.replanning.understand import (
+    Ask,
+    answer,
+    ask_model,
+    rain_offer,
+    read_offline,
+    rescue,
+    small_talk,
+    to_changes,
+)
 from app.schemas.preferences import TripPreferences
 from app.schemas.replanning import (
     ProgressBody,
@@ -395,7 +404,14 @@ def replan_chat(
 
         def preview(edits):
             edits = _with_live_origin(body, itinerary, prefs, edits, cat)
-            return _preview(itinerary, ReplanBody(request_text=body.request_text, changes=edits), cat)
+            if offer := rain_offer(edits, itinerary.plan, prefs, cat, body.selected_day):
+                raise Ask(offer.message or "", offer.choices)
+            try:
+                return _preview(itinerary, ReplanBody(request_text=body.request_text, changes=edits), cat)
+            except ValueError as exc:
+                if offer := rescue(edits, exc, itinerary.plan, prefs, cat, body.selected_day):
+                    raise Ask(offer.message or "", offer.choices) from exc
+                raise
 
         guided_proposal = None
         understood = None

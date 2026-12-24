@@ -24,9 +24,17 @@ from app.services.geo import haversine_km
 from app.services.llm import LLM
 
 from . import adjust
-from .contracts import ChangeKind, ChangeRequest, ReplanChoice, RouteLocation, TripSettings
+from .contracts import (
+    ChangeKind,
+    ChangeRequest,
+    ReplanChoice,
+    ReplanClarification,
+    RouteLocation,
+    StopLookupError,
+    TripSettings,
+)
 from .parser import _budget_amount
-from .service import _find_poi, apply_change, city_for_day
+from .service import _find_poi, _find_stop, apply_change, apply_changes, city_for_day
 from .trip_language import _CLAUSE, itinerary_changes
 
 TYPES = (
@@ -73,6 +81,7 @@ TYPES = (
     "end_city",
     "location",
     "rain",
+    "clear_part",
     "unsure",
 )
 
@@ -230,6 +239,20 @@ def _kind(word: str) -> str:
     return "beach" if word == "beaches" else word.removesuffix("s")
 
 
+PARTS = {
+    "morning": "morning",
+    "subah": "morning",
+    "afternoon": "afternoon",
+    "dopahar": "afternoon",
+    "dopehar": "afternoon",
+    "evening": "evening",
+    "shaam": "evening",
+    "sham": "evening",
+    "night": "evening",
+    "raat": "evening",
+}
+PART_HOURS = {"morning": (0, 12), "afternoon": (12, 17), "evening": (17, 24)}
+
 SYNONYMS = {"masjid": "mosque", "qila": "fort", "qilla": "fort", "ajaib ghar": "museum", "chirya ghar": "zoo"}
 VERBS = ("remove", "delete", "postpone", "replace", "cancel", "include", "shorten", "extend")
 
@@ -264,6 +287,25 @@ def _extra_rules(text: str, day: int | None) -> list[Action] | None:
         return act("replace", day=int(m[1]))
     if m := has(r"\bmake day (\d+) (?:a bit |more )?(?:relaxed|relaxing|light|lighter|easy|chill)\b"):
         return act("lighter_day", day=int(m[1]))
+    relaxed = r"(?:relaxed|relaxing|light|lighter|easy|chill|halka|halki|aram se|aaram se|aram wala|aaram wala)"
+    if m := has(
+        rf"\bday (\d+) (?:ko |bhi )?(?:thora |thoda |zara |a bit )?{relaxed} (?:kar do|kardo|karo|kar dein|bana do|banao)\b"
+    ):
+        return act("lighter_day", day=int(m[1]))
+    if m := has(
+        r"\bday (\d+) (?:is |feels |looks |seems )?(?:too |very |so |bohat |bahut )?(?:packed|hectic|tiring|rushed|busy|full)\b"
+    ):
+        if not has(r"\b(move|add|put|keep)\b"):
+            return act("lighter_day", day=int(m[1]))
+    part = r"(morning|afternoon|evening|night|subah|dopahar|dopehar|shaam|sham|raat)"
+    clear = r"(?:cancel|clear|skip|free up|free|drop|remove|empty|hata do|khali kar do|cancel kar do)"
+    if (m := has(rf"^(?:please )?{clear} (?:the )?day (\d+)(?:'s)? {part}$")) or (
+        m := has(rf"^(?:please )?{clear} (?:the )?{part} of day (\d+)$")
+    ):
+        number, when = (m[1], m[2]) if m[1].isdigit() else (m[2], m[1])
+        return act("clear_part", day=int(number), value=when)
+    if m := has(rf"^day (\d+)(?: ki| ka| ke)? {part} (?:cancel|khali|free|hata do|cancel kar do|khali kar do)$"):
+        return act("clear_part", day=int(m[1]), value=m[2])
     if day and has(r"\b(empty|fill it|fill day|add more (to|on) day)\b"):
         return act("add", place="another place", day=day)
 
@@ -578,6 +620,91 @@ class _Converter:
             raise error
         raise Ask("There isn't time for that on any upcoming day. Remove a stop or add a day first.")
 
+    def fits(self, changes: list[ChangeRequest]) -> bool:
+        try:
+            apply_changes(self.plan, self.prefs, changes, self.catalog)
+        except ValueError:
+            return False
+        return True
+
+    def move(self, change: ChangeRequest) -> list[ChangeRequest]:
+        """Move a stop; when the day is full, offer what would make room instead of refusing."""
+        try:  # the whole check, joins between days included
+            apply_changes(self.plan, self.prefs, [change], self.catalog)
+            return [change]
+        except (ReplanClarification, StopLookupError):
+            raise
+        except ValueError as exc:
+            if "no longer fit" not in str(exc):
+                raise
+        index, stop = _find_stop(self.plan["days"], change, adjust.recorded(self.plan))
+        target = change.target_day
+        options: list[ReplanChoice] = []
+        others = [s for s in adjust.stops_of(self.plan["days"][target - 1], self.plan) if s["id"] != stop["id"]]
+        for weakest in sorted(others, key=lambda s: (s.get("priority", 0), -s.get("minutes", 60)))[:2]:
+            pair = [
+                ChangeRequest(kind=ChangeKind.REMOVE, place_id=weakest["id"], day=target),
+                change.model_copy(update={"place_id": stop["id"], "day": index + 1}),
+            ]
+            if self.fits(pair):
+                options.append(ReplanChoice(label=f"Move it and drop {weakest['name']}", changes=pair))
+        for day in self.plan["days"][self.first_open_day() - 1 :]:
+            number = day["day"]
+            if number in (target, index + 1) or len(options) >= 4:
+                continue
+            other = change.model_copy(update={"place_id": stop["id"], "day": index + 1, "target_day": number})
+            if city_for_day(self.prefs, number) == city_for_day(self.prefs, index + 1) and self.fits([other]):
+                options.append(ReplanChoice(label=f"Move it to Day {number} instead", changes=[other]))
+        if not options:
+            raise Ask(f"Day {target} is already full, so {stop['name']} does not fit there. Your plan is unchanged.")
+        raise Ask(f"Day {target} is already full, so {stop['name']} does not fit as it is. What should I do?", options)
+
+    def already_planned(self, poi: dict, day: int | None) -> None:
+        """A place that is already in the plan is moved, not added twice."""
+        where = next(
+            (
+                d["day"]
+                for d in self.plan["days"]
+                for i in d["items"]
+                if i["kind"] == "stop" and i.get("id") == poi["id"]
+            ),
+            None,
+        )
+        if where is None:
+            return
+        if not day or day == where:
+            raise Ask(f"{poi['name']} is already in your plan on Day {where}.")
+        if poi["id"] in adjust.recorded(self.plan):
+            raise Ask(f"You have already been to {poi['name']} on Day {where}.")
+        move = ChangeRequest(kind=ChangeKind.MOVE, place_id=poi["id"], day=where, target_day=day)
+        try:
+            self.move(move)
+        except Ask as ask:
+            if not ask.reply.choices:
+                raise
+            raise Ask(
+                f"{poi['name']} is already on Day {where}, and Day {day} is too full to take it. What should I do?",
+                ask.reply.choices,
+            ) from None
+        except ValueError as exc:
+            raise Ask(str(exc)) from None
+        raise Ask(
+            f"{poi['name']} is already on Day {where}. Should I move it to Day {day}?",
+            [ReplanChoice(label=f"Move it to Day {day}", changes=[move])],
+        )
+
+    def clear_part(self, number: int, when: str) -> list[ChangeRequest]:
+        """Free the morning, afternoon or evening of a day: its upcoming stops that start then."""
+        if not 1 <= number <= len(self.plan["days"]):
+            raise Ask(f"This trip has {len(self.plan['days'])} day(s). Which day did you mean?")
+        name = PARTS[when]
+        low, high = PART_HOURS[name]
+        day = self.plan["days"][number - 1]
+        gone = [s for s in adjust.stops_of(day, self.plan) if s.get("start") and low <= int(s["start"][:2]) < high]
+        if not gone:
+            raise Ask(f"Nothing is planned for the {name} of Day {number}, so there is nothing to cancel.")
+        return [ChangeRequest(kind=ChangeKind.REMOVE, place_id=s["id"], day=number) for s in gone]
+
     def add(self, a: Action) -> list[ChangeRequest]:
         if (a.value or "").lower() in INTEREST_WORDS and not a.place:
             return self.like(Action(type="like", value=a.value.lower()))[:1]
@@ -596,6 +723,7 @@ class _Converter:
             if a.value or re.fullmatch(KINDS, wanted.lower()):
                 return self.like(Action(type="like", value=_kind(wanted.lower())))
             raise Ask(f"I don't have {wanted} in {self.catalog.cities[city_for_day(self.prefs, day)]['name']}.")
+        self.already_planned(poi, a.day)
         return [self.add_where_it_fits(poi["id"], a.day)]
 
     def like(self, a: Action) -> list[ChangeRequest]:
@@ -654,7 +782,9 @@ class _Converter:
         if kind == "move":
             place = self.need(a.place, "Which stop should I move?")
             target = self.need(a.to_day, f"Which day should {place} move to?")
-            return [ChangeRequest(kind=K.MOVE, place_id=place, day=a.day, target_day=target)]
+            if not 1 <= target <= days:
+                raise Ask(f"This trip has {days} day(s). Which day should {place} move to?")
+            return self.move(ChangeRequest(kind=K.MOVE, place_id=place, day=a.day, target_day=target))
         if kind == "swap_days":
             if not (a.day and a.to_day):
                 raise Ask("Which two days should I swap?")
@@ -788,6 +918,8 @@ class _Converter:
             raise Ask("No problem. What would you like to change: places, dates, people, budget, hotel or transport?")
         if kind == "rain":
             return [ChangeRequest(kind=K.UPDATE_CONTEXT, day=a.day, context={"weather": "rainy"})]
+        if kind == "clear_part":
+            return self.clear_part(self.day_now(a.day), a.value or "afternoon")
         raise Ask("I couldn't work out that change. Could you say it another way?")
 
 
@@ -801,6 +933,84 @@ def to_changes(
     if len(changes) > 10:
         raise Ask("That is a lot at once. Please send up to 10 changes at a time.")
     return changes
+
+
+def rain_offer(
+    changes: list[ChangeRequest], plan: dict, prefs: dict, catalog: Catalog, selected_day: int | None
+) -> ReplanChatResponse | None:
+    """Rain on a day with outdoor stops: offer indoor swaps rather than only noting the weather."""
+    if not changes or any(c.kind != ChangeKind.UPDATE_CONTEXT or c.context.get("weather") != "rainy" for c in changes):
+        return None
+    number = changes[0].day or selected_day
+    if not number or not 1 <= number <= len(plan["days"]):
+        return None
+    marked = [c if c.day else c.model_copy(update={"day": number}) for c in changes]
+    converter = _Converter(plan, prefs, catalog, selected_day)
+    outdoor = [s for s in adjust.stops_of(plan["days"][number - 1], plan) if s.get("outdoor")]
+    swaps: list[ChangeRequest] = []
+    for stop in outdoor:
+        swap = ChangeRequest(kind=ChangeKind.REPLACE, place_id=stop["id"], day=number, query="indoor")
+        if converter.fits([*marked, *swaps, swap]):
+            swaps.append(swap)
+    if not swaps:
+        return None
+    names = ", ".join(s["name"] for s in outdoor)
+    return ReplanChatResponse(
+        message=f"Rain on Day {number} affects {names}, which {'is' if len(outdoor) == 1 else 'are'} outdoors. "
+        "Should I swap for indoor places?",
+        choices=[
+            ReplanChoice(label="Swap for indoor places", changes=[*marked, *swaps]),
+            ReplanChoice(label="Keep the places, just note the rain", changes=marked),
+        ],
+    )
+
+
+def rescue(
+    changes: list[ChangeRequest], error: ValueError, plan: dict, prefs: dict, catalog: Catalog, selected_day: int | None
+) -> ReplanChatResponse | None:
+    """When a move lands on a full day, or an added place is already planned, offer the ways out
+    instead of a bare refusal. The other edits of the message stay in every offer."""
+    if isinstance(error, (ReplanClarification, StopLookupError)) or not changes:
+        return None
+    before = plan
+    failed_at, text = None, ""
+    for position, change in enumerate(changes):
+        try:
+            before, _ = apply_changes(before, prefs, [change], catalog)
+        except ValueError as exc:
+            failed_at, text = position, str(exc)
+            break
+    if failed_at is None:
+        return None
+    failed = changes[failed_at]
+    if not (failed.kind == ChangeKind.MOVE and "no longer fit" in text) and not (
+        failed.kind == ChangeKind.ADD and "already in the itinerary" in text
+    ):
+        return None
+    converter = _Converter(before, prefs, catalog, selected_day)
+    try:
+        if failed.kind == ChangeKind.MOVE:
+            converter.move(failed)
+        else:
+            day = failed.day or converter.first_open_day()
+            poi = _find_poi(converter.pois(day), failed.place_id or "", [])
+            if poi is None:
+                return None
+            converter.already_planned(poi, failed.day)
+    except Ask as asked:
+        reply = asked.reply
+    except ValueError:
+        return None
+    else:
+        return None
+    prior, later = changes[:failed_at], changes[failed_at + 1 :]
+    whole = _Converter(plan, prefs, catalog, selected_day)
+    choices = [
+        choice.model_copy(update={"changes": [*prior, *choice.changes, *later]})
+        for choice in reply.choices
+        if whole.fits([*prior, *choice.changes, *later])
+    ]
+    return ReplanChatResponse(message=reply.message, choices=choices)
 
 
 CAN_DO = (

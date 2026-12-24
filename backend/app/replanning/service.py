@@ -135,7 +135,7 @@ def apply_change(
     elif change.kind == ChangeKind.VISIT_DURATION:
         source, stop = _find_stop(days, change, completed)
         if stop is None:
-            raise StopLookupError(f"Stop '{change.place_id}' was not found in this itinerary.")
+            raise StopLookupError(_not_in_plan(change.place_id))
         if stop["id"] in completed:
             raise ValueError("The duration of a recorded visit cannot change.")
         stop["minutes"] = change.visit_minutes
@@ -163,7 +163,7 @@ def apply_change(
     elif change.kind in (ChangeKind.MARK_VISITED, ChangeKind.MARK_SKIPPED):
         source_index, item = _find_stop(days, change)
         if item is None:
-            raise StopLookupError(f"Stop '{change.place_id}' was not found in this itinerary.")
+            raise StopLookupError(_not_in_plan(change.place_id))
         visiting = change.kind == ChangeKind.MARK_VISITED
         state = "completed_stop_ids" if visiting else "skipped_stop_ids"
         other = "skipped_stop_ids" if visiting else "completed_stop_ids"
@@ -222,7 +222,7 @@ def apply_change(
     elif change.kind in (ChangeKind.REMOVE, ChangeKind.MOVE, ChangeKind.CHANGE_DAY):
         source_index, item = _find_stop(days, change, completed)
         if item is None:
-            raise StopLookupError(f"Stop '{change.place_id}' was not found in this itinerary.")
+            raise StopLookupError(_not_in_plan(change.place_id))
         if item.get("id") in completed:
             raise ValueError("That stop is already completed and cannot be changed.")
         days[source_index]["items"].remove(item)
@@ -462,6 +462,10 @@ def city_for_day(prefs: dict, day: int) -> str:
             return segment["city"]
         day -= segment["days"]
     return prefs.get("city_id") or prefs["city"]
+
+
+def _not_in_plan(name: str | None) -> str:
+    return f"I couldn't find '{name}' in your plan. Check the name, or tap the stop on the plan to change it."
 
 
 def _find_stop(days: list[dict], change: ChangeRequest, locked: set[str] | None = None) -> tuple[int, dict | None]:
