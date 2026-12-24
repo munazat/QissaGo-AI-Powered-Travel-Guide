@@ -34,3 +34,6 @@ frontend/android/app/release/
 Thumbs.db
 # OpenStreetMap API cache
 backend/data/cache/
+
+# Travel videos made by the API (never committed)
+backend/media/

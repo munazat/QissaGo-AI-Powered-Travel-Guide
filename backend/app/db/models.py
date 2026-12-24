@@ -291,3 +291,45 @@ class StopQuestion(Base):
     generated_by: Mapped[str] = mapped_column(String(80), default="source-text")
     evidence: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class VideoJob(Base):
+    """One travel video of a plan (FR-V1, FR-V2, UC-18, UC-19).
+
+    `status` goes queued -> rendering -> done, or failed with `error` said in plain words.
+    The template is one of data/video/templates.json; the finished file is `output_path`.
+    """
+
+    __tablename__ = "video_jobs"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    itinerary_id: Mapped[str] = mapped_column(ForeignKey("itineraries.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    template_id: Mapped[str] = mapped_column(String(40))
+    status: Mapped[str] = mapped_column(String(20), default="queued")
+    progress: Mapped[float] = mapped_column(Float, default=0.0)
+    output_path: Mapped[str] = mapped_column(String(300), default="")
+    duration_sec: Mapped[float] = mapped_column(Float, default=0.0)
+    size_bytes: Mapped[int] = mapped_column(Integer, default=0)
+    error: Mapped[str] = mapped_column(String(500), default="")
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    finished_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    captions: Mapped[list[VideoCaption]] = relationship(
+        back_populates="job", cascade="all, delete-orphan", order_by="VideoCaption.start_sec"
+    )
+
+
+class VideoCaption(Base):
+    """The caption shown for one stop of a video, and when."""
+
+    __tablename__ = "video_captions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    video_job_id: Mapped[str] = mapped_column(ForeignKey("video_jobs.id", ondelete="CASCADE"), index=True)
+    poi_id: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    caption_text: Mapped[str] = mapped_column(String(400))
+    start_sec: Mapped[float] = mapped_column(Float)
+    end_sec: Mapped[float] = mapped_column(Float)
+
+    job: Mapped[VideoJob] = relationship(back_populates="captions")

@@ -14,11 +14,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, chat, heritage, itineraries, meta, narration, password_reset, places, replanning
+from app.api import auth, chat, heritage, itineraries, meta, narration, password_reset, places, replanning, video
 from app.core.config import BACKEND_DIR, get_settings
 from app.db.session import SessionLocal, create_tables
 from app.services import nearby
 from app.services.catalog import load_catalog
+from app.video import jobs as video_jobs
 
 
 def warm_osm() -> None:
@@ -34,6 +35,7 @@ def warm_osm() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     create_tables()  # creates any missing tables; data comes from scripts/seed_db.py
+    video_jobs.recover()
     if get_settings().live_osm:
         threading.Thread(target=warm_osm, daemon=True).start()
     yield
@@ -59,6 +61,7 @@ app.include_router(itineraries.router, prefix=API)
 app.include_router(replanning.router, prefix=API)
 app.include_router(narration.router, prefix=API)
 app.include_router(heritage.router, prefix=API)
+app.include_router(video.router, prefix=API)
 app.mount("/static", StaticFiles(directory=BACKEND_DIR / "static"), name="static")
 
 
