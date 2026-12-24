@@ -125,6 +125,10 @@ def apply_patch(prefs: TripPreferences, patch: dict) -> list[str]:
             prefs.start_answered = True
         if key == "travel_mode":
             prefs.travel_mode_answered = True
+        if key == "budget":
+            prefs.budget_each = None  # a tapped amount is the total
+    if prefs.budget_each and "budget" not in changed and {"group_size", "group_type"} & set(changed):
+        prefs.budget = prefs.budget_each * prefs.size()
     return changed
 
 
@@ -171,9 +175,13 @@ def merge(prefs: TripPreferences, found: dict) -> list[str]:
             prefs.group_type = "solo"
     if "budget" in found:
         budget = found["budget"]
-        if found.get("budget_per_person"):
+        prefs.budget_each = budget if found.get("budget_per_person") else None
+        if prefs.budget_each:
             budget *= prefs.size()
         prefs.budget = budget
+        changed.append("budget")
+    elif prefs.budget_each and ("group_size" in changed or "group_type" in changed):
+        prefs.budget = prefs.budget_each * prefs.size()
         changed.append("budget")
     if found.get("exclusions"):
         prefs.exclusions = sorted(set(prefs.exclusions) | set(found["exclusions"]))
@@ -224,7 +232,14 @@ def merge(prefs: TripPreferences, found: dict) -> list[str]:
 def acknowledge(prefs: TripPreferences, changed: list[str], cat: Catalog) -> str:
     bits = []
     if "multi" in changed:
-        bits.append(" and ".join(cat.cities[c.city]["name"] for c in prefs.multi))
+        legs = [
+            cat.cities[c.city]["name"] + (f" ({c.days} {'day' if c.days == 1 else 'days'})" if c.days else "")
+            for c in prefs.multi
+        ]
+        bits.append(", ".join(legs[:-1]) + " and " + legs[-1])
+        total = prefs.days or prefs.multi_total
+        if total:
+            bits.append(f"{total} days in total")
     if "city" in changed and prefs.city in cat.cities:
         bits.append(cat.cities[prefs.city]["name"])
     if "days" in changed and prefs.days:
@@ -245,7 +260,12 @@ def acknowledge(prefs: TripPreferences, changed: list[str], cat: Catalog) -> str
         else:
             bits.append(f"{n} {'person' if n == 1 else 'people'}")
     if "budget" in changed and prefs.budget:
-        bits.append(money(prefs.budget))
+        if prefs.budget_each and prefs.size() > 1:
+            bits.append(f"{money(prefs.budget)} ({money(prefs.budget_each)} each)")
+        elif prefs.budget_each:
+            bits.append(f"{money(prefs.budget_each)} per person")
+        else:
+            bits.append(money(prefs.budget))
     if "interests" in changed and prefs.interests:
         bits.append(", ".join(cat.interests[i]["label"].lower() for i in prefs.interests if i in cat.interests))
     if "exclusions" in changed and prefs.exclusions:
@@ -403,6 +423,7 @@ def handle_turn(
                 # preference extractor must not mark unrelated fields as answered.
                 q = ask(awaiting, prefs, cat)
                 return Turn(prefs, "I couldn't add that city yet. " + q.text, q.suggestions, q.field)
+    too_few = ""
     if text and text.strip():
         found = extract(text, cat, today, llm, awaiting, prefs.city)
         if awaiting == "food_pref":
@@ -417,9 +438,16 @@ def handle_turn(
         if len(cities) >= 2:  # a multi-city trip
             found.pop("city", None)
             total = found.pop("days", None)
+            *first, (last, last_days) = cities
+            if last_days and last_days == total and not any(d for _, d in first):
+                # "lahore islamabad murree 6 days": 6 is the whole trip, not Murree's share
+                cities = [*first, (last, None)]
             details.set_multi(prefs, cities)
-            if total and len(cities) <= total <= MAX_DAYS:
+            prefs.multi_total = None
+            if total and len(cities) <= total <= MAX_DAYS and prefs.multi_missing():
                 prefs.multi_total = total
+            elif total and total < len(cities):
+                too_few = f"{total} {'day is' if total == 1 else 'days are'} too few for {len(cities)} cities: each needs at least one day. "
             changed.append("multi")
         changed += merge(prefs, found)
 
@@ -432,7 +460,7 @@ def handle_turn(
         return Turn(prefs, q.text, q.suggestions, q.field, False, "", found)
 
     q = next_question(prefs, cat, today)
-    ack = acknowledge(prefs, changed, cat)
+    ack = acknowledge(prefs, changed, cat) + too_few
     if q and q.field == "city" and text and ASK_RECOMMEND.search(text.lower()):
         reply, sug = recommend(prefs, q.field, cat)
         return Turn(prefs, ack + reply, sug or q.suggestions, q.field, False, "", found)

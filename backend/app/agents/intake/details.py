@@ -13,11 +13,15 @@ from app.services import distances
 from app.services.catalog import Catalog
 from app.services.geo import haversine_km
 
-from .extractor import NEGATION, Text, find_city, normalise
+from .extractor import NEGATION, Text, city_negated, find_city, normalise
 
 # Asked in three groups: where the trip starts (right after the city), what the money covers
 # (before the budget, because it changes the minimum), and food (at the end).
 EARLY = ("start", "include_travel", "more_cities")
+SWAP_DESTINATION = re.compile(
+    r"\b(actually|instead|rather|make it|change (?:it|the city|city|destination|the destination)"
+    r"|switch (?:it )?to|go to|going to|trip to|visit|let'?s do|nahi\b.*\bbalke|ki jagah)\b"
+)
 BEFORE_BUDGET = (
     "long_drive",
     "stay",
@@ -127,8 +131,8 @@ def find_cities(text: str, cat: Catalog) -> list[tuple[str, int | None]]:
     for cid, c in cat.cities.items():
         for name in {c["name"].lower(), *(a.lower() for a in c["aliases"])}:
             for m in re.finditer(rf"\b{re.escape(name)}\b", t):
-                if re.search(r"\b(from|leaving)\s*$", t[max(0, m.start() - 10) : m.start()]):
-                    continue  # the home city, not a destination
+                if re.search(r"\b(from|leaving)\s*$", t[max(0, m.start() - 10) : m.start()]) or city_negated(t, m):
+                    continue  # the home city or one ruled out, not a destination
                 before = re.search(r"(\d+)\s*(?:days?|nights?)?\s*(?:in|at)\s*$", t[max(0, m.start() - 20) : m.start()])
                 after = re.match(r"\s*(?:for\s*)?(\d+)\s*(?:days?|nights?)", t[m.end() :])
                 days = int((before or after).group(1)) if (before or after) else None
@@ -367,6 +371,8 @@ def answer(field: str, text: str, prefs: TripPreferences, cat: Catalog, geocode:
         return True, total_days(prefs), ""
 
     if field in ("start", "home_city"):
+        if SWAP_DESTINATION.search(t):
+            return False, "", ""  # "actually make it Karachi" changes where they go, not where from
         city = find_city(Text(t), cat)
         if field == "start" and YES.search(t) and prefs.current_city:
             _set_home(prefs, prefs.current_city)

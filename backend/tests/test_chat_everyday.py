@@ -79,3 +79,56 @@ def test_budget_minimum_waits_for_the_group(catalog):
     turn = talk(catalog, "lahore", "already there", "only lahore", "2 days", "tomorrow", "budget 15k")
     assert turn.preferences.budget == 15000
     assert "minimum" not in turn.reply
+
+
+@pytest.mark.parametrize(
+    "texts,total,each",
+    [
+        (["karachi, 50,000 per person, 4 of us, 3 days"], 200_000, 50_000),
+        (["peshawar 3 din 40 hazaar har banda 2 log"], 80_000, 40_000),
+        (["lahore 3 days 30k each", "friends", "5 people"], 150_000, 30_000),  # group told later
+        (["lahore 3 days budget 40000 for 2 people"], 40_000, None),
+    ],
+)
+def test_a_budget_per_person_becomes_the_group_total(catalog, texts, total, each):
+    turn = talk(catalog, *texts)
+    assert turn.preferences.budget == total and turn.preferences.budget_each == each
+
+
+def test_a_per_person_budget_is_said_back_as_such(catalog):
+    assert "Rs 30,000 per person" in talk(catalog, "lahore 3 days 30k each").reply
+    assert "Rs 200,000 (Rs 50,000 each)" in talk(catalog, "karachi 50k per person, 4 of us").reply
+
+
+@pytest.mark.parametrize(
+    "answer,city,home",
+    [
+        ("actually make it karachi", "karachi", None),
+        ("go to murree instead", "murree", None),
+        ("lahore nahi balke murree", "murree", None),
+        ("karachi", "lahore", "karachi"),
+        ("i am coming from karachi", "lahore", "karachi"),
+    ],
+)
+def test_changing_the_destination_at_the_start_question(catalog, answer, city, home):
+    prefs = talk(catalog, "lahore 2 days", answer).preferences
+    assert prefs.city == city and prefs.home_city == home and not prefs.multi
+
+
+def test_days_after_several_cities_are_the_whole_trip(catalog):
+    turn = talk(catalog, "lahore islamabad murree 6 days")
+    assert [c.days for c in turn.preferences.multi] == [None, None, None]
+    assert turn.preferences.multi_total == 6 and "6 days in total" in turn.reply
+    turn = talk(catalog, "lahore islamabad murree 6 days", "already there", "2", "2")
+    assert [c.days for c in turn.preferences.multi] == [2, 2, 2] and turn.preferences.days == 6
+
+
+def test_per_city_days_leave_no_stale_total(catalog):
+    turn = talk(catalog, "3 days in lahore and 2 in islamabad")
+    assert turn.preferences.days == 5 and turn.preferences.multi_total is None
+    assert "Lahore (3 days) and Islamabad (2 days)" in turn.reply
+
+
+def test_too_few_days_for_the_cities_is_said(catalog):
+    turn = talk(catalog, "lahore islamabad murree 2 days")
+    assert "too few for 3 cities" in turn.reply and turn.preferences.multi_total is None

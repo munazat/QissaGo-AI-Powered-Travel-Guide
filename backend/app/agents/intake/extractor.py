@@ -352,7 +352,7 @@ def parse_budget(t: Text, awaiting: str, weak: bool = True) -> dict:
             value = float(m.group(1)) * MONEY_UNIT.get((m.group(2) or "").strip(), 1)
             if value >= 100:
                 tail = s[m.end() : m.end() + 25]
-                per_person = bool(re.search(r"\b(per person|each|per head|pp|a head)\b", tail))
+                per_person = bool(re.search(r"\b(per person|each|per head|pp|a head)\b", tail)) or _each(s, m)
                 t.take(m)
                 return {"budget": int(value), "budget_per_person": per_person}
             if re.search(r"\b(?:rs|pkr|rupees?)\b", s) or "budget" in s:
@@ -364,12 +364,22 @@ def parse_budget(t: Text, awaiting: str, weak: bool = True) -> dict:
         m = re.search(r"\b(\d{3,7})\b", s)
         if m:
             t.take(m)
-            return {"budget": int(m.group(1)), "budget_per_person": False}
+            return {"budget": int(m.group(1)), "budget_per_person": _each(s, m)}
     m = re.search(r"\b(\d{4,7})\b", s)
     if m and not 2020 <= int(m.group(1)) <= 2040:
         t.take(m)
-        return {"budget": int(m.group(1)), "budget_per_person": False}
+        return {"budget": int(m.group(1)), "budget_per_person": _each(s, m)}
     return {}
+
+
+EACH = re.compile(
+    r"^\s*(?:rs|pkr|rupees?)?\s*(?:per person|per head|each|pp|a head|har (?:banda|bande|aadmi|shakhs)|fi (?:banda|kas))\b"
+)
+
+
+def _each(s: str, m: re.Match) -> bool:
+    """'50000 per person', '50k each', '40 hazaar har banda'."""
+    return bool(EACH.search(s[m.end() : m.end() + 30]))
 
 
 def parse_group(t: Text, awaiting: str) -> dict:
@@ -419,6 +429,15 @@ def parse_group(t: Text, awaiting: str) -> dict:
     return out
 
 
+def city_negated(s: str, m: re.Match) -> bool:
+    """ "not Lahore", "no Lahore", "lahore nahi": a city they ruled out."""
+    before = s[max(0, m.start() - 12) : m.start()]
+    return bool(
+        re.search(r"\b(not|no|instead of|rather than|except)\s*$", before)
+        or re.match(r"\s*(nahi|nahin|nhi|nai|nahi jana)\b", s[m.end() :])
+    )
+
+
 def find_city(t: Text, cat: Catalog) -> str | None:
     s = t.s
     names: dict[str, str] = {}
@@ -432,7 +451,7 @@ def find_city(t: Text, cat: Catalog) -> str | None:
             before = s[max(0, m.start() - 12) : m.start()]
             dest = bool(re.search(r"\b(to|in|visit|visiting|explore|see|around)\s*$", before))
             src = bool(re.search(r"\b(from|leaving)\s*$", before))
-            if not src:
+            if not src and not city_negated(s, m):
                 hits.append((m.start(), cid, dest))
     if not hits:  # small typos: "lahre", "karachii"
         for word in re.findall(r"[a-z]{5,}", s):
