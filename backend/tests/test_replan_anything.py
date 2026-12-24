@@ -485,3 +485,36 @@ def test_cancelling_an_afternoon_removes_only_its_stops(client, auth, trip):
     after = stops(body["preview"]["plan"])
     assert not set(afternoon) & set(after)
     assert set(stops(made["plan"])) - set(afternoon) == set(after)
+
+
+def test_rain_with_no_indoor_place_free_still_offers_a_choice(client, auth, catalog):
+    from app.replanning.contracts import ChangeKind, ChangeRequest
+    from app.replanning.understand import rain_offer
+
+    class OutdoorOnly:  # a city whose indoor places are all taken
+        def __getattr__(self, name):
+            return getattr(catalog, name)
+
+        def pois(self, city):
+            return [p for p in catalog.pois(city) if p["outdoor"]]
+
+    made = _generated_itinerary(client, auth, days=3)
+    plan, prefs = made["plan"], {**made["preferences"], "city_id": "lahore"}
+    day = next(d["day"] for d in plan["days"] if any(i.get("outdoor") for i in d["items"]))
+    rain = [ChangeRequest(kind=ChangeKind.UPDATE_CONTEXT, day=day, context={"weather": "rainy"})]
+    offer = rain_offer(rain, plan, prefs, OutdoorOnly(), None)
+    assert "no other indoor place free" in offer.message
+    assert [c.label for c in offer.choices][0] == "Keep the places, just note the rain"
+
+
+def test_a_very_late_start_keeps_whatever_still_fits(client, auth):
+    made = _generated_itinerary(client, auth, city="hunza", days=2, group_type="couple", group_size=2)
+    root = f"/api/v1/itineraries/{made['id']}"
+    before = names_on(made["plan"], 1)
+    body = chat(client, auth, root, "we will reach late on day 1, start at 4pm")
+    if body.get("preview"):
+        after = names_on(body["preview"]["plan"], 1)
+        assert after and set(after) < set(before)
+        assert all(i["start"] >= "16:00" for i in body["preview"]["plan"]["days"][0]["items"] if i["kind"] == "stop")
+    else:  # nothing at all is open that late: said plainly
+        assert "leaves no time" in (body.get("message") or "")

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import itertools
 import re
 import unicodedata
 from difflib import SequenceMatcher
@@ -428,23 +429,31 @@ def _delay_day(
         if minutes < 0 or first is None:
             raise
         later = min_to_hm(min(hm_to_min(first["start"]) + minutes, DAY_LIMIT - 60))
-        kept, dropped = copy.deepcopy(day), []
-        while True:
-            ahead = [i for i in kept["items"] if i["kind"] == "stop" and i["id"] not in completed]
-            if len(ahead) < 2:
-                raise too_late
-            for stop in reversed(ahead):  # drop one stop only, whichever lets the rest fit
-                trial = {**copy.deepcopy(kept), "start_time_override": later}
-                trial["items"] = [i for i in trial["items"] if i.get("id") != stop["id"]]
+        ahead = [i for i in day["items"] if i["kind"] == "stop" and i["id"] not in completed]
+        if len(ahead) < 2:
+            raise  # one place: its own reason (closing time, end of day) says it best
+        # keep as many places as still fit, the must-see ones first; drop the rest
+        for size in range(len(ahead) - 1, 0, -1):
+            subsets = sorted(
+                itertools.combinations(ahead, size), key=lambda kept: -sum(i.get("priority", 0) for i in kept)
+            )
+            for kept in subsets:
+                ids = {i["id"] for i in kept}
+                trial = {**copy.deepcopy(day), "start_time_override": later}
+                trial["items"] = [
+                    i for i in trial["items"] if i["kind"] != "stop" or i["id"] in ids or i["id"] in completed
+                ]
                 try:
                     _reschedule(trial, prefs, catalog, execution)
                 except ValueError:
                     continue
                 day.clear()
                 day.update(trial)
-                return [*dropped, stop["name"]]
-            kept["items"].remove(ahead[-1])
-            dropped.append(ahead[-1]["name"])
+                return [i["name"] for i in ahead if i["id"] not in ids]
+        raise ValueError(
+            f"Starting at {later} leaves no time for any of this day's places: they close before then. "
+            "Clear the day, or choose an earlier time."
+        ) from too_late
     day.clear()
     day.update(trial)
     return []

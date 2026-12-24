@@ -14,7 +14,7 @@ from .budget import leg_rate, trip_totals
 BUCKET = {"morning": 0, "any": 1, "midday": 2, "evening": 3}
 LUNCH_AT, LUNCH_MIN = 12 * 60 + 30, 45
 LUNCH_BY = 16 * 60  # later than this it is not lunch any more
-LUNCH_EARLIEST = 11 * 60 + 45  # lunch can come this early when a long visit would otherwise skip it
+LUNCH_EARLIEST = 11 * 60 + 30  # lunch can come this early when a long visit would otherwise skip it
 DAY_LIMIT = 21 * 60 + 30
 DEPART = 7 * 60  # road trips into the city leave home at 07:00
 HOME_BY = 23 * 60  # and the drive home should end by 23:00

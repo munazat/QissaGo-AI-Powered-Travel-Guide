@@ -952,16 +952,27 @@ def rain_offer(
         swap = ChangeRequest(kind=ChangeKind.REPLACE, place_id=stop["id"], day=number, query="indoor")
         if converter.fits([*marked, *swaps, swap]):
             swaps.append(swap)
-    if not swaps:
-        return None
     names = ", ".join(s["name"] for s in outdoor)
+    verb = "is" if len(outdoor) == 1 else "are"
+    keep = ReplanChoice(label="Keep the places, just note the rain", changes=marked)
+    if not swaps:
+        if not outdoor:
+            return None
+        city = catalog.cities[city_for_day(prefs, number)]["name"]
+        later = ChangeRequest(kind=ChangeKind.POSTPONE, shift_days=1)
+        choices = [keep]
+        if converter.fits([later]):
+            choices.append(ReplanChoice(label="Push the trip back a day", changes=[later]))
+        return ReplanChatResponse(
+            message=f"Rain on Day {number} affects {names}, which {verb} outdoors, and {city} has no other "
+            "indoor place free to swap in. What should I do?",
+            choices=choices,
+        )
+    swapped = [s["name"] for s in outdoor if any(c.place_id == s["id"] for c in swaps)]
+    label = "Swap " + " and ".join(swapped) + (" for indoor places" if len(swapped) > 1 else " for an indoor place")
     return ReplanChatResponse(
-        message=f"Rain on Day {number} affects {names}, which {'is' if len(outdoor) == 1 else 'are'} outdoors. "
-        "Should I swap for indoor places?",
-        choices=[
-            ReplanChoice(label="Swap for indoor places", changes=[*marked, *swaps]),
-            ReplanChoice(label="Keep the places, just note the rain", changes=marked),
-        ],
+        message=f"Rain on Day {number} affects {names}, which {verb} outdoors. Should I swap for indoor places?",
+        choices=[ReplanChoice(label=label, changes=[*marked, *swaps]), keep],
     )
 
 
