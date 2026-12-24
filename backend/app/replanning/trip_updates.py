@@ -7,7 +7,7 @@ import datetime as dt
 
 from app.agents.multi_city import add_journey, run_multi
 from app.agents.orchestrator import Orchestrator, viable_options
-from app.schemas.preferences import MAX_DAYS, TripPreferences
+from app.schemas.preferences import MAX_DAYS, CityDays, TripPreferences
 from app.services import distances
 from app.services.catalog import Catalog
 from app.services.plan_extras import add_extras
@@ -295,10 +295,11 @@ def _refresh_food(
 
 def _unchanged_lead(old: TripPreferences, revised: TripPreferences) -> int:
     """Days at the start of a multi-city trip whose city legs stay exactly as they were."""
-    if not (old.multi and revised.multi):
+    if not revised.multi:
         return 0
+    legs = old.multi or [CityDays(city=old.city, days=old.days)]  # one city growing into a route
     kept = 0
-    for before, after in zip(old.multi, revised.multi, strict=False):
+    for before, after in zip(legs, revised.multi, strict=False):
         if (before.city, before.days) != (after.city, after.days):
             break
         kept += before.days

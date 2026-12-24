@@ -154,3 +154,20 @@ def test_adding_a_day_to_the_last_city_keeps_the_first_city(client, auth, text):
     for before, after in zip(made["plan"]["days"][:2], days[:2], strict=True):
         assert stop_ids(before) == stop_ids(after)
     assert min(preview["diff"]["affected_days"]) >= 3
+
+
+def test_adding_a_city_to_a_one_city_trip_keeps_its_days(client, auth):
+    from tests.test_replanning import _apply_preview, _chat_preview
+
+    legs = [CityDays(city="lahore", days=1), CityDays(city="islamabad", days=4)]
+    prefs = trip(days=5, budget=150_000, interests=["adventure"], multi=legs).model_dump(mode="json")
+    plans = client.post(f"{API}/itineraries/generate", headers=auth, json={"preferences": prefs}).json()
+    root = f"{API}/itineraries/{plans['itineraries'][0]['id']}"
+    preview = _chat_preview(client, auth, root, "remove islamabad")
+    one_city = _apply_preview(client, auth, root, "remove islamabad", preview).json()["plan"]
+    r = client.post(root + "/replan/chat", headers=auth, json={"request_text": "add a day in murree"})
+    assert r.status_code == 200, r.text
+    days = r.json()["preview"]["plan"]["days"]
+    assert len(days) == len(one_city["days"]) + 1
+    for before, after in zip(one_city["days"], days, strict=False):
+        assert stop_ids(before) == stop_ids(after)
