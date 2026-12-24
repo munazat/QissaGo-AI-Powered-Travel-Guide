@@ -124,6 +124,9 @@ def ask(field_name: str, prefs: TripPreferences, cat: Catalog) -> Question:
     if field_name == "start_date":
         return Question("start_date", "When does the trip start?", ["Tomorrow", "This weekend", "Next week"])
     if field_name == "group_type":
+        if prefs.group_size and prefs.group_size > 1:
+            options = ["Couple", "Family", "Friends"] if prefs.group_size == 2 else ["Family", "Friends"]
+            return Question("group_type", f"Who are the {prefs.group_size} of you?", options)
         return Question("group_type", "Who is travelling?", ["Solo", "Couple", "Family", "Friends"])
     if field_name == "group_size":
         return Question("group_size", "How many people in total?", ["3 people", "4 people", "5 people", "6 people"])
@@ -138,6 +141,11 @@ def ask(field_name: str, prefs: TripPreferences, cat: Catalog) -> Question:
         return Question("interests", "What would you like to see? Pick a few, or say anything.", labels + ["Anything"])
     if field_name == "multi_days" and prefs.multi_missing():
         name = cat.cities[prefs.multi_missing()]["name"]
+        if prefs.multi_total:
+            open_legs = sum(c.days is None for c in prefs.multi)
+            most = prefs.multi_total - sum(c.days or 0 for c in prefs.multi) - (open_legs - 1)
+            options = [f"{n} {'day' if n == 1 else 'days'}" for n in range(1, min(most, 4) + 1)]
+            return Question("multi_days", f"Of the {prefs.multi_total} days, how many in {name}?", options)
         return Question("multi_days", f"How many days in {name}?", ["1 day", "2 days", "3 days"])
     if field_name == "home_city":
         others = [c["name"] for cid, c in cat.cities.items() if cid != prefs.city][:4]
@@ -175,7 +183,8 @@ def check_conflicts(prefs: TripPreferences, cat: Catalog, today: dt.date) -> Que
         q = ask("group_type", prefs, cat)
         q.text = f"You mentioned {prefs.group_size} people. " + q.text
         return q
-    if prefs.budget is not None and prefs.city in cat.cities and prefs.days:
+    group_known = bool(prefs.group_size) or prefs.group_type in ("solo", "couple")
+    if prefs.budget is not None and prefs.city in cat.cities and prefs.days and group_known:
         low_total = floor(prefs, cat)
         if prefs.budget < low_total:
             low = costs.round_up(low_total)
@@ -226,7 +235,7 @@ def summary(prefs: TripPreferences, cat: Catalog) -> str:
         city = " then ".join(f"{cat.cities[c.city]['name']} ({c.days})" for c in prefs.multi)
     n = prefs.size()
     parts = [
-        f"{city}, {prefs.days} {'day' if prefs.days == 1 else 'days'} from {prefs.start_date:%a %d %b}",
+        f"{city}, {prefs.days} {'day' if prefs.days == 1 else 'days'} from {prefs.start_date:%a %d %b %Y}",
         f"{n} {'person' if n == 1 else 'people'}",
         money(prefs.budget),
     ]

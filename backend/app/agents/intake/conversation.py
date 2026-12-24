@@ -149,6 +149,8 @@ def merge(prefs: TripPreferences, found: dict) -> list[str]:
     if "days" in found:
         prefs.days = max(1, min(MAX_DAYS, found["days"]))
         changed.append("days")
+        if found["days"] > MAX_DAYS:
+            changed.append("days_capped")
     elif found.get("weekend") and prefs.days is None:
         prefs.days = 2
         changed.append("days")
@@ -165,6 +167,8 @@ def merge(prefs: TripPreferences, found: dict) -> list[str]:
     if "group_size" in found:
         prefs.group_size = found["group_size"]
         changed.append("group_size")
+        if found["group_size"] == 1 and "group_type" not in found:
+            prefs.group_type = "solo"
     if "budget" in found:
         budget = found["budget"]
         if found.get("budget_per_person"):
@@ -224,9 +228,10 @@ def acknowledge(prefs: TripPreferences, changed: list[str], cat: Catalog) -> str
     if "city" in changed and prefs.city in cat.cities:
         bits.append(cat.cities[prefs.city]["name"])
     if "days" in changed and prefs.days:
-        bits.append(f"{prefs.days} {'day' if prefs.days == 1 else 'days'}")
+        capped = " (the most I can plan at once)" if "days_capped" in changed else ""
+        bits.append(f"{prefs.days} {'day' if prefs.days == 1 else 'days'}{capped}")
     if "start_date" in changed and prefs.start_date:
-        bits.append(f"from {prefs.start_date:%a %d %b}")
+        bits.append(f"from {prefs.start_date:%a %d %b %Y}")
     if "home_city" in changed and prefs.home_city in cat.cities:
         bits.append(f"travelling from {cat.cities[prefs.home_city]['name']}")
     if "traveller_type" in changed:
@@ -337,6 +342,22 @@ def question_answer(text: str, prefs: TripPreferences, cat: Catalog) -> str:
     return ""
 
 
+def bare_number(text: str, prefs: TripPreferences, q) -> tuple[str, list[str]] | None:
+    """A lone number given to another question ("6" while asked where from): ask what it counts."""
+    m = re.fullmatch(r"\s*(\d{1,2})\s*", text)
+    if not m or int(m[1]) < 1:
+        return None
+    n = int(m[1])
+    options = []
+    if not prefs.group_size and n <= 30:
+        options.append(f"{n} {'person' if n == 1 else 'people'}")
+    if not prefs.days and n <= MAX_DAYS:
+        options.append(f"{n} {'day' if n == 1 else 'days'}")
+    if not options:
+        return None
+    return f"Is {n} the number of {' or '.join(o.split()[1] for o in options)}? " + q.text, [*options, *q.suggestions]
+
+
 def handle_turn(
     prefs: TripPreferences,
     awaiting: str,
@@ -374,10 +395,14 @@ def handle_turn(
             reply = note + "Here is your trip: " + summary(prefs, cat) + " Shall I create your plans?"
             return Turn(prefs, reply, ["Create plans", "Change budget", "Change dates"], "confirm", True)
         if awaiting == "more_cities":
-            # Keep an unrecognized city attached to this question. The general
-            # preference extractor must not mark unrelated fields as answered.
-            q = ask(awaiting, prefs, cat)
-            return Turn(prefs, "I couldn't add that city yet. " + q.text, q.suggestions, q.field)
+            other = {k for k in extract_rules(text, cat, today, "", prefs.city) if k != "city"}
+            if other and not details.find_cities(text, cat):
+                prefs.more_answered = True  # moved on to other details: one city it is
+            else:
+                # Keep an unrecognized city attached to this question. The general
+                # preference extractor must not mark unrelated fields as answered.
+                q = ask(awaiting, prefs, cat)
+                return Turn(prefs, "I couldn't add that city yet. " + q.text, q.suggestions, q.field)
     if text and text.strip():
         found = extract(text, cat, today, llm, awaiting, prefs.city)
         if awaiting == "food_pref":
@@ -391,8 +416,10 @@ def handle_turn(
         cities = details.find_cities(text, cat)
         if len(cities) >= 2:  # a multi-city trip
             found.pop("city", None)
-            found.pop("days", None)
+            total = found.pop("days", None)
             details.set_multi(prefs, cities)
+            if total and len(cities) <= total <= MAX_DAYS:
+                prefs.multi_total = total
             changed.append("multi")
         changed += merge(prefs, found)
 
@@ -434,6 +461,8 @@ def handle_turn(
                     "",
                     found,
                 )
+            if offer := bare_number(text, prefs, q):
+                return Turn(prefs, offer[0], offer[1], q.field, False, "", found)
             return Turn(prefs, "Sorry, I did not catch that. " + q.text, q.suggestions, q.field, False, "", found)
         return Turn(prefs, ack + q.text, q.suggestions, q.field, False, "", found)
 

@@ -11,7 +11,6 @@ import datetime as dt
 import difflib
 import re
 
-from app.schemas.preferences import MAX_DAYS
 from app.services.catalog import Catalog
 from app.services.llm import LLM
 
@@ -70,7 +69,13 @@ ANYTHING = re.compile(
 )
 
 GROUP_PATTERNS = [
-    ("solo", re.compile(r"\b(solo|alone|by myself|just me|only me|myself only|single traveller)\b")),
+    (
+        "solo",
+        re.compile(
+            r"\b(solo|alone|by myself|just me|only me|myself only|single traveller|akela|akeli|main akela|"
+            r"main akeli|sirf main|i am going alone)\b"
+        ),
+    ),
     (
         "couple",
         re.compile(
@@ -223,13 +228,26 @@ def parse_dates(t: Text, today: dt.date) -> dict:
             out["start_date"] = d
             t.take(m)
             return out
+    # range of two full dates: "31/12 to 2/1", "28 dec - 3 jan", "dec 30 till jan 2"
+    one = rf"(?:\d{{1,2}}/\d{{1,2}}(?:/\d{{2,4}})?|\d{{1,2}}{ORD}\s*(?:of\s+)?{MONTH_RE}|{MONTH_RE}\s+\d{{1,2}}{ORD})"
+    m = re.search(rf"\b(?P<a>{one})\s*(?:-|to|till|until|through|se)\s*(?P<b>{one})\b", t.s)
+    if m:
+        start = parse_dates(Text(m.group("a")), today).get("start_date")
+        end = parse_dates(Text(m.group("b")), today).get("start_date")
+        if start and end:
+            while end < start:
+                end = safe_date(end.year + 1, end.month, end.day) or end + dt.timedelta(days=366)
+            if (end - start).days < 60:
+                out["start_date"], out["days"] = start, (end - start).days + 1
+                t.take(m)
+                return out
     # range: "20-22 dec", "20 to 22 december"
     m = re.search(rf"\b(\d{{1,2}}){ORD}\s*(?:-|to|till|until)\s*(\d{{1,2}}){ORD}\s*(?:of\s+)?{MONTH_RE}\b", t.s)
     if m:
         d = future_date(MONTHS[m.group(3)], int(m.group(1)), today)
         end = int(m.group(2))
         if d and end >= d.day:
-            out["start_date"], out["days"] = d, min(MAX_DAYS, end - d.day + 1)
+            out["start_date"], out["days"] = d, end - d.day + 1
             t.take(m)
             return out
     m = re.search(rf"\b(\d{{1,2}}){ORD}\s*(?:of\s+)?{MONTH_RE}\b(?:\s*,?\s*(20\d\d))?", t.s)
@@ -263,6 +281,12 @@ def parse_dates(t: Text, today: dt.date) -> dict:
     if m:
         out["start_date"] = next_weekday(today, 5, strictly_after=False)
         out["weekend"] = True
+        t.take(m)
+        return out
+    m = re.search(r"\b(?:next|agle|agla) (?:month|mahine?)\b", t.s)
+    if m:
+        first = (today.replace(day=1) + dt.timedelta(days=32)).replace(day=1)
+        out["start_date"] = first
         t.take(m)
         return out
     m = re.search(r"\bnext week\b", t.s)
@@ -653,7 +677,7 @@ SAYS = {
     "days": re.compile(r"\b(days?|nights?|weeks?|weekend|din|raat|haft[ae])\b"),
     "budget": re.compile(r"\d{3}|\d\s*k\b|\b(budget|lakh|lac|thousand|million|hazaa?r)\b"),
     "group_type": re.compile(
-        r"\b(solo|alone|myself|wife|husband|partner|spouse|fiancee?|couple|honeymoon|famil\w+|kids?|children|"
+        r"\b(solo|alone|akela|akeli|myself|wife|husband|partner|spouse|fiancee?|couple|honeymoon|famil\w+|kids?|children|"
         r"parents|friends?|cousins|colleagues|classmates|group|dost|yaar|ghar ?wal\w+)\b"
     ),
     "group_size": re.compile(

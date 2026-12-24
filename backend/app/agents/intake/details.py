@@ -144,6 +144,19 @@ def set_multi(prefs: TripPreferences, cities: list[tuple[str, int | None]]) -> N
     total_days(prefs)
 
 
+def fill_last_city(prefs: TripPreferences, cat: Catalog | None = None) -> str:
+    """With the total known, the last city without days gets what is left."""
+    open_legs = [c for c in prefs.multi if c.days is None]
+    if not prefs.multi_total or len(open_legs) != 1:
+        return ""
+    left = prefs.multi_total - sum(c.days or 0 for c in prefs.multi)
+    if left < 1:
+        return ""
+    open_legs[0].days = left
+    said = f"{_name(cat, open_legs[0].city)} gets the other {left} {'day' if left == 1 else 'days'}. " if cat else ""
+    return total_days(prefs) or said
+
+
 def total_days(prefs: TripPreferences) -> str:
     """Sets prefs.days once every city has days. Returns a note when the trip is too long."""
     if prefs.multi_missing():
@@ -336,7 +349,21 @@ def answer(field: str, text: str, prefs: TripPreferences, cat: Catalog, geocode:
         city = prefs.multi_missing()
         if not n or not city or not 1 <= n <= MAX_DAYS:
             return False, "", ""
-        next(c for c in prefs.multi if c.city == city).days = n
+        leg = next(c for c in prefs.multi if c.city == city)
+        leg.days = n
+        if prefs.multi_total:
+            given = sum(c.days or 0 for c in prefs.multi)
+            open_legs = [c for c in prefs.multi if c.days is None]
+            if given + len(open_legs) > prefs.multi_total:
+                leg.days = None
+                left = prefs.multi_total - given + n - len(open_legs)
+                name = cat.cities[city]["name"]
+                return (
+                    True,
+                    f"The trip is {prefs.multi_total} days in total, so {name} can have at most {left}. ",
+                    "multi_days",
+                )
+            return True, fill_last_city(prefs, cat) or total_days(prefs), ""
         return True, total_days(prefs), ""
 
     if field in ("start", "home_city"):

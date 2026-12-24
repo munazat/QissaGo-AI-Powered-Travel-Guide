@@ -65,6 +65,7 @@ class TripPreferences(BaseModel):
     more_answered: bool = False  # asked whether the trip covers more cities
     food_pref: str | None = None  # desi, fast food, vegetarian, chinese, cafe, anything
     multi: list[CityDays] = []  # two or more cities, in travel order; city = the first one
+    multi_total: int | None = Field(default=None, ge=2, le=MAX_DAYS)  # total days said before the split
     # What the plan and its cost include. None = not asked yet (counted as included).
     include_travel: bool | None = None  # False = plan only inside the city: no road trip, no travel cost
     fuel_type: FuelType | None = None  # own car
