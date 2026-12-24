@@ -1,0 +1,26 @@
+{
+  "note": "Video templates are data: pacing (seconds, how many stops) and style (size, motion, fonts, colours). The renderer reads them; adding a template needs no code.",
+  "templates": [
+    {
+      "id": "highlights",
+      "name": "Highlight reel",
+      "description": "A quick, upright reel of the best stops, made for sharing on a phone.",
+      "pacing": {"title_seconds": 2.5, "stop_seconds": 3.5, "day_seconds": 0, "end_seconds": 3.5, "fade_seconds": 0.35, "max_stops": 10, "pick": "best"},
+      "style": {"width": 720, "height": 1280, "motion": "zoom_in", "caption": "name", "title_font": "PlusJakartaSans-Bold", "body_font": "PlusJakartaSans-Regular", "accent": "#F4B942", "ink": "#FFFFFF", "card": "#14213D"}
+    },
+    {
+      "id": "day_by_day",
+      "name": "Day-by-day recap",
+      "description": "Every day of the trip in order, with the time of each stop.",
+      "pacing": {"title_seconds": 3, "stop_seconds": 4.5, "day_seconds": 2.5, "end_seconds": 4, "fade_seconds": 0.5, "max_stops": 30, "pick": "all"},
+      "style": {"width": 1280, "height": 720, "motion": "pan", "caption": "time_name", "title_font": "PlusJakartaSans-Bold", "body_font": "PlusJakartaSans-Regular", "accent": "#2EC4B6", "ink": "#FFFFFF", "card": "#0B3C49"}
+    },
+    {
+      "id": "story",
+      "name": "Story",
+      "description": "Slower, with a line about each place from its sources.",
+      "pacing": {"title_seconds": 3.5, "stop_seconds": 7, "day_seconds": 0, "end_seconds": 4.5, "fade_seconds": 0.8, "max_stops": 8, "pick": "best"},
+      "style": {"width": 1280, "height": 720, "motion": "zoom_out", "caption": "name_line", "title_font": "DMSerifDisplay-Regular", "body_font": "PlusJakartaSans-Regular", "accent": "#E9C46A", "ink": "#FFFFFF", "card": "#2B2D42"}
+    }
+  ]
+}

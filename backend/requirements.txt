@@ -9,3 +9,4 @@ PyJWT>=2.9
 bcrypt>=4.2
 requests>=2.32
 Pillow>=10.4
+imageio-ffmpeg>=0.5  # an FFmpeg binary for the travel videos when the server has none

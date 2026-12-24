@@ -64,6 +64,12 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_from: str = ""
 
+    # Travel videos: FFmpeg from this path, else the system PATH, else the imageio-ffmpeg package.
+    ffmpeg_path: str = ""
+    video_dir: str = ""  # where finished videos are kept; empty = backend/media/videos
+    video_keep_per_user: int = 5  # older videos of a user are deleted when a new one is made
+    video_link_minutes: int = 30  # how long a download link works
+
     # Which websites may call the API (Flutter web dev server, GitHub Pages ...). "*" = any.
     cors_origins: str = "*"
 
